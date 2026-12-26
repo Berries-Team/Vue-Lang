@@ -1,0 +1,66 @@
+f render_ada_kata(s: teks, k: teks) hasil angka {
+    ns := teks::panjang(s)
+    nk := teks::panjang(k)
+    kalau (nk == 0) {
+        balik 1
+    }
+    kalau (nk > ns) {
+        balik 0
+    }
+    batas := ns - nk
+    i := 0
+    selama (i <= batas) {
+        pot := teks::potong(s, i, i + nk)
+        kalau (pot == k) {
+            balik 1
+        }
+        i = i + 1
+    }
+    balik 0
+}
+
+f render_pasang(urutan: teks) hasil angka {
+    n := teks::panjang(urutan)
+    i := 0
+    mulai := 0
+    selama (i <= n) {
+        ujung := 0
+        kalau (i == n) {
+            ujung = 1
+        } kalau tidak {
+            c := teks::byte_di(urutan, i)
+            kalau (c == 62) {
+                ujung = 1
+            }
+        }
+        kalau (ujung == 1) {
+            seg := teks::potong(urutan, mulai, i)
+            kalau (render_ada_kata(seg, "cpu") == 1) {
+                balik 3
+            }
+            kalau (render_ada_kata(seg, "opengls") == 1) {
+                kalau (0 == 1) {
+                    balik 2
+                }
+            }
+            kalau (render_ada_kata(seg, "vulkan") == 1) {
+                kalau (0 == 1) {
+                    balik 1
+                }
+            }
+            mulai = i + 1
+        }
+        i = i + 1
+    }
+    balik 3
+}
+
+f render_nama_backend(id: angka) hasil teks {
+    kalau (id == 1) {
+        balik "vulkan"
+    }
+    kalau (id == 2) {
+        balik "opengls"
+    }
+    balik "cpu"
+}

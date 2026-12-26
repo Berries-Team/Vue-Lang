@@ -1,0 +1,6 @@
+// Vue-Lang UI-Kit: interaksi/dialog
+// Kerangka modul siap diperluas pada Fase 2 (SDK UI Native).
+
+f interaksi_dialog_siap() hasil angka {
+    balik 1
+}

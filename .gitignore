@@ -1,0 +1,23 @@
+# Direktori sementara dan hasil kompilasi
+sementara/
+hasil/
+contoh/*/hasil/
+contoh/server_halo/server_arm64
+contoh/server_halo/server_x86_64
+
+# Artefak biner, cadangan, dan model uji
+*.elf
+*.bak
+*.log
+*.vmodel
+*.apk
+*.ppm
+*.rgba
+*.so
+*.o
+*.tmp
+*.zip
+
+# Kecualikan biner toolchain resmi di folder bin/
+!bin/
+!bin/*

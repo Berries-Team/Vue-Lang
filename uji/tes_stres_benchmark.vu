@@ -1,0 +1,232 @@
+masukan <arus>
+masukan <teks>
+masukan <sistem>
+
+f rek_sum(n: angka) hasil angka {
+    kalau (n <= 0) {
+        balik 0
+    }
+    nm1 := n - 1
+    sub := rek_sum(nm1)
+    balik n + sub
+}
+
+f fib(n: angka) hasil angka {
+    kalau (n <= 1) {
+        balik n
+    }
+    a := n - 1
+    b := n - 2
+    fa := fib(a)
+    fb := fib(b)
+    balik fa + fb
+}
+
+f uji_6_arg(a: angka, b: angka, c: angka, d: angka, e: angka, ff: angka) hasil angka {
+    s := a + b
+    s = s + c
+    s = s + d
+    s = s + e
+    s = s + ff
+    balik s
+}
+
+f uji_larik_nested() hasil angka {
+    a := larik::baru(8)
+    b := larik::baru(8)
+    i := 0
+    selama (i < 8) {
+        v := (i + 1) * 10
+        larik::ubah(a, i, v)
+        larik::ubah(b, i, 0)
+        i = i + 1
+    }
+    i = 0
+    selama (i < 8) {
+        larik::ubah(b, i, larik::ambil(a, i))
+        i = i + 1
+    }
+    tot := 0
+    i = 0
+    selama (i < 8) {
+        av := larik::ambil(b, i)
+        tot = tot + av
+        i = i + 1
+    }
+    balik tot
+}
+
+f uji_larik_2000() hasil angka {
+    arr := larik::baru(2000)
+    i := 0
+    selama (i < 2000) {
+        v := (i * 37 + 13) % 1000
+        larik::ubah(arr, i, v)
+        i = i + 1
+    }
+    tot := 0
+    i = 0
+    selama (i < 2000) {
+        av := larik::ambil(arr, i)
+        tot = tot + av
+        i = i + 1
+    }
+    balik tot
+}
+
+fu() hasil angka {
+    lulus := 0
+    gagal := 0
+
+    t0 := sistem::waktu_ms()
+    acc := 0
+    i := 1
+    selama (i <= 5000000) {
+        acc = acc + i
+        i = i + 1
+    }
+    t1 := sistem::waktu_ms()
+    dt_loop := t1 - t0
+    kalau (acc == 12500002500000) {
+        arus::baris("[OK] 1. loop 5M sum = 12500002500000")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 1. loop 5M")
+        arus::baris(acc)
+        gagal = gagal + 1
+    }
+
+    t2 := sistem::waktu_ms()
+    hit := 0
+    x := 0
+    selama (x < 1000) {
+        y := 0
+        selama (y < 1000) {
+            xy := x + y
+            r := xy % 3
+            kalau (r == 0) {
+                hit = hit + 1
+            }
+            y = y + 1
+        }
+        x = x + 1
+    }
+    t3 := sistem::waktu_ms()
+    dt_nest := t3 - t2
+    kalau (hit == 333334) {
+        arus::baris("[OK] 2. nested loop 1000x1000 mod3 = 333334")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 2. nested loop")
+        arus::baris(hit)
+        gagal = gagal + 1
+    }
+
+    rs := rek_sum(100)
+    kalau (rs == 5050) {
+        arus::baris("[OK] 3. rekursi rek_sum(100) = 5050")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 3. rekursi")
+        arus::baris(rs)
+        gagal = gagal + 1
+    }
+
+    t4 := sistem::waktu_ms()
+    f30 := fib(30)
+    t5 := sistem::waktu_ms()
+    dt_fib := t5 - t4
+    kalau (f30 == 832040) {
+        arus::baris("[OK] 4. benchmark fib(30) = 832040")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 4. fib(30)")
+        arus::baris(f30)
+        gagal = gagal + 1
+    }
+
+    s6 := uji_6_arg(1, 2, 3, 4, 5, 6)
+    kalau (s6 == 21) {
+        arus::baris("[OK] 5. fungsi 6 argumen = 21")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 5. fungsi 6 argumen")
+        arus::baris(s6)
+        gagal = gagal + 1
+    }
+
+    lt := uji_larik_nested()
+    kalau (lt == 360) {
+        arus::baris("[OK] 6. larik nested ubah/ambil = 360")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 6. larik nested ubah/ambil")
+        arus::baris(lt)
+        gagal = gagal + 1
+    }
+
+    t6 := sistem::waktu_ms()
+    l2 := uji_larik_2000()
+    t7 := sistem::waktu_ms()
+    dt_l2 := t7 - t6
+    kalau (l2 == 999000) {
+        arus::baris("[OK] 7. larik 2000 elemen sum = 999000")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 7. larik 2000 elemen")
+        arus::baris(l2)
+        gagal = gagal + 1
+    }
+
+    s := "VueLangBerries"
+    p := teks::potong(gadai baca s, 3, 7)
+    b0 := teks::byte_di(gadai baca p, 0)
+    pl := teks::panjang(gadai baca s)
+    kalau (p == "Lang" dan b0 == 76 dan pl == 14) {
+        arus::baris("[OK] 8. teks potong/byte_di/panjang")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 8. teks")
+        arus::baris(p)
+        arus::baris(b0)
+        arus::baris(pl)
+        gagal = gagal + 1
+    }
+
+    t8 := sistem::waktu_ms()
+    buf := ""
+    k := 0
+    ch := teks::dari_byte(65 + 0)
+    selama (k < 4000) {
+        buf = buf + ch
+        k = k + 1
+    }
+    t9 := sistem::waktu_ms()
+    dt_str := t9 - t8
+    blen := teks::panjang(gadai baca buf)
+    kalau (blen == 4000) {
+        arus::baris("[OK] 9. teks concat 4000 byte")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 9. teks concat")
+        arus::baris(blen)
+        gagal = gagal + 1
+    }
+
+    arus::baris("--- BENCHMARK ---")
+    arus::baris("lulus:")
+    arus::baris(lulus)
+    arus::baris("gagal:")
+    arus::baris(gagal)
+    arus::baris("ms_loop_5M:")
+    arus::baris(dt_loop)
+    arus::baris("ms_nested_1M:")
+    arus::baris(dt_nest)
+    arus::baris("ms_fib_30:")
+    arus::baris(dt_fib)
+    arus::baris("ms_larik_2000:")
+    arus::baris(dt_l2)
+    arus::baris("ms_str_4000:")
+    arus::baris(dt_str)
+    balik gagal
+}

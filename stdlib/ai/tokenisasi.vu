@@ -1,0 +1,109 @@
+f ai_tok_is_sep(b: angka) hasil angka {
+    kalau (b == 32 atau b == 9 atau b == 10 atau b == 13) {
+        balik 1
+    }
+    kalau (b == 33 atau b == 63 atau b == 44 atau b == 46 atau b == 58 atau b == 59) {
+        balik 1
+    }
+    balik 0
+}
+
+f ai_tok_kecil(gadai baca s: teks) hasil teks {
+    out := ""
+    n := teks::panjang(gadai baca s)
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(gadai baca s, i)
+        kalau (b >= 65 dan b <= 90) {
+            b = b + 32
+        }
+        ch := teks::dari_byte(b + 0)
+        out = out + ch
+        i = i + 1
+    }
+    balik out
+}
+
+f ai_tok_hitung(gadai baca raw: teks) hasil angka {
+    s := ai_tok_kecil(gadai baca raw)
+    n := teks::panjang(gadai baca s)
+    cnt := 0
+    dalam := 0
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(gadai baca s, i)
+        sep := ai_tok_is_sep(b)
+        kalau (sep == 1) {
+            dalam = 0
+        } kalau tidak {
+            kalau (dalam == 0) {
+                cnt = cnt + 1
+                dalam = 1
+            }
+        }
+        i = i + 1
+    }
+    balik cnt
+}
+
+f ai_tok_ambil(gadai baca raw: teks, idx: angka) hasil teks {
+    s := ai_tok_kecil(gadai baca raw)
+    n := teks::panjang(gadai baca s)
+    cnt := 0
+    dalam := 0
+    mulai := 0
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(gadai baca s, i)
+        sep := ai_tok_is_sep(b)
+        kalau (sep == 1) {
+            kalau (dalam == 1) {
+                kalau (cnt == idx + 1) {
+                    out := teks::potong(gadai baca s, mulai, i)
+                    balik out
+                }
+                dalam = 0
+            }
+        } kalau tidak {
+            kalau (dalam == 0) {
+                cnt = cnt + 1
+                mulai = i
+                dalam = 1
+            }
+        }
+        i = i + 1
+    }
+    kalau (dalam == 1 dan cnt == idx + 1) {
+        out2 := teks::potong(gadai baca s, mulai, n)
+        balik out2
+    }
+    balik ""
+}
+
+f ai_tok_id(gadai baca tok: teks, vocab_size: angka) hasil angka {
+    kalau (vocab_size <= 2) {
+        balik 0
+    }
+    h := ai_hash_token(gadai baca tok)
+    mod_v := vocab_size - 1
+    id := (h % mod_v) + 1
+    balik id
+}
+
+f ai_tok_encode_bow(gadai baca raw: teks, vec: larik angka, vocab_size: angka) hasil angka {
+    i := 0
+    selama (i < vocab_size) {
+        larik::ubah(vec, i, 0)
+        i = i + 1
+    }
+    nt := ai_tok_hitung(gadai baca raw)
+    t := 0
+    selama (t < nt) {
+        tok := ai_tok_ambil(gadai baca raw, t)
+        tid := ai_tok_id(gadai baca tok, vocab_size)
+        lama := larik::ambil(vec, tid)
+        larik::ubah(vec, tid, lama + 1000)
+        t = t + 1
+    }
+    balik nt
+}

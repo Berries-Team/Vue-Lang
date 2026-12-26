@@ -1,0 +1,45 @@
+#!/bin/sh
+# Peluncur universal Berries (otomatis deteksi x86_64 & arm64/aarch64 + resolve symlink)
+set -e
+
+SELF="$0"
+while [ -L "$SELF" ]; do
+    TARGET="$(readlink "$SELF")"
+    case "$TARGET" in
+        /*) SELF="$TARGET" ;;
+        *)  SELF="$(dirname -- "$SELF")/$TARGET" ;;
+    esac
+done
+SELF_DIR="$(CDPATH= cd -- "$(dirname -- "$SELF")" && pwd)"
+ARCH="$(uname -m)"
+
+case "$ARCH" in
+    x86_64|amd64)
+        BR_BIN="$SELF_DIR/br-vu-x86_64"
+        BR_AI_BIN="$SELF_DIR/br-ai-x86_64"
+        ;;
+    aarch64|arm64)
+        BR_BIN="$SELF_DIR/br-vu-arm64"
+        BR_AI_BIN="$SELF_DIR/br-ai-arm64"
+        ;;
+    *)
+        echo "✗ eror: arsitektur belum didukung: $ARCH" >&2
+        exit 1
+        ;;
+esac
+
+if [ "${1:-}" = "ai" ]; then
+    if [ ! -x "$BR_AI_BIN" ]; then
+        echo "✗ eror: biner Berries AI belum tersedia: $BR_AI_BIN" >&2
+        exit 1
+    fi
+    shift
+    PATH="$SELF_DIR:$PATH" exec "$BR_AI_BIN" "$@"
+fi
+
+if [ ! -x "$BR_BIN" ]; then
+    echo "✗ eror: biner tidak ditemukan atau tidak bisa dijalankan: $BR_BIN" >&2
+    exit 1
+fi
+
+PATH="$SELF_DIR:$PATH" exec "$BR_BIN" "$@"

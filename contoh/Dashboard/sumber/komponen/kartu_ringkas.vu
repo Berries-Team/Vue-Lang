@@ -1,0 +1,6 @@
+f cetak_kartu(judul: teks, nilai: angka) hasil nol {
+    arus::cetak("  [kartu] ")
+    arus::cetak(judul)
+    arus::cetak(" = ")
+    arus::baris(nilai)
+}

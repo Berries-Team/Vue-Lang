@@ -1,0 +1,132 @@
+masukan <arus>
+masukan <teks>
+masukan <berkas>
+masukan <sistem>
+
+f nib(b: angka) hasil angka {
+    kalau (b >= 48) {
+        kalau (b <= 57) {
+            balik b - 48
+        }
+    }
+    kalau (b >= 97) {
+        kalau (b <= 102) {
+            balik b - 87
+        }
+    }
+    kalau (b >= 65) {
+        kalau (b <= 70) {
+            balik b - 55
+        }
+    }
+    balik 0
+}
+
+f hex_bin(gadai baca h: teks) hasil teks {
+    out := ""
+    n := teks::panjang(gadai baca h)
+    i := 0
+    selama (i < n) {
+        i1 := i + 1
+        bh := teks::byte_di(gadai baca h, i)
+        bl := teks::byte_di(gadai baca h, i1)
+        hi := nib(bh)
+        lo := nib(bl)
+        v := hi * 16 + lo
+        ch := teks::dari_byte(v + 0)
+        out = out + ch
+        i = i + 2
+    }
+    balik out
+}
+
+f baca_u32le(gadai baca buf: teks, off: angka) hasil angka {
+    o1 := off + 1
+    o2 := off + 2
+    o3 := off + 3
+    b0 := teks::byte_di(gadai baca buf, off)
+    b1v := teks::byte_di(gadai baca buf, o1)
+    b2 := teks::byte_di(gadai baca buf, o2)
+    b3 := teks::byte_di(gadai baca buf, o3)
+    res := b0 + b1v * 256
+    res = res + b2 * 65536
+    res = res + b3 * 16777216
+    balik res
+}
+
+fu() hasil angka {
+    sistem::buat_dir("hasil")
+    apk := berkas::baca("hasil/vueapp-unsigned.apk")
+    total := teks::panjang(gadai baca apk)
+    eocd_off := total - 22
+    cd_off_pos := eocd_off + 16
+    cd_off := baca_u32le(gadai baca apk, cd_off_pos)
+    sec1 := teks::potong(gadai baca apk, 0, cd_off)
+    sec2 := teks::potong(gadai baca apk, cd_off, eocd_off)
+    eocd_pre := teks::potong(gadai baca apk, eocd_off, cd_off_pos)
+    eocd_post_pos := cd_off_pos + 4
+    eocd_post := teks::potong(gadai baca apk, eocd_post_pos, total)
+    blk := ""
+    h0 := "a80500000000000088050000000000001a870971800500007c0500003e0300002c000000280000000301000020000000b3ab3d3617fde4d271eae64be97cb9bc42e2ebe1becbd58fea8cb8fcd4dab0280603000002030000308202fe308201e6a003020102021454758b6eb15c4adda8e12c30b8ca7060df037146300d06092a"
+    b0 := hex_bin(gadai baca h0)
+    blk = blk + b0
+    h1 := "864886f70d01010b05003038310b300906035504061302494431153013060355040a0c0c5669616e612053747564696f3112301006035504030c095675652044656275673020170d3235303130313030303030305a180f32303535303130313030303030305a3038310b300906035504061302494431153013060355040a0c0c"
+    b1 := hex_bin(gadai baca h1)
+    blk = blk + b1
+    h2 := "5669616e612053747564696f3112301006035504030c0956756520446562756730820122300d06092a864886f70d01010105000382010f003082010a0282010100d1ce5c46cbee0cf6b2b2561ac2e95f7a87e638e6aff8c3d6469be03a96ad44c212dd605e4ac3a4622acd4d187a1cd5f0fb5e08658328c4b38d4d9cfd76f3e0"
+    b2 := hex_bin(gadai baca h2)
+    blk = blk + b2
+    h3 := "7c3426a3339995ddccce98dd8c7c11da0d671946468aaf2f635fe67d8b8a053c463f9baef2cf0785ef872be138984b51cf8981dd10ef7b2390edc58b52ab2698fcaaa2d40a4c94396e3fcad950d7612104d1b06bfe6981496331a99d70869f6b618fff1483dd200be5260f2e3345b8f8eeeb6a7fa3976839aad4b38cf39280ad"
+    b3 := hex_bin(gadai baca h3)
+    blk = blk + b3
+    h4 := "aca29805a6cab8243b73abbade26e5628eac0acf1c85bcbaca503fcfc970cf28fefb9e084d9b31be27e6caa25583e4ebc13e9aaac7a0264587fc03dc46f85040070203010001300d06092a864886f70d01010b050003820101008f8bf043d19e9f0c740f009e59483c5e0f2375dafba6d68d271218533a84bb6b8e6acf74680d"
+    b4 := hex_bin(gadai baca h4)
+    blk = blk + b4
+    h5 := "aac13e098adfe20c2df5a3865053ef60b09ae9d9926cc36258c47faf515a12a01b5fe19262139d567c756f5b43008ff09a24a2469429cb05eaa7048b47fee75dc4b865e47d6099b5b1f5a1add8a91d2536e2e8a4937151dc5ef9c95b868a64a51467997fb5ef3675281e89a02a81fcc02f67cb511c13581fc6db91299ade686c"
+    b5 := hex_bin(gadai baca h5)
+    blk = blk + b5
+    h6 := "0ec845df30aac9475c3eb852120bcd78ad87cd07c606387ee71306ac1fd15b0e0c31e6996c4264fe36368bd7d8cb7347b08ca782be5a14ae94bf8ece6d3aff0fa6d0151724688f4ce374164e1d0cf60dc33dcd2f5c56efc1a724000000000c01000008010000030100000001000016811154372d4c791e925c6aa0af4578c694"
+    b6 := hex_bin(gadai baca h6)
+    blk = blk + b6
+    h7 := "7daaa01870a37ca8406ba69f24bf15cd1c2f94dc223c6503444831e88ef51b23670c47a0e0a467193c6c185de3fcafc51705958be408aca693f1373fb862b9928bc339f7b4858501724f963490fdd9c031b0f01bf019f685e287c3977b8df9650501a157010a77681614e542f4804ea4adc0399a05f01eb58b58973e48292576"
+    b7 := hex_bin(gadai baca h7)
+    blk = blk + b7
+    h8 := "e701bcd47f4e523bc9aa46e1f70e8c6a91bbfdab8766cac32c86e6cca6f7e24e8473854b131e79497b29ca8e185c6f8c7f37827bef7e82f24ecc9ef015d381f89717f4dc69115ac4851eecc3764a9dc2f8d4f45c32c1781c5690e57a8893a788f693a5166bf61d0b08359fe681ea2601000030820122300d06092a864886f70d"
+    b8 := hex_bin(gadai baca h8)
+    blk = blk + b8
+    h9 := "01010105000382010f003082010a0282010100d1ce5c46cbee0cf6b2b2561ac2e95f7a87e638e6aff8c3d6469be03a96ad44c212dd605e4ac3a4622acd4d187a1cd5f0fb5e08658328c4b38d4d9cfd76f3e07c3426a3339995ddccce98dd8c7c11da0d671946468aaf2f635fe67d8b8a053c463f9baef2cf0785ef872be13898"
+    b9 := hex_bin(gadai baca h9)
+    blk = blk + b9
+    h10 := "4b51cf8981dd10ef7b2390edc58b52ab2698fcaaa2d40a4c94396e3fcad950d7612104d1b06bfe6981496331a99d70869f6b618fff1483dd200be5260f2e3345b8f8eeeb6a7fa3976839aad4b38cf39280adaca29805a6cab8243b73abbade26e5628eac0acf1c85bcbaca503fcfc970cf28fefb9e084d9b31be27e6caa25583"
+    b10 := hex_bin(gadai baca h10)
+    blk = blk + b10
+    h11 := "e4ebc13e9aaac7a0264587fc03dc46f85040070203010001a80500000000000041504b2053696720426c6f636b203432"
+    b11 := hex_bin(gadai baca h11)
+    blk = blk + b11
+    blk_len := teks::panjang(gadai baca blk)
+    new_cd_off := cd_off + blk_len
+    nc0 := new_cd_off % 256
+    t1 := new_cd_off / 256
+    nc1 := t1 % 256
+    t2 := t1 / 256
+    nc2 := t2 % 256
+    t3 := t2 / 256
+    nc3 := t3 % 256
+    cb0 := teks::dari_byte(nc0 + 0)
+    cb1 := teks::dari_byte(nc1 + 0)
+    cb2 := teks::dari_byte(nc2 + 0)
+    cb3 := teks::dari_byte(nc3 + 0)
+    new_cd_bytes := cb0 + cb1
+    new_cd_bytes = new_cd_bytes + cb2
+    new_cd_bytes = new_cd_bytes + cb3
+    out := ""
+    out = out + sec1
+    out = out + blk
+    out = out + sec2
+    out = out + eocd_pre
+    out = out + new_cd_bytes
+    out = out + eocd_post
+    berkas::tulis("hasil/vueapp-signed.apk", gadai baca out)
+    arus::baris("VUE_APK_SIGN_OK")
+    balik 0
+}

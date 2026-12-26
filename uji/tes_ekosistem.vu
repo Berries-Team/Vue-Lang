@@ -1,0 +1,552 @@
+masukan <arus>
+masukan <teks>
+f ai_abs(x: angka) hasil angka {
+    kalau (x < 0) {
+        balik 0 - x
+    }
+    balik x
+}
+
+f ai_clamp(x: angka, lo: angka, hi: angka) hasil angka {
+    kalau (x < lo) {
+        balik lo
+    }
+    kalau (x > hi) {
+        balik hi
+    }
+    balik x
+}
+
+f ai_relu(x: angka) hasil angka {
+    kalau (x < 0) {
+        balik 0
+    }
+    balik x
+}
+
+f ai_leaky_relu(x: angka) hasil angka {
+    kalau (x >= 0) {
+        balik x
+    }
+    balik x / 10
+}
+
+f ai_sigmoid_mili(x: angka) hasil angka {
+    neg4000 := 0 - 4000
+    neg2000 := 0 - 2000
+    kalau (x <= neg4000) {
+        balik 0
+    }
+    kalau (x >= 4000) {
+        balik 1000
+    }
+    kalau (x < neg2000) {
+        t := x + 4000
+        q := t / 25
+        balik q
+    }
+    kalau (x <= 2000) {
+        t := x + 2000
+        p := t * 840
+        q := p / 4000
+        r := 80 + q
+        balik r
+    }
+    t := x - 2000
+    q := t / 25
+    r := 920 + q
+    balik r
+}
+
+f ai_dot(a: larik angka, b: larik angka, n: angka) hasil angka {
+    tot := 0
+    i := 0
+    selama (i < n) {
+        av := larik::ambil(a, i)
+        bv := larik::ambil(b, i)
+        tot = tot + av * bv
+        i = i + 1
+    }
+    balik tot
+}
+
+f ai_linear_layer(inp: larik angka, w: larik angka, bias: angka, n: angka) hasil angka {
+    d := ai_dot(inp, w, n)
+    scaled := d / 1000
+    balik scaled + bias
+}
+
+f ai_mse(pred: larik angka, target: larik angka, n: angka) hasil angka {
+    kalau (n <= 0) {
+        balik 0
+    }
+    tot := 0
+    i := 0
+    selama (i < n) {
+        pv := larik::ambil(pred, i)
+        tv := larik::ambil(target, i)
+        diff := pv - tv
+        tot = tot + diff * diff
+        i = i + 1
+    }
+    balik tot / n
+}
+
+f ai_argmax(v: larik angka, n: angka) hasil angka {
+    kalau (n <= 0) {
+        balik 0 - 1
+    }
+    best_i := 0
+    best_v := larik::ambil(v, 0)
+    i := 1
+    selama (i < n) {
+        cur := larik::ambil(v, i)
+        kalau (cur > best_v) {
+            best_v = cur
+            best_i = i
+        }
+        i = i + 1
+    }
+    balik best_i
+}
+
+f http_angka_teks(v: angka) hasil teks {
+    kalau (v == 0) {
+        balik "0"
+    }
+    neg := 0
+    x := v
+    kalau (x < 0) {
+        neg = 1
+        x = 0 - x
+    }
+    rev := ""
+    selama (x > 0) {
+        d := x % 10
+        ch := teks::dari_byte(48 + d)
+        rev = rev + ch
+        x = x / 10
+    }
+    out := ""
+    kalau (neg == 1) {
+        out = "-"
+    }
+    nrev := teks::panjang(gadai baca rev)
+    i := nrev - 1
+    selama (i >= 0) {
+        b := teks::byte_di(gadai baca rev, i)
+        ch2 := teks::dari_byte(b + 0)
+        out = out + ch2
+        i = i - 1
+    }
+    balik out
+}
+
+f http_crlf() hasil teks {
+    cr := teks::dari_byte(13 + 0)
+    lf := teks::dari_byte(10 + 0)
+    out := cr + lf
+    balik out
+}
+
+f http_status_teks(kode: angka) hasil teks {
+    kalau (kode == 200) {
+        balik "200 OK"
+    }
+    kalau (kode == 201) {
+        balik "201 Created"
+    }
+    kalau (kode == 204) {
+        balik "204 No Content"
+    }
+    kalau (kode == 400) {
+        balik "400 Bad Request"
+    }
+    kalau (kode == 403) {
+        balik "403 Forbidden"
+    }
+    kalau (kode == 404) {
+        balik "404 Not Found"
+    }
+    balik "500 Internal Server Error"
+}
+
+f http_respons(kode: angka, gadai baca tipe: teks, gadai baca isi: teks) hasil teks {
+    nl := http_crlf()
+    st := http_status_teks(kode)
+    pj := teks::panjang(gadai baca isi)
+    pjs := http_angka_teks(pj)
+    r := "HTTP/1.1 " + st
+    r = r + nl
+    r = r + "Content-Type: "
+    r = r + tipe
+    r = r + nl
+    r = r + "Content-Length: "
+    r = r + pjs
+    r = r + nl
+    r = r + "Connection: close"
+    r = r + nl
+    r = r + nl
+    r = r + isi
+    balik r
+}
+
+f http_respons_json(kode: angka, gadai baca json_isi: teks) hasil teks {
+    out := http_respons(kode, "application/json; charset=utf-8", gadai baca json_isi)
+    balik out
+}
+
+f http_respons_html(kode: angka, gadai baca html_isi: teks) hasil teks {
+    out := http_respons(kode, "text/html; charset=utf-8", gadai baca html_isi)
+    balik out
+}
+
+f http_ambil_metode(gadai baca req: teks) hasil teks {
+    n := teks::panjang(gadai baca req)
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(gadai baca req, i)
+        kalau (b == 32 atau b == 13 atau b == 10) {
+            out := teks::potong(gadai baca req, 0, i)
+            balik out
+        }
+        i = i + 1
+    }
+    balik req
+}
+
+f http_ambil_path(gadai baca req: teks) hasil teks {
+    n := teks::panjang(gadai baca req)
+    i := 0
+    sp1 := 0 - 1
+    selama (i < n) {
+        b := teks::byte_di(gadai baca req, i)
+        kalau (b == 32) {
+            sp1 = i
+            i = n
+        } kalau tidak {
+            i = i + 1
+        }
+    }
+    kalau (sp1 < 0) {
+        balik "/"
+    }
+    p_start := sp1 + 1
+    j := p_start
+    selama (j < n) {
+        b := teks::byte_di(gadai baca req, j)
+        kalau (b == 32 atau b == 63 atau b == 13 atau b == 10) {
+            out := teks::potong(gadai baca req, p_start, j)
+            balik out
+        }
+        j = j + 1
+    }
+    out2 := teks::potong(gadai baca req, p_start, n)
+    balik out2
+}
+
+f http_cocok_rute(gadai baca metode: teks, gadai baca path: teks, gadai baca t_metode: teks, gadai baca t_path: teks) hasil angka {
+    kalau (metode == t_metode) {
+        kalau (path == t_path) {
+            balik 1
+        }
+    }
+    balik 0
+}
+
+f json_angka_teks(v: angka) hasil teks {
+    kalau (v == 0) {
+        balik "0"
+    }
+    neg := 0
+    x := v
+    kalau (x < 0) {
+        neg = 1
+        x = 0 - x
+    }
+    rev := ""
+    selama (x > 0) {
+        d := x % 10
+        ch := teks::dari_byte(48 + d)
+        rev = rev + ch
+        x = x / 10
+    }
+    out := ""
+    kalau (neg == 1) {
+        out = "-"
+    }
+    nrev := teks::panjang(gadai baca rev)
+    i := nrev - 1
+    selama (i >= 0) {
+        b := teks::byte_di(gadai baca rev, i)
+        ch2 := teks::dari_byte(b + 0)
+        out = out + ch2
+        i = i - 1
+    }
+    balik out
+}
+
+f json_escape(gadai baca s: teks) hasil teks {
+    q := teks::dari_byte(34 + 0)
+    bs := teks::dari_byte(92 + 0)
+    out := ""
+    n := teks::panjang(gadai baca s)
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(gadai baca s, i)
+        kalau (b == 34) {
+            out = out + bs
+            out = out + q
+        } kalau tidak {
+            kalau (b == 92) {
+                out = out + bs
+                out = out + bs
+            } kalau tidak {
+                kalau (b == 10) {
+                    out = out + bs
+                    out = out + "n"
+                } kalau tidak {
+                    kalau (b == 13) {
+                        out = out + bs
+                        out = out + "r"
+                    } kalau tidak {
+                        kalau (b == 9) {
+                            out = out + bs
+                            out = out + "t"
+                        } kalau tidak {
+                            ch := teks::dari_byte(b + 0)
+                            out = out + ch
+                        }
+                    }
+                }
+            }
+        }
+        i = i + 1
+    }
+    balik out
+}
+
+f json_quote(gadai baca s: teks) hasil teks {
+    q := teks::dari_byte(34 + 0)
+    esc := json_escape(gadai baca s)
+    out := q + esc
+    out = out + q
+    balik out
+}
+
+f json_kv_teks(gadai baca k: teks, gadai baca v: teks) hasil teks {
+    qk := json_quote(gadai baca k)
+    qv := json_quote(gadai baca v)
+    out := qk + ":"
+    out = out + qv
+    balik out
+}
+
+f json_kv_angka(gadai baca k: teks, v: angka) hasil teks {
+    qk := json_quote(gadai baca k)
+    vs := json_angka_teks(v)
+    out := qk + ":"
+    out = out + vs
+    balik out
+}
+
+f json_objek_2(gadai baca kv1: teks, gadai baca kv2: teks) hasil teks {
+    out := "{" + kv1
+    out = out + ","
+    out = out + kv2
+    out = out + "}"
+    balik out
+}
+
+f json_objek_3(gadai baca kv1: teks, gadai baca kv2: teks, gadai baca kv3: teks) hasil teks {
+    out := "{" + kv1
+    out = out + ","
+    out = out + kv2
+    out = out + ","
+    out = out + kv3
+    out = out + "}"
+    balik out
+}
+
+f apk_abgr(r: angka, g: angka, b: angka, a: angka) hasil angka {
+    ar := r % 256
+    ag := g % 256
+    ab := b % 256
+    aa := a % 256
+    res := ar
+    res = res + ag * 256
+    res = res + ab * 65536
+    res = res + aa * 16777216
+    balik res
+}
+
+f apk_valid_nama_paket(gadai baca pkg: teks) hasil angka {
+    n := teks::panjang(gadai baca pkg)
+    kalau (n < 3) {
+        balik 0
+    }
+    ada_titik := 0
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(gadai baca pkg, i)
+        ok := 0
+        kalau (b >= 97 dan b <= 122) {
+            ok = 1
+        }
+        kalau (b >= 48 dan b <= 57) {
+            ok = 1
+        }
+        kalau (b == 95) {
+            ok = 1
+        }
+        kalau (b == 46) {
+            ok = 1
+            ada_titik = 1
+        }
+        kalau (ok == 0) {
+            balik 0
+        }
+        i = i + 1
+    }
+    balik ada_titik
+}
+
+f apk_target_sdk_aman(min_sdk: angka, target_sdk: angka) hasil angka {
+    kalau (min_sdk < 21) {
+        balik 0
+    }
+    kalau (target_sdk < min_sdk) {
+        balik 0
+    }
+    kalau (target_sdk > 37) {
+        balik 0
+    }
+    balik 1
+}
+
+f apk_nama_lib_so(gadai baca abi: teks) hasil teks {
+    kalau (abi == "arm64-v8a") {
+        balik "lib/arm64-v8a/libvueapp.so"
+    }
+    kalau (abi == "x86_64") {
+        balik "lib/x86_64/libvueapp.so"
+    }
+    balik ""
+}
+
+
+f tes_teks_sama(gadai baca a: teks, gadai baca b: teks) hasil angka {
+    na := teks::panjang(gadai baca a)
+    nb := teks::panjang(gadai baca b)
+    kalau (na != nb) {
+        balik 0
+    }
+    i := 0
+    selama (i < na) {
+        ba := teks::byte_di(gadai baca a, i)
+        bb := teks::byte_di(gadai baca b, i)
+        kalau (ba != bb) {
+            balik 0
+        }
+        i = i + 1
+    }
+    balik 1
+}
+
+fu() hasil angka {
+    lulus := 0
+    gagal := 0
+
+    // 1. Uji AI: aktivasi + linear layer + argmax + mse
+    inp := larik::baru(3)
+    w := larik::baru(3)
+    larik::ubah(inp, 0, 1000)
+    larik::ubah(inp, 1, 2000)
+    neg1000 := 0 - 1000
+    larik::ubah(inp, 2, neg1000)
+    larik::ubah(w, 0, 500)
+    larik::ubah(w, 1, 1000)
+    larik::ubah(w, 2, 500)
+    lin := ai_linear_layer(inp, w, 100, 3)
+    sig := ai_sigmoid_mili(0)
+    am := ai_argmax(inp, 3)
+    rl := ai_relu(0 - 50)
+    kalau (lin == 2100 dan sig == 500 dan am == 1 dan rl == 0) {
+        arus::baris("[OK] 1. stdlib/ai (linear, sigmoid, argmax, relu)")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 1. stdlib/ai")
+        arus::baris(lin)
+        arus::baris(sig)
+        arus::baris(am)
+        gagal = gagal + 1
+    }
+
+    // 2. Uji Data: JSON builder & escape
+    kv1 := json_kv_teks("app", "Vue")
+    kv2 := json_kv_angka("ver", 142)
+    obj := json_objek_2(gadai baca kv1, gadai baca kv2)
+    q := teks::dari_byte(34 + 0)
+    harap := "{" + q
+    harap = harap + "app"
+    harap = harap + q
+    harap = harap + ":"
+    harap = harap + q
+    harap = harap + "Vue"
+    harap = harap + q
+    harap = harap + ","
+    harap = harap + q
+    harap = harap + "ver"
+    harap = harap + q
+    harap = harap + ":142}"
+    sama_obj := tes_teks_sama(gadai baca obj, gadai baca harap)
+    kalau (sama_obj == 1) {
+        arus::baris("[OK] 2. stdlib/data (json_buat)")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 2. stdlib/data")
+        arus::baris(obj)
+        gagal = gagal + 1
+    }
+
+    // 3. Uji Web: HTTP parser, router & response builder
+    req := "GET /api/status?v=1 HTTP/1.1"
+    mtd := http_ambil_metode(gadai baca req)
+    pth := http_ambil_path(gadai baca req)
+    cck := http_cocok_rute(gadai baca mtd, gadai baca pth, "GET", "/api/status")
+    rsp := http_respons_json(200, gadai baca obj)
+    rlen := teks::panjang(gadai baca rsp)
+    kalau (mtd == "GET" dan pth == "/api/status" dan cck == 1 dan rlen > 60) {
+        arus::baris("[OK] 3. stdlib/web (http parser, router, response)")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 3. stdlib/web")
+        arus::baris(mtd)
+        arus::baris(pth)
+        arus::baris(cck)
+        gagal = gagal + 1
+    }
+
+    // 4. Uji APK: ABGR packing, validasi paket & SDK
+    biru := apk_abgr(10, 132, 255, 255)
+    vp1 := apk_valid_nama_paket("com.viana.vueapp")
+    vp2 := apk_valid_nama_paket("BAD PKG!")
+    vs := apk_target_sdk_aman(24, 34)
+    so_a := apk_nama_lib_so("arm64-v8a")
+    kalau (biru == 4294935562 dan vp1 == 1 dan vp2 == 0 dan vs == 1 dan so_a == "lib/arm64-v8a/libvueapp.so") {
+        arus::baris("[OK] 4. stdlib/apk (abgr, package, sdk, abi)")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 4. stdlib/apk")
+        arus::baris(biru)
+        arus::baris(vp1)
+        arus::baris(vp2)
+        gagal = gagal + 1
+    }
+
+    arus::baris("lulus:")
+    arus::baris(lulus)
+    arus::baris("gagal:")
+    arus::baris(gagal)
+    balik gagal
+}

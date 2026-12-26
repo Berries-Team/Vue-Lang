@@ -1,0 +1,407 @@
+masukan <arus>
+masukan <teks>
+masukan <berkas>
+masukan <sistem>
+
+f b1(v: angka) hasil teks {
+    x := v % 256
+    ch := teks::dari_byte(x + 0)
+    balik ch
+}
+
+f u16le(v: angka) hasil teks {
+    lo := v % 256
+    hi := v / 256
+    hi = hi % 256
+    s0 := b1(lo)
+    s1 := b1(hi)
+    out := s0 + s1
+    balik out
+}
+
+f u32le(v: angka) hasil teks {
+    lo := v % 65536
+    hi := v / 65536
+    hi = hi % 65536
+    s0 := u16le(lo)
+    s1 := u16le(hi)
+    out := s0 + s1
+    balik out
+}
+
+f enc_str_u16(gadai baca s: teks) hasil teks {
+    n := teks::panjang(gadai baca s)
+    out := u16le(n)
+    i := 0
+    selama (i < n) {
+        c := teks::byte_di(gadai baca s, i)
+        out = out + u16le(c)
+        i = i + 1
+    }
+    out = out + u16le(0)
+    balik out
+}
+
+f nol_banyak(n: angka) hasil teks {
+    out := ""
+    ch := teks::dari_byte(0 + 0)
+    i := 0
+    selama (i < n) {
+        out = out + ch
+        i = i + 1
+    }
+    balik out
+}
+
+f ambil_nilai_conf(gadai baca isi: teks, gadai baca kunci: teks, gadai baca def_val: teks) hasil teks {
+    n := teks::panjang(gadai baca isi)
+    kn := teks::panjang(gadai baca kunci)
+    i := 0
+    selama (i < n) {
+        awal := i
+        lagi := 1
+        selama (i < n dan lagi == 1) {
+            b := teks::byte_di(gadai baca isi, i)
+            kalau (b == 10) {
+                lagi = 0
+            }
+            kalau (b != 10) {
+                i = i + 1
+            }
+        }
+        akhir := i
+        kalau (i < n) {
+            i = i + 1
+        }
+        blen := akhir - awal
+        kalau (blen > kn) {
+            cocok := 1
+            j := 0
+            selama (j < kn) {
+                cb := teks::byte_di(gadai baca isi, awal + j)
+                kb := teks::byte_di(gadai baca kunci, j)
+                kalau (cb != kb) {
+                    cocok = 0
+                }
+                j = j + 1
+            }
+            eq := teks::byte_di(gadai baca isi, awal + kn)
+            kalau (cocok == 1 dan eq == 61) {
+                val := ""
+                p := awal + kn + 1
+                selama (p < akhir) {
+                    vb := teks::byte_di(gadai baca isi, p)
+                    kalau (vb != 13) {
+                        val = val + teks::dari_byte(vb)
+                    }
+                    p = p + 1
+                }
+                vl := teks::panjang(gadai baca val)
+                kalau (vl > 0) {
+                    balik val
+                }
+            }
+        }
+    }
+    balik def_val
+}
+
+f str_ke_num(gadai baca s: teks, def_v: angka) hasil angka {
+    n := teks::panjang(gadai baca s)
+    kalau (n == 0) {
+        balik def_v
+    }
+    r := 0
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(gadai baca s, i)
+        kalau (b >= 48 dan b <= 57) {
+            r = r * 10 + (b - 48)
+        }
+        i = i + 1
+    }
+    kalau (r <= 0) {
+        balik def_v
+    }
+    balik r
+}
+
+f bangun_attr(ns: angka, nm: angka, raw_i: angka, tipe: angka, data: angka) hasil teks {
+    out := u32le(ns)
+    out = out + u32le(nm)
+    out = out + u32le(raw_i)
+    out = out + u16le(8)
+    out = out + b1(0)
+    out = out + b1(tipe)
+    out = out + u32le(data)
+    balik out
+}
+
+f bangun_start(line: angka, name_i: angka, n_attr: angka, gadai baca attrs: teks) hasil teks {
+    neg := 4294967295
+    al := teks::panjang(gadai baca attrs)
+    csz := 36 + al
+    out := u16le(258)
+    out = out + u16le(16)
+    out = out + u32le(csz)
+    out = out + u32le(line)
+    out = out + u32le(neg)
+    out = out + u32le(neg)
+    out = out + u32le(name_i)
+    out = out + u16le(20)
+    out = out + u16le(20)
+    out = out + u16le(n_attr)
+    out = out + u16le(0)
+    out = out + u16le(0)
+    out = out + u16le(0)
+    out = out + attrs
+    balik out
+}
+
+f bangun_end(line: angka, name_i: angka) hasil teks {
+    neg := 4294967295
+    out := u16le(259)
+    out = out + u16le(16)
+    out = out + u32le(24)
+    out = out + u32le(line)
+    out = out + u32le(neg)
+    out = out + u32le(neg)
+    out = out + u32le(name_i)
+    balik out
+}
+
+f tambah_str(gadai baca sdata: teks, gadai baca item: teks) hasil teks {
+    enc := enc_str_u16(gadai baca item)
+    out := sdata + enc
+    balik out
+}
+
+fu() hasil angka {
+    pkg := "com.viana.vueapp"
+    lbl := "Vue App"
+    ver_nm := "1.0"
+    ver_cd := 1
+    min_sd := 24
+    tgt_sd := 34
+
+    ada := sistem::ada_berkas("android/manifest/app.conf")
+    kalau (ada == 1) {
+        conf := berkas::baca("android/manifest/app.conf")
+        pkg = ambil_nilai_conf(gadai baca conf, "package", gadai baca pkg)
+        lbl = ambil_nilai_conf(gadai baca conf, "label", gadai baca lbl)
+        ver_nm = ambil_nilai_conf(gadai baca conf, "version_name", gadai baca ver_nm)
+        vc_s := ambil_nilai_conf(gadai baca conf, "version_code", "1")
+        ms_s := ambil_nilai_conf(gadai baca conf, "min_sdk", "24")
+        ts_s := ambil_nilai_conf(gadai baca conf, "target_sdk", "34")
+        ver_cd = str_ke_num(gadai baca vc_s, 1)
+        min_sd = str_ke_num(gadai baca ms_s, 24)
+        tgt_sd = str_ke_num(gadai baca ts_s, 34)
+    }
+
+    offs := ""
+    sdata := ""
+    cur := 0
+
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "label")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "name")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "hasCode")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "exported")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "value")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "minSdkVersion")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "versionCode")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "versionName")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "targetSdkVersion")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "extractNativeLibs")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "android")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "http://schemas.android.com/apk/res/android")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "manifest")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "package")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, gadai baca pkg)
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, gadai baca ver_nm)
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "uses-sdk")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "application")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, gadai baca lbl)
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "activity")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "android.app.NativeActivity")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "meta-data")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "android.app.lib_name")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "vueapp")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "intent-filter")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "action")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "android.intent.action.MAIN")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "category")
+    cur = teks::panjang(gadai baca sdata)
+    offs = offs + u32le(cur)
+    sdata = tambah_str(gadai baca sdata, "android.intent.category.LAUNCHER")
+
+    sdl := teks::panjang(gadai baca sdata)
+    rem := sdl % 4
+    kalau (rem != 0) {
+        pad_n := 4 - rem
+        sdata = sdata + nol_banyak(pad_n)
+    }
+
+    sdl = teks::panjang(gadai baca sdata)
+    s_start := 144
+    sp_size := s_start + sdl
+    sp := u16le(1)
+    sp = sp + u16le(28)
+    sp = sp + u32le(sp_size)
+    sp = sp + u32le(29)
+    sp = sp + u32le(0)
+    sp = sp + u32le(0)
+    sp = sp + u32le(s_start)
+    sp = sp + u32le(0)
+    sp = sp + offs
+    sp = sp + sdata
+
+    rm := u16le(384)
+    rm = rm + u16le(8)
+    rm = rm + u32le(48)
+    rm = rm + u32le(16842753)
+    rm = rm + u32le(16842755)
+    rm = rm + u32le(16842764)
+    rm = rm + u32le(16842768)
+    rm = rm + u32le(16842788)
+    rm = rm + u32le(16843276)
+    rm = rm + u32le(16843291)
+    rm = rm + u32le(16843292)
+    rm = rm + u32le(16843376)
+    rm = rm + u32le(16844010)
+
+    neg := 4294967295
+    a_ns := 11
+
+    ns_s := u16le(256)
+    ns_s = ns_s + u16le(16)
+    ns_s = ns_s + u32le(24)
+    ns_s = ns_s + u32le(2)
+    ns_s = ns_s + u32le(neg)
+    ns_s = ns_s + u32le(10)
+    ns_s = ns_s + u32le(a_ns)
+
+    ns_e := u16le(257)
+    ns_e = ns_e + u16le(16)
+    ns_e = ns_e + u32le(24)
+    ns_e = ns_e + u32le(13)
+    ns_e = ns_e + u32le(neg)
+    ns_e = ns_e + u32le(10)
+    ns_e = ns_e + u32le(a_ns)
+
+    at_m := bangun_attr(a_ns, 6, neg, 16, ver_cd)
+    at_m = at_m + bangun_attr(a_ns, 7, 15, 3, 15)
+    at_m = at_m + bangun_attr(neg, 13, 14, 3, 14)
+    el_m := bangun_start(2, 12, 3, gadai baca at_m)
+
+    at_u := bangun_attr(a_ns, 5, neg, 16, min_sd)
+    at_u = at_u + bangun_attr(a_ns, 8, neg, 16, tgt_sd)
+    el_u := bangun_start(3, 16, 2, gadai baca at_u)
+    el_u = el_u + bangun_end(3, 16)
+
+    at_ap := bangun_attr(a_ns, 0, 18, 3, 18)
+    at_ap = at_ap + bangun_attr(a_ns, 2, neg, 18, 0)
+    at_ap = at_ap + bangun_attr(a_ns, 9, neg, 18, 0)
+    el_ap := bangun_start(4, 17, 3, gadai baca at_ap)
+
+    at_ac := bangun_attr(a_ns, 1, 20, 3, 20)
+    at_ac = at_ac + bangun_attr(a_ns, 3, neg, 18, neg)
+    el_ac := bangun_start(5, 19, 2, gadai baca at_ac)
+
+    at_md := bangun_attr(a_ns, 1, 22, 3, 22)
+    at_md = at_md + bangun_attr(a_ns, 4, 23, 3, 23)
+    el_md := bangun_start(6, 21, 2, gadai baca at_md)
+    el_md = el_md + bangun_end(6, 21)
+
+    empty := ""
+    el_if := bangun_start(7, 24, 0, gadai baca empty)
+    at_act := bangun_attr(a_ns, 1, 26, 3, 26)
+    el_act := bangun_start(8, 25, 1, gadai baca at_act)
+    el_act = el_act + bangun_end(8, 25)
+    at_cat := bangun_attr(a_ns, 1, 28, 3, 28)
+    el_cat := bangun_start(9, 27, 1, gadai baca at_cat)
+    el_cat = el_cat + bangun_end(9, 27)
+    el_if = el_if + el_act
+    el_if = el_if + el_cat
+    el_if = el_if + bangun_end(10, 24)
+
+    body := sp + rm
+    body = body + ns_s
+    body = body + el_m
+    body = body + el_u
+    body = body + el_ap
+    body = body + el_ac
+    body = body + el_md
+    body = body + el_if
+    body = body + bangun_end(11, 19)
+    body = body + bangun_end(12, 17)
+    body = body + bangun_end(13, 12)
+    body = body + ns_e
+
+    blen := teks::panjang(gadai baca body)
+    total := 8 + blen
+    axml := u16le(3)
+    axml = axml + u16le(8)
+    axml = axml + u32le(total)
+    axml = axml + body
+
+    sistem::buat_dir("hasil")
+    berkas::tulis("hasil/AndroidManifest.xml", gadai baca axml)
+    arus::baris("VUE_AXML_DYN_OK")
+    balik 0
+}

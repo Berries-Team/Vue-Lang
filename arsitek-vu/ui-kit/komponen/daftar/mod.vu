@@ -1,0 +1,6 @@
+// Vue-Lang UI-Kit: komponen/daftar
+// Komponen daftar gulir hemat memori (virtual scrolling pada fase 2).
+
+f komponen_daftar_siap() hasil angka {
+    balik 1
+}

@@ -1,0 +1,22 @@
+f rute_cocok(gadai baca metode: teks, gadai baca path: teks, gadai baca t_metode: teks, gadai baca t_path: teks) hasil angka {
+    kalau (metode == t_metode) {
+        kalau (path == t_path) {
+            balik 1
+        }
+    }
+    balik 0
+}
+
+f rute_adalah_get(gadai baca metode: teks) hasil angka {
+    kalau (metode == "GET") {
+        balik 1
+    }
+    balik 0
+}
+
+f rute_adalah_post(gadai baca metode: teks) hasil angka {
+    kalau (metode == "POST") {
+        balik 1
+    }
+    balik 0
+}

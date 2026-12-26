@@ -1,0 +1,6 @@
+// Vue-Lang UI-Kit: komponen/kolom
+// Wadah susunan vertikal (stack) elemen vueui.
+
+f komponen_kolom_siap() hasil angka {
+    balik 1
+}

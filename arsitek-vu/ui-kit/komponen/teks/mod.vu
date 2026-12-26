@@ -1,0 +1,6 @@
+// Vue-Lang UI-Kit: komponen/teks
+// Komponen teks vueui (memakai font bitmap native Vue 5x7 / SDF pada fase lanjut).
+
+f komponen_teks_siap() hasil angka {
+    balik 1
+}

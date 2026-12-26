@@ -1,0 +1,4 @@
+fu() hasil angka {
+    nilai := 10 + 5
+    balik 0
+}

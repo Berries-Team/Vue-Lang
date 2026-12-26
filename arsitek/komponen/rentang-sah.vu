@@ -1,0 +1,13 @@
+// Komponen dasar: memastikan urutan batas rentang sebelum dipakai.
+f rentang_sah(
+    gadai baca batas_bawah: angka,
+    gadai baca batas_atas: angka
+) hasil logika {
+    layak := benar
+
+    kalau (batas_bawah > batas_atas) {
+        layak = salah
+    }
+
+    balik layak
+}

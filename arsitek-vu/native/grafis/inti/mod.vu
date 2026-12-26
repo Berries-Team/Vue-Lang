@@ -1,0 +1,23 @@
+// Vue-Lang Native Grafis: inti
+// Kontrak seragam lintas backend: Vulkan (1) -> OpenGL ES (2) -> Perangkat Lunak (3).
+// Prinsip anti-overheat: render hanya saat dirty=1 (event-driven, zero busy-wait).
+
+f grafis_pilih_backend(ada_vulkan: angka, ada_gles: angka) hasil angka {
+    kalau (ada_vulkan == 1) {
+        balik 1
+    }
+    kalau (ada_gles == 1) {
+        balik 2
+    }
+    balik 3
+}
+
+f grafis_nama_backend(id: angka) hasil teks {
+    kalau (id == 1) {
+        balik "vulkan"
+    }
+    kalau (id == 2) {
+        balik "gles"
+    }
+    balik "perangkat_lunak"
+}

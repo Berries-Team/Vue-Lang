@@ -1,0 +1,90 @@
+f ai_matmul_mili(a: larik angka, b: larik angka, out: larik angka, m: angka, k: angka, n: angka) hasil angka {
+    r := 0
+    selama (r < m) {
+        c := 0
+        selama (c < n) {
+            tot := 0
+            p := 0
+            selama (p < k) {
+                av := larik::ambil(a, r * k + p)
+                bv := larik::ambil(b, p * n + c)
+                tot = tot + av * bv
+                p = p + 1
+            }
+            larik::ubah(out, r * n + c, tot / 1000)
+            c = c + 1
+        }
+        r = r + 1
+    }
+    balik m * n
+}
+
+f ai_linear_batch_mili(inp: larik angka, w: larik angka, bias: larik angka, out: larik angka, in_dim: angka, out_dim: angka) hasil angka {
+    o := 0
+    selama (o < out_dim) {
+        tot := 0
+        i := 0
+        selama (i < in_dim) {
+            iv := larik::ambil(inp, i)
+            wv := larik::ambil(w, o * in_dim + i)
+            tot = tot + iv * wv
+            i = i + 1
+        }
+        bv := larik::ambil(bias, o)
+        larik::ubah(out, o, tot / 1000 + bv)
+        o = o + 1
+    }
+    balik out_dim
+}
+
+f ai_res_add(a: larik angka, b: larik angka, out: larik angka, n: angka) hasil angka {
+    i := 0
+    selama (i < n) {
+        av := larik::ambil(a, i)
+        bv := larik::ambil(b, i)
+        larik::ubah(out, i, av + bv)
+        i = i + 1
+    }
+    balik n
+}
+
+f ai_qkv_attn_satu_mili(q: larik angka, k: larik angka, v: larik angka, out: larik angka, seq_len: angka, dim: angka) hasil angka {
+    kalau (seq_len <= 0 atau dim <= 0) {
+        balik 0
+    }
+    dim_sc := dim * 1000000
+    scale := ai_isqrt(dim_sc)
+    kalau (scale <= 0) {
+        scale = 1000
+    }
+    scores := larik::baru(seq_len)
+    probs := larik::baru(seq_len)
+    t := 0
+    selama (t < seq_len) {
+        dot := 0
+        d := 0
+        selama (d < dim) {
+            qv := larik::ambil(q, d)
+            kv := larik::ambil(k, t * dim + d)
+            dot = dot + qv * kv
+            d = d + 1
+        }
+        larik::ubah(scores, t, dot / scale)
+        t = t + 1
+    }
+    tot_p := ai_softmax_mili(scores, probs, seq_len)
+    d2 := 0
+    selama (d2 < dim) {
+        acc := 0
+        t2 := 0
+        selama (t2 < seq_len) {
+            pv := larik::ambil(probs, t2)
+            vv := larik::ambil(v, t2 * dim + d2)
+            acc = acc + pv * vv
+            t2 = t2 + 1
+        }
+        larik::ubah(out, d2, acc / 1000)
+        d2 = d2 + 1
+    }
+    balik tot_p
+}

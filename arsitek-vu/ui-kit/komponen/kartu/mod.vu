@@ -1,0 +1,6 @@
+// Vue-Lang UI-Kit: komponen/kartu
+// Komponen kartu dengan latar kontras dan garis tepi.
+
+f komponen_kartu_siap() hasil angka {
+    balik 1
+}

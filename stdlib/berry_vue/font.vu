@@ -1,0 +1,154 @@
+f bv_abs_f(v: angka) hasil angka {
+    kalau (v < 0) {
+        neg := 0 - v
+        balik neg
+    }
+    balik v
+}
+
+f bv_akar_f(n: angka) hasil angka {
+    kalau (n < 2) {
+        balik n
+    }
+    x := n
+    i := 0
+    selama (i < 10) {
+        q := n / x
+        x = (x + q) / 2
+        i = i + 1
+    }
+    balik x
+}
+
+f bv_seg_jarak2(px: angka, py: angka, x1: angka, y1: angka, x2: angka, y2: angka) hasil angka {
+    dx := x2 - x1
+    dy := y2 - y1
+    wx := px - x1
+    wy := py - y1
+    len2 := dx * dx + dy * dy
+    kalau (len2 < 1) {
+        d0 := wx * wx + wy * wy
+        balik d0
+    }
+    t := (wx * dx + wy * dy) * 1000 / len2
+    kalau (t < 0) {
+        t = 0
+    }
+    kalau (t > 1000) {
+        t = 1000
+    }
+    cx := x1 + dx * t / 1000
+    cy := y1 + dy * t / 1000
+    ex := px - cx
+    ey := py - cy
+    d2 := ex * ex + ey * ey
+    balik d2
+}
+
+f bv_ring_sd10(px: angka, py: angka, rx: angka, ry: angka, tebal10: angka) hasil angka {
+    ax := bv_abs_f(px)
+    ay := bv_abs_f(py)
+    nx := ax * 1000 / rx
+    ny := ay * 1000 / ry
+    r2 := nx * nx + ny * ny
+    rad := bv_akar_f(r2)
+    avg_r := (rx + ry) / 2
+    dist10 := (rad - 1000) * avg_r / 100
+    ad10 := bv_abs_f(dist10)
+    sd10 := ad10 - tebal10
+    balik sd10
+}
+
+f bv_font_sd10(px: angka, py: angka, kode: angka, tebal: angka) hasil angka {
+    tebal10 := tebal * 10
+    sd_min := 99999
+    kalau (kode == 48) {
+        rx := px - 24
+        ry := py - 40
+        sd_min = bv_ring_sd10(rx, ry, 21, 36, tebal10)
+    }
+    kalau (kode == 49) {
+        d1 := bv_seg_jarak2(px, py, 26, 4, 26, 76)
+        d2 := bv_seg_jarak2(px, py, 10, 17, 26, 4)
+        d_m := d1
+        kalau (d2 < d_m) {
+            d_m = d2
+        }
+        r100 := d_m * 100
+        sd_min = bv_akar_f(r100) - tebal10
+    }
+    kalau (kode == 52) {
+        d1 := bv_seg_jarak2(px, py, 34, 4, 34, 76)
+        d2 := bv_seg_jarak2(px, py, 34, 4, 3, 52)
+        d3 := bv_seg_jarak2(px, py, 3, 52, 46, 52)
+        d_m := d1
+        kalau (d2 < d_m) {
+            d_m = d2
+        }
+        kalau (d3 < d_m) {
+            d_m = d3
+        }
+        r100 := d_m * 100
+        sd_min = bv_akar_f(r100) - tebal10
+    }
+    kalau (kode == 57) {
+        rx := px - 23
+        ry := py - 26
+        s_top := bv_ring_sd10(rx, ry, 19, 21, tebal10)
+        rx2 := px - 23
+        ry2 := py - 48
+        s_bot := bv_ring_sd10(rx2, ry2, 19, 28, tebal10)
+        kalau (py < 48) {
+            s_bot = 99999
+        }
+        kalau (px < 8) {
+            kalau (py > 52) {
+                s_bot = 99999
+            }
+        }
+        d_stem := bv_seg_jarak2(px, py, 42, 26, 42, 50)
+        r100 := d_stem * 100
+        s_stem := bv_akar_f(r100) - tebal10
+        sd_min = s_top
+        kalau (s_bot < sd_min) {
+            sd_min = s_bot
+        }
+        kalau (s_stem < sd_min) {
+            sd_min = s_stem
+        }
+    }
+    kalau (kode == 58) {
+        d1 := bv_seg_jarak2(px, py, 14, 26, 14, 26)
+        d2 := bv_seg_jarak2(px, py, 14, 54, 14, 54)
+        d_m := d1
+        kalau (d2 < d_m) {
+            d_m = d2
+        }
+        r100 := d_m * 100
+        dot_t := tebal10 + 16
+        sd_min = bv_akar_f(r100) - dot_t
+    }
+    kalau (kode == 43) {
+        d1 := bv_seg_jarak2(px, py, 2, 18, 34, 18)
+        d2 := bv_seg_jarak2(px, py, 18, 2, 18, 34)
+        d_m := d1
+        kalau (d2 < d_m) {
+            d_m = d2
+        }
+        r100 := d_m * 100
+        sd_min = bv_akar_f(r100) - tebal10
+    }
+    balik sd_min
+}
+
+f bv_glyph_alpha(px: angka, py: angka, kode: angka, tebal: angka) hasil angka {
+    sd10 := bv_font_sd10(px, py, kode, tebal)
+    kalau (sd10 <= 0 - 8) {
+        balik 1000
+    }
+    kalau (sd10 >= 12) {
+        balik 0
+    }
+    al := (12 - sd10) * 1000 / 20
+    balik al
+}

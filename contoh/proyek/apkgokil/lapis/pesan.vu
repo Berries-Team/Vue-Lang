@@ -1,0 +1,3 @@
+f pesan() hasil teks {
+    balik "Halo dari modul bertingkat!"
+}

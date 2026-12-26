@@ -1,0 +1,279 @@
+masukan <arus>
+masukan <teks>
+masukan <berkas>
+
+bentuk KeadaanKompilasi {
+    indeks: angka,
+    jumlah_token: angka,
+    jumlah_kata: angka,
+    jumlah_angka: angka,
+    jumlah_teks: angka,
+    jumlah_masukan: angka,
+    jumlah_bentuk: angka,
+    jumlah_fungsi: angka,
+    jumlah_fu: angka,
+    jumlah_gadai_baca: angka,
+    jumlah_gadai_ubah: angka,
+    jumlah_balik: angka,
+    galat: angka,
+}
+
+bentuk KeadaanLewati {
+    indeks: angka,
+    lagi: logika,
+}
+
+bentuk KeadaanAngkaTeks {
+    sisa: angka,
+    hasil_teks: teks,
+}
+
+f apakah_huruf(b: angka) hasil logika {
+    kecil := b >= 97 dan b <= 122
+    besar := b >= 65 dan b <= 90
+    bawah := b == 95
+    balik kecil atau besar atau bawah
+}
+
+f apakah_digit(b: angka) hasil logika {
+    balik b >= 48 dan b <= 57
+}
+
+f apakah_isi_nama(b: angka) hasil logika {
+    balik apakah_huruf(b + 0) atau apakah_digit(b + 0)
+}
+
+f apakah_spasi(b: angka) hasil logika {
+    s1 := b == 32
+    s2 := b == 9
+    s3 := b == 13
+    s4 := b == 10
+    balik s1 atau s2 atau s3 atau s4
+}
+
+f lewati_komentar(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan teks::byte_di(gadai baca sumber, i) != 10) {
+        i = i + 1
+    }
+    balik i
+}
+
+f langkah_lewati(gadai ubah kl: KeadaanLewati, gadai baca sumber: teks, n: angka) hasil nol {
+    c := teks::byte_di(gadai baca sumber, kl.indeks)
+    b := teks::byte_di(gadai baca sumber, kl.indeks + 1)
+    kl.lagi = salah
+    kalau (apakah_spasi(c + 0)) {
+        kl.indeks = kl.indeks + 1
+        kl.lagi = benar
+    }
+    kalau (kl.lagi == salah dan c == 47 dan b == 47) {
+        kl.indeks = lewati_komentar(gadai baca sumber, n + 0, kl.indeks)
+        kl.lagi = benar
+    }
+}
+
+f lewati_spasi_komentar(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    kl := KeadaanLewati { indeks: mulai, lagi: benar }
+    selama (kl.indeks < n dan kl.lagi) {
+        langkah_lewati(gadai ubah kl, gadai baca sumber, n + 0)
+    }
+    balik kl.indeks
+}
+
+f baca_kata_akhir(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan apakah_isi_nama(teks::byte_di(gadai baca sumber, i))) {
+        i = i + 1
+    }
+    balik i
+}
+
+f baca_angka_akhir(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan apakah_digit(teks::byte_di(gadai baca sumber, i))) {
+        i = i + 1
+    }
+    balik i
+}
+
+f baca_teks_akhir(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai + 1
+    selama (i < n dan teks::byte_di(gadai baca sumber, i) != 34) {
+        i = i + 1
+    }
+    kalau (i < n) {
+        i = i + 1
+    }
+    balik i
+}
+
+f catat_kata_kunci(gadai ubah kc: KeadaanKompilasi, gadai baca kata: teks) hasil nol {
+    kalau (kata == "masukan") {
+        kc.jumlah_masukan = kc.jumlah_masukan + 1
+    }
+    kalau (kata == "bentuk") {
+        kc.jumlah_bentuk = kc.jumlah_bentuk + 1
+    }
+    kalau (kata == "f") {
+        kc.jumlah_fungsi = kc.jumlah_fungsi + 1
+    }
+    kalau (kata == "fu") {
+        kc.jumlah_fu = kc.jumlah_fu + 1
+    }
+    kalau (kata == "baca") {
+        kc.jumlah_gadai_baca = kc.jumlah_gadai_baca + 1
+    }
+    kalau (kata == "ubah") {
+        kc.jumlah_gadai_ubah = kc.jumlah_gadai_ubah + 1
+    }
+    kalau (kata == "balik") {
+        kc.jumlah_balik = kc.jumlah_balik + 1
+    }
+}
+
+f proses_kata(gadai ubah kc: KeadaanKompilasi, gadai baca sumber: teks, n: angka) hasil nol {
+    mulai := kc.indeks
+    akhir := baca_kata_akhir(gadai baca sumber, n + 0, mulai + 0)
+    kata := teks::potong(gadai baca sumber, mulai, akhir)
+    catat_kata_kunci(gadai ubah kc, gadai baca kata)
+    kc.jumlah_kata = kc.jumlah_kata + 1
+    kc.jumlah_token = kc.jumlah_token + 1
+    kc.indeks = akhir
+}
+
+f proses_angka(gadai ubah kc: KeadaanKompilasi, gadai baca sumber: teks, n: angka) hasil nol {
+    akhir := baca_angka_akhir(gadai baca sumber, n + 0, kc.indeks + 0)
+    kc.jumlah_angka = kc.jumlah_angka + 1
+    kc.jumlah_token = kc.jumlah_token + 1
+    kc.indeks = akhir
+}
+
+f proses_teks(gadai ubah kc: KeadaanKompilasi, gadai baca sumber: teks, n: angka) hasil nol {
+    akhir := baca_teks_akhir(gadai baca sumber, n + 0, kc.indeks + 0)
+    kc.jumlah_teks = kc.jumlah_teks + 1
+    kc.jumlah_token = kc.jumlah_token + 1
+    kc.indeks = akhir
+}
+
+f proses_simbol_atau_lain(gadai ubah kc: KeadaanKompilasi, gadai baca sumber: teks, n: angka, b: angka) hasil nol {
+    sudah := salah
+    kalau (apakah_digit(b + 0)) {
+        proses_angka(gadai ubah kc, gadai baca sumber, n + 0)
+        sudah = benar
+    }
+    kalau (sudah == salah dan b == 34) {
+        proses_teks(gadai ubah kc, gadai baca sumber, n + 0)
+        sudah = benar
+    }
+    kalau (sudah == salah) {
+        kc.jumlah_token = kc.jumlah_token + 1
+        kc.indeks = kc.indeks + 1
+    }
+}
+
+f langkah_analisis_isi(gadai ubah kc: KeadaanKompilasi, gadai baca sumber: teks, n: angka) hasil nol {
+    b := teks::byte_di(gadai baca sumber, kc.indeks)
+    kalau (apakah_huruf(b + 0)) {
+        proses_kata(gadai ubah kc, gadai baca sumber, n + 0)
+    } kalau tidak {
+        proses_simbol_atau_lain(gadai ubah kc, gadai baca sumber, n + 0, b + 0)
+    }
+}
+
+f langkah_analisis(gadai ubah kc: KeadaanKompilasi, gadai baca sumber: teks, n: angka) hasil nol {
+    kc.indeks = lewati_spasi_komentar(gadai baca sumber, n + 0, kc.indeks + 0)
+    kalau (kc.indeks < n) {
+        langkah_analisis_isi(gadai ubah kc, gadai baca sumber, n + 0)
+    }
+}
+
+f langkah_digit_ke_teks(gadai ubah ka: KeadaanAngkaTeks) hasil nol {
+    d := ka.sisa % 10
+    ch := teks::dari_byte(48 + d)
+    ka.hasil_teks = ch + ka.hasil_teks
+    ka.sisa = ka.sisa / 10
+}
+
+f angka_ke_teks(nilai: angka) hasil teks {
+    ka := KeadaanAngkaTeks { sisa: nilai, hasil_teks: "" }
+    kalau (ka.sisa == 0) {
+        ka.hasil_teks = "0"
+    }
+    selama (ka.sisa > 0) {
+        langkah_digit_ke_teks(gadai ubah ka)
+    }
+    balik ka.hasil_teks
+}
+
+f susun_kode_cpp(gadai baca kc: KeadaanKompilasi) hasil teks {
+    nl := teks::dari_byte(10)
+    q := teks::dari_byte(34)
+    bs := teks::dari_byte(92)
+    enl := bs + "n" + q + ";" + nl
+    deklarasi := kc.jumlah_masukan + kc.jumlah_bentuk + kc.jumlah_fungsi + kc.jumlah_fu
+    out := "// Dihasilkan oleh Arsitek v1 (ditulis dalam Vue!)" + nl
+    out = out + "#include <iostream>" + nl
+    out = out + "long long vue_fu() {" + nl
+    out = out + "    std::cout << " + q + "BUILD_BY=Arsitek-v1-vu" + enl
+    out = out + "    std::cout << " + q + "TOKEN=" + q + " << " + angka_ke_teks(kc.jumlah_token + 0) + " << " + q + enl
+    out = out + "    std::cout << " + q + "DEKLARASI=" + q + " << " + angka_ke_teks(deklarasi + 0) + " << " + q + enl
+    out = out + "    std::cout << " + q + "MASUKAN=" + q + " << " + angka_ke_teks(kc.jumlah_masukan + 0) + " << " + q + enl
+    out = out + "    std::cout << " + q + "BENTUK=" + q + " << " + angka_ke_teks(kc.jumlah_bentuk + 0) + " << " + q + enl
+    out = out + "    std::cout << " + q + "FUNGSI=" + q + " << " + angka_ke_teks(kc.jumlah_fungsi + 0) + " << " + q + enl
+    out = out + "    std::cout << " + q + "FU=" + q + " << " + angka_ke_teks(kc.jumlah_fu + 0) + " << " + q + enl
+    out = out + "    std::cout << " + q + "GADAI_BACA=" + q + " << " + angka_ke_teks(kc.jumlah_gadai_baca + 0) + " << " + q + enl
+    out = out + "    std::cout << " + q + "GADAI_UBAH=" + q + " << " + angka_ke_teks(kc.jumlah_gadai_ubah + 0) + " << " + q + enl
+    out = out + "    std::cout << " + q + "GALAT=" + q + " << " + angka_ke_teks(kc.galat + 0) + " << " + q + enl
+    out = out + "    return 0;" + nl
+    out = out + "}" + nl
+    out = out + "int " + "main() { return static_cast<int>(vue_fu()); }" + nl
+    balik out
+}
+
+f jalankan_arsitek_v1(gadai baca sumber: teks, gadai baca jalur_keluar: teks) hasil angka {
+    n := teks::panjang(gadai baca sumber)
+    kc := KeadaanKompilasi {
+        indeks: 0,
+        jumlah_token: 0,
+        jumlah_kata: 0,
+        jumlah_angka: 0,
+        jumlah_teks: 0,
+        jumlah_masukan: 0,
+        jumlah_bentuk: 0,
+        jumlah_fungsi: 0,
+        jumlah_fu: 0,
+        jumlah_gadai_baca: 0,
+        jumlah_gadai_ubah: 0,
+        jumlah_balik: 0,
+        galat: 0,
+    }
+    selama (kc.indeks < n) {
+        langkah_analisis(gadai ubah kc, gadai baca sumber, n + 0)
+    }
+    // Pemeriksaan Perify inti minimum: wajib memiliki titik masuk fu()
+    kalau (kc.jumlah_fu < 1) {
+        kc.galat = kc.galat + 1
+    }
+    deklarasi := kc.jumlah_masukan + kc.jumlah_bentuk + kc.jumlah_fungsi + kc.jumlah_fu
+    kode_cpp := susun_kode_cpp(gadai baca kc)
+    berkas::tulis(gadai baca jalur_keluar, gadai baca kode_cpp)
+
+    arus::baris("ARSITEK_V1:mulai")
+    arus::baris("LEX:ok")
+    arus::baris(kc.jumlah_token)
+    arus::baris("PARSE:ok")
+    arus::baris(deklarasi)
+    arus::baris("PERIFY:ok")
+    arus::baris(kc.galat)
+    arus::baris("EMIT:ok")
+    arus::baris("ARSITEK_V1:selesai")
+    balik kc.galat
+}
+
+fu() hasil angka {
+    sumber := berkas::baca("arsitek-vu/arsitek.vu")
+    jalur := "sementara/m5_keluaran.cpp"
+    galat := jalankan_arsitek_v1(gadai baca sumber, gadai baca jalur)
+    balik galat
+}

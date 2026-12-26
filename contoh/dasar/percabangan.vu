@@ -1,0 +1,13 @@
+masukan <arus>
+
+fu() hasil angka {
+    aktif := benar
+
+    kalau (aktif) {
+        arus::baris("jalur benar")
+    } kalau tidak {
+        arus::baris("jalur salah")
+    }
+
+    balik 0
+}

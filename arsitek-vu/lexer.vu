@@ -1,0 +1,205 @@
+masukan <arus>
+masukan <teks>
+masukan <berkas>
+
+bentuk KeadaanPindai {
+    indeks: angka,
+    baris: angka,
+    jumlah: angka,
+}
+
+bentuk KeadaanTeks {
+    indeks: angka,
+    keluar: logika,
+}
+
+f apakah_huruf(b: angka) hasil logika {
+    kecil := b >= 97 dan b <= 122
+    besar := b >= 65 dan b <= 90
+    bawah := b == 95
+    balik kecil atau besar atau bawah
+}
+
+f apakah_digit(b: angka) hasil logika {
+    balik b >= 48 dan b <= 57
+}
+
+f apakah_isi_nama(b: angka) hasil logika {
+    balik apakah_huruf(b + 0) atau apakah_digit(b + 0)
+}
+
+f apakah_spasi(b: angka) hasil logika {
+    spasi := b == 32
+    tab := b == 9
+    cr := b == 13
+    lf := b == 10
+    balik spasi atau tab atau cr atau lf
+}
+
+f apakah_dua_simbol(c: angka, berikutnya: angka) hasil logika {
+    s1 := c == 58 dan berikutnya == 61
+    s2 := c == 58 dan berikutnya == 58
+    s3 := c == 61 dan berikutnya == 61
+    s4 := c == 61 dan berikutnya == 62
+    s5 := c == 33 dan berikutnya == 61
+    s6 := c == 60 dan berikutnya == 61
+    s7 := c == 62 dan berikutnya == 61
+    balik s1 atau s2 atau s3 atau s4 atau s5 atau s6 atau s7
+}
+
+f lewati_komentar(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan teks::byte_di(gadai baca sumber, i) != 10) {
+        i = i + 1
+    }
+    balik i
+}
+
+f baca_nama_akhir(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan apakah_isi_nama(teks::byte_di(gadai baca sumber, i))) {
+        i = i + 1
+    }
+    balik i
+}
+
+f baca_digit_akhir(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan apakah_digit(teks::byte_di(gadai baca sumber, i))) {
+        i = i + 1
+    }
+    balik i
+}
+
+f langkah_teks_satu(gadai ubah kt: KeadaanTeks, gadai baca sumber: teks) hasil nol {
+    ch := teks::byte_di(gadai baca sumber, kt.indeks)
+    maju := salah
+    kalau (ch == 92) {
+        kt.indeks = kt.indeks + 2
+        maju = benar
+    }
+    kalau (maju == salah dan ch == 34) {
+        kt.keluar = benar
+        maju = benar
+    }
+    kalau (maju == salah) {
+        kt.indeks = kt.indeks + 1
+    }
+}
+
+f baca_teks_akhir(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    kt := KeadaanTeks { indeks: mulai, keluar: salah }
+    selama (kt.indeks < n dan kt.keluar == salah) {
+        langkah_teks_satu(gadai ubah kt, gadai baca sumber)
+    }
+    balik kt.indeks
+}
+
+f langkah_spasi(gadai ubah st: KeadaanPindai, c: angka) hasil nol {
+    kalau (c == 10) {
+        st.baris = st.baris + 1
+    }
+    st.indeks = st.indeks + 1
+}
+
+f langkah_nama(gadai ubah st: KeadaanPindai, gadai baca sumber: teks, n: angka) hasil nol {
+    awal := st.indeks
+    akhir := baca_nama_akhir(gadai baca sumber, n + 0, awal + 0)
+    isi := teks::potong(gadai baca sumber, awal, akhir)
+    arus::baris("Nama:" + isi)
+    st.indeks = akhir
+    st.jumlah = st.jumlah + 1
+}
+
+f langkah_angka(gadai ubah st: KeadaanPindai, gadai baca sumber: teks, n: angka) hasil nol {
+    awal := st.indeks
+    akhir := baca_digit_akhir(gadai baca sumber, n + 0, awal + 0)
+    jenis := "Angka"
+    titik := teks::byte_di(gadai baca sumber, akhir)
+    sesudah := teks::byte_di(gadai baca sumber, akhir + 1)
+    kalau (titik == 46 dan apakah_digit(sesudah + 0)) {
+        jenis = "Pecahan"
+        akhir = baca_digit_akhir(gadai baca sumber, n + 0, akhir + 1)
+    }
+    isi := teks::potong(gadai baca sumber, awal, akhir)
+    arus::baris(jenis + ":" + isi)
+    st.indeks = akhir
+    st.jumlah = st.jumlah + 1
+}
+
+f langkah_teks(gadai ubah st: KeadaanPindai, gadai baca sumber: teks, n: angka) hasil nol {
+    awal := st.indeks + 1
+    akhir := baca_teks_akhir(gadai baca sumber, n + 0, awal + 0)
+    isi := teks::potong(gadai baca sumber, awal, akhir)
+    arus::baris("Teks:" + isi)
+    st.indeks = akhir
+    kalau (st.indeks < n) {
+        st.indeks = st.indeks + 1
+    }
+    st.jumlah = st.jumlah + 1
+}
+
+f langkah_simbol(gadai ubah st: KeadaanPindai, gadai baca sumber: teks, c: angka, berikut: angka) hasil nol {
+    lebar := 1
+    kalau (apakah_dua_simbol(c + 0, berikut + 0)) {
+        lebar = 2
+    }
+    sim := teks::potong(gadai baca sumber, st.indeks, st.indeks + lebar)
+    arus::baris("Simbol:" + sim)
+    st.indeks = st.indeks + lebar
+    st.jumlah = st.jumlah + 1
+}
+
+f satu_langkah(gadai ubah st: KeadaanPindai, gadai baca sumber: teks, n: angka) hasil nol {
+    c := teks::byte_di(gadai baca sumber, st.indeks)
+    berikut := teks::byte_di(gadai baca sumber, st.indeks + 1)
+    sudah := salah
+
+    kalau (apakah_spasi(c + 0)) {
+        langkah_spasi(gadai ubah st, c + 0)
+        sudah = benar
+    }
+
+    kalau (sudah == salah dan c == 47 dan berikut == 47) {
+        st.indeks = lewati_komentar(gadai baca sumber, n + 0, st.indeks)
+        sudah = benar
+    }
+
+    kalau (sudah == salah dan apakah_huruf(c + 0)) {
+        langkah_nama(gadai ubah st, gadai baca sumber, n + 0)
+        sudah = benar
+    }
+
+    kalau (sudah == salah dan apakah_digit(c + 0)) {
+        langkah_angka(gadai ubah st, gadai baca sumber, n + 0)
+        sudah = benar
+    }
+
+    kalau (sudah == salah dan c == 34) {
+        langkah_teks(gadai ubah st, gadai baca sumber, n + 0)
+        sudah = benar
+    }
+
+    kalau (sudah == salah) {
+        langkah_simbol(gadai ubah st, gadai baca sumber, c + 0, berikut + 0)
+        sudah = benar
+    }
+}
+
+f pindai_sumber(gadai baca sumber: teks) hasil angka {
+    n := teks::panjang(gadai baca sumber)
+    st := KeadaanPindai { indeks: 0, baris: 1, jumlah: 0 }
+    selama (st.indeks < n) {
+        satu_langkah(gadai ubah st, gadai baca sumber, n + 0)
+    }
+    arus::baris("Akhir")
+    st.jumlah = st.jumlah + 1
+    balik st.jumlah
+}
+
+fu() hasil angka {
+    contoh := berkas::baca("arsitek-vu/lexer.vu")
+    total := pindai_sumber(gadai baca contoh)
+    arus::baris(total)
+    balik 0
+}

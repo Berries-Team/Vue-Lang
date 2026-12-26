@@ -1,0 +1,14 @@
+f server_tulis_http(fd: angka, kode: angka, gadai baca tipe: teks, gadai baca isi: teks) hasil angka {
+    resp := http_respons(kode, gadai baca tipe, gadai baca isi)
+    balik jaringan::kirim(fd, resp)
+}
+
+f server_tulis_json(fd: angka, kode: angka, gadai baca isi_json: teks) hasil angka {
+    resp := http_respons_json(kode, gadai baca isi_json)
+    balik jaringan::kirim(fd, resp)
+}
+
+f server_tulis_html(fd: angka, kode: angka, gadai baca isi_html: teks) hasil angka {
+    resp := http_respons_html(kode, gadai baca isi_html)
+    balik jaringan::kirim(fd, resp)
+}

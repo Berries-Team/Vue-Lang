@@ -1,0 +1,11 @@
+masukan <arus>
+
+f sapa() hasil nol {
+    arus::baris("halo, dunia!")
+}
+
+fu() hasil angka {
+    arus::baris("Selamat datang di Vue!")
+    sapa()
+    balik 0
+}

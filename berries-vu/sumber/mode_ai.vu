@@ -1,0 +1,947 @@
+masukan <arus>
+masukan <teks>
+masukan <berkas>
+masukan <kripto>
+masukan <sistem>
+
+f angka_ke_teks(n: angka) hasil teks {
+    kalau (n == 0) {
+        balik "0"
+    }
+    neg := 0
+    v := n
+    kalau (v < 0) {
+        neg = 1
+        v = 0 - v
+    }
+    s := ""
+    selama (v > 0) {
+        d := v % 10
+        b := d + 48
+        ch := teks::dari_byte(b + 0)
+        s = ch + s
+        v = v / 10
+    }
+    kalau (neg == 1) {
+        s = "-" + s
+    }
+    balik s
+}
+
+f ai_pangkas(s: teks) hasil teks {
+    n := teks::panjang(s)
+    mulai := 0
+    jalan := 1
+    selama (mulai < n dan jalan == 1) {
+        b := teks::byte_di(s, mulai)
+        kalau (b == 32 atau b == 9 atau b == 10 atau b == 13) {
+            mulai = mulai + 1
+        } kalau tidak {
+            jalan = 0
+        }
+    }
+    akhir := n
+    jalan = 1
+    selama (akhir > mulai dan jalan == 1) {
+        idx := akhir - 1
+        b2 := teks::byte_di(s, idx)
+        kalau (b2 == 32 atau b2 == 9 atau b2 == 10 atau b2 == 13) {
+            akhir = akhir - 1
+        } kalau tidak {
+            jalan = 0
+        }
+    }
+    kalau (akhir <= mulai) {
+        balik ""
+    }
+    balik teks::potong(s, mulai, akhir)
+}
+
+f ai_kecil(s: teks) hasil teks {
+    out := ""
+    n := teks::panjang(s)
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(s, i)
+        kalau (b >= 65 dan b <= 90) {
+            b = b + 32
+        }
+        ch := teks::dari_byte(b + 0)
+        out = out + ch
+        i = i + 1
+    }
+    balik out
+}
+
+f ai_kata_pertama(s: teks) hasil teks {
+    t := ai_pangkas(s)
+    n := teks::panjang(t)
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(t, i)
+        kalau (b == 32 atau b == 9) {
+            balik teks::potong(t, 0, i)
+        }
+        i = i + 1
+    }
+    balik t
+}
+
+f ai_sisa_kata(s: teks) hasil teks {
+    t := ai_pangkas(s)
+    n := teks::panjang(t)
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(t, i)
+        kalau (b == 32 atau b == 9) {
+            sisa := teks::potong(t, i, n)
+            balik ai_pangkas(sisa)
+        }
+        i = i + 1
+    }
+    balik ""
+}
+
+f ai_ada_metakarakter(s: teks) hasil angka {
+    n := teks::panjang(s)
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(s, i)
+        kalau (b == 59 atau b == 38 atau b == 124 atau b == 96 atau b == 36 atau b == 62 atau b == 60 atau b == 92) {
+            balik 1
+        }
+        i = i + 1
+    }
+    balik 0
+}
+
+f ai_ada_naik_folder(s: teks) hasil angka {
+    t := ai_pangkas(s)
+    n := teks::panjang(t)
+    kalau (n == 0) {
+        balik 0
+    }
+    b0 := teks::byte_di(t, 0)
+    kalau (b0 == 47) {
+        balik 1
+    }
+    i := 0
+    selama (i + 1 < n) {
+        b1 := teks::byte_di(t, i)
+        i2 := i + 1
+        b2 := teks::byte_di(t, i2)
+        kalau (b1 == 46 dan b2 == 46) {
+            balik 1
+        }
+        i = i + 1
+    }
+    balik 0
+}
+
+f ai_adalah_perintah_shell(kata: teks) hasil angka {
+    k := ai_kecil(kata)
+    kalau (k == "ls" atau k == "cd" atau k == "rm" atau k == "mv" atau k == "cp") {
+        balik 1
+    }
+    kalau (k == "cat" atau k == "chmod" atau k == "chown" atau k == "curl" atau k == "wget") {
+        balik 1
+    }
+    kalau (k == "sh" atau k == "bash" atau k == "zsh" atau k == "python" atau k == "python3") {
+        balik 1
+    }
+    kalau (k == "node" atau k == "br" atau k == "sudo" atau k == "echo" atau k == "mkdir") {
+        balik 1
+    }
+    kalau (k == "rmdir" atau k == "touch" atau k == "find" atau k == "grep" atau k == "kill") {
+        balik 1
+    }
+    kalau (k == "pkill" atau k == "apt" atau k == "pkg" atau k == "git" atau k == "vi") {
+        balik 1
+    }
+    kalau (k == "nano" atau k == "awk" atau k == "sed" atau k == "tar" atau k == "unzip") {
+        balik 1
+    }
+    kalau (k == "zip" atau k == "ps" atau k == "top" atau k == "whoami" atau k == "pwd") {
+        balik 1
+    }
+    kalau (k == "env" atau k == "export") {
+        balik 1
+    }
+    balik 0
+}
+
+f ai_buang_kutip(s: teks) hasil teks {
+    t := ai_pangkas(s)
+    n := teks::panjang(t)
+    kalau (n >= 2) {
+        b0 := teks::byte_di(t, 0)
+        idx := n - 1
+        b1 := teks::byte_di(t, idx)
+        kalau (b0 == 34 dan b1 == 34) {
+            balik teks::potong(t, 1, idx)
+        }
+    }
+    balik t
+}
+
+f ai_ambil_nilai_manifes(isi: teks, bagian: teks, kunci: teks) hasil teks {
+    n := teks::panjang(isi)
+    i := 0
+    bag_aktif := ""
+    selama (i < n) {
+        j := i
+        cari := 1
+        selama (j < n dan cari == 1) {
+            bj := teks::byte_di(isi, j)
+            kalau (bj == 10) {
+                cari = 0
+            } kalau tidak {
+                j = j + 1
+            }
+        }
+        mentah := teks::potong(isi, i, j)
+        i = j + 1
+        baris := ai_pangkas(mentah)
+        nb := teks::panjang(baris)
+        kalau (nb > 0) {
+            b0 := teks::byte_di(baris, 0)
+            kalau (b0 == 35) {
+                pot_bag := teks::potong(baris, 1, nb)
+                bag_aktif = ai_pangkas(pot_bag)
+            } kalau tidak {
+                kalau (b0 != 47 dan bag_aktif == bagian) {
+                    kp := ai_kata_pertama(baris)
+                    kalau (kp == kunci) {
+                        nilai_raw := ai_sisa_kata(baris)
+                        balik ai_buang_kutip(nilai_raw)
+                    }
+                }
+            }
+        }
+    }
+    balik ""
+}
+
+f ai_nilai_atau(v: teks, cad: teks) hasil teks {
+    kalau (v == "") {
+        balik cad
+    }
+    balik v
+}
+
+f ai_cetak_kv(isi: teks, bagian: teks, kunci: teks, label: teks, cad: teks) hasil angka {
+    raw := ai_ambil_nilai_manifes(isi, bagian, kunci)
+    val := ai_nilai_atau(raw, cad)
+    out := label + val
+    arus::baris(out)
+    balik 0
+}
+
+f ai_cek_nama_vmodel_aman(nama: teks) hasil angka {
+    t := ai_pangkas(nama)
+    n := teks::panjang(t)
+    kalau (n < 8) {
+        balik 0
+    }
+    mk := ai_ada_metakarakter(t)
+    kalau (mk != 0) {
+        balik 0
+    }
+    nf := ai_ada_naik_folder(t)
+    kalau (nf != 0) {
+        balik 0
+    }
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(t, i)
+        kalau (b == 47 atau b == 92) {
+            balik 0
+        }
+        i = i + 1
+    }
+    mulai_ext := n - 7
+    ext := teks::potong(t, mulai_ext, n)
+    ext_k := ai_kecil(ext)
+    kalau (ext_k != ".vmodel") {
+        balik 0
+    }
+    balik 1
+}
+
+f ai_tampil_bantuan_mode() hasil angka {
+    arus::baris("Perintah Mode AI (terisolasi, bukan shell):")
+    arus::baris("  bantuan              Daftar perintah mode AI")
+    arus::baris("  status               Tampilkan identitas, model, data, dan sidik")
+    arus::baris("  setelan              Tampilkan 13 kategori setelan")
+    arus::baris("  setelan <kategori>   Lihat isi setelan kategori dari berries.vue")
+    arus::baris("  simpan               Simpan sidik SHA-256 konfigurasi ke berries.kunci")
+    arus::baris("  latih                Jalankan pelatihan proyek AI native")
+    arus::baris("  sesuaikan            Penyesuaian lanjutan (fine-tuning) bobot .vmodel")
+    arus::baris("  bangkit              Latih model generatif INT8 + titik simpan + validasi")
+    arus::baris("  rangkai <kata>       Hasilkan kalimat token-demi-token dari model INT8")
+    arus::baris("  lanjut               Lanjutkan pelatihan dari titik simpan checkpoint")
+    arus::baris("  rangkai4 <kata>      Hasilkan kalimat dari model INT4 (2060 bita)")
+    arus::baris("  coba <nama.vmodel>   Uji model .vmodel (/keluar untuk balik ke ~$)")
+    arus::baris("  riwayat              Lihat riwayat perintah sesi ini")
+    arus::baris("  berhenti             Hentikan proses pelatihan aktif")
+    arus::baris("  keluar               Keluar dari mode AI")
+    balik 0
+}
+
+f ai_tampil_semua_setelan() hasil angka {
+    arus::baris("Kategori Setelan Berries AI [1..13]:")
+    arus::baris("  [1]  identitas      Nama, versi, penerbit proyek")
+    arus::baris("  [2]  himpunan_data  Sumber korpus, pembersih, pembagi")
+    arus::baris("  [3]  tokenisasi     Metode, kosakata, huruf kecil")
+    arus::baris("  [4]  model          Arsitektur, parameter, format bobot")
+    arus::baris("  [5]  pelatihan      Putaran, laju belajar, titik simpan")
+    arus::baris("  [6]  pengoptimal    Algoritma pengoptimal & penjadwal")
+    arus::baris("  [7]  kuantisasi     Format bobot & anggaran memori")
+    arus::baris("  [8]  penyimpanan    Berkas model hasil & titik simpan")
+    arus::baris("  [9]  inferensi      Suhu, maks token, pencuplikan")
+    arus::baris("  [10] perangkat      Target arsitektur & mode ringan")
+    arus::baris("  [11] keamanan       Batas proyek, tolak shell, sidik SHA-256")
+    arus::baris("  [12] evaluasi       Metrik kehilangan & akurasi uji")
+    arus::baris("  [13] catatan        Berkas log pelatihan & diagnostik")
+    arus::baris("Ketik: setelan <nama_atau_nomor> (contoh: setelan tokenisasi)")
+    balik 0
+}
+
+f ai_tampil_setelan_kategori(isi: teks, kat_raw: teks) hasil angka {
+    kp := ai_pangkas(kat_raw)
+    k := ai_kecil(kp)
+    kalau (k == "1" atau k == "identitas") {
+        arus::baris("[1] Identitas Proyek:")
+        ai_cetak_kv(isi, "identitas", "nama", "  nama     : ", "-")
+        ai_cetak_kv(isi, "identitas", "versi", "  versi    : ", "-")
+        ai_cetak_kv(isi, "identitas", "jenis", "  jenis    : ", "-")
+        ai_cetak_kv(isi, "identitas", "penerbit", "  penerbit : ", "-")
+        balik 0
+    }
+    kalau (k == "2" atau k == "himpunan_data" atau k == "data") {
+        arus::baris("[2] Himpunan Data:")
+        ai_cetak_kv(isi, "himpunan_data", "sumber", "  sumber    : ", "-")
+        ai_cetak_kv(isi, "himpunan_data", "pembersih", "  pembersih : ", "-")
+        ai_cetak_kv(isi, "himpunan_data", "pembagi", "  pembagi   : ", "-")
+        balik 0
+    }
+    kalau (k == "3" atau k == "tokenisasi") {
+        arus::baris("[3] Tokenisasi:")
+        ai_cetak_kv(isi, "tokenisasi", "metode", "  metode      : ", "-")
+        ai_cetak_kv(isi, "tokenisasi", "kosakata", "  kosakata    : ", "-")
+        ai_cetak_kv(isi, "tokenisasi", "huruf_kecil", "  huruf_kecil : ", "-")
+        balik 0
+    }
+    kalau (k == "4" atau k == "model") {
+        arus::baris("[4] Arsitektur Model:")
+        ai_cetak_kv(isi, "model", "arsitektur", "  arsitektur   : ", "-")
+        ai_cetak_kv(isi, "model", "parameter", "  parameter    : ", "-")
+        ai_cetak_kv(isi, "model", "format_bobot", "  format_bobot : ", "vmodel")
+        ai_cetak_kv(isi, "model", "kuantisasi", "  kuantisasi   : ", "int8")
+        balik 0
+    }
+    kalau (k == "5" atau k == "pelatihan") {
+        arus::baris("[5] Pelatihan:")
+        ai_cetak_kv(isi, "pelatihan", "putaran", "  putaran           : ", "-")
+        ai_cetak_kv(isi, "pelatihan", "laju_belajar_mili", "  laju_belajar_mili : ", "-")
+        ai_cetak_kv(isi, "pelatihan", "pengoptimal", "  pengoptimal       : ", "-")
+        ai_cetak_kv(isi, "pelatihan", "titik_simpan", "  titik_simpan      : ", "-")
+        balik 0
+    }
+    kalau (k == "6" atau k == "pengoptimal") {
+        arus::baris("[6] Pengoptimal & Penjadwal:")
+        ai_cetak_kv(isi, "pelatihan", "pengoptimal", "  pengoptimal : ", "adamw")
+        arus::baris("  penjadwal   : mesin-ai/pengoptimal/penjadwal.vu")
+        balik 0
+    }
+    kalau (k == "7" atau k == "kuantisasi") {
+        arus::baris("[7] Kuantisasi & Memori:")
+        ai_cetak_kv(isi, "model", "kuantisasi", "  kuantisasi : ", "int8")
+        arus::baris("  catatan    : untuk 50 juta parameter -> FP32 200 MB, FP16 100 MB, INT8 50 MB, INT4 25 MB")
+        balik 0
+    }
+    kalau (k == "8" atau k == "penyimpanan" atau k == "hasil") {
+        arus::baris("[8] Penyimpanan & Titik Simpan:")
+        ai_cetak_kv(isi, "hasil", "berkas_model", "  berkas_model : ", "-")
+        ai_cetak_kv(isi, "pelatihan", "titik_simpan", "  titik_simpan : ", "-")
+        balik 0
+    }
+    kalau (k == "9" atau k == "inferensi") {
+        arus::baris("[9] Inferensi & Pencuplikan:")
+        ai_cetak_kv(isi, "inferensi", "suhu_mili", "  suhu_mili   : ", "-")
+        ai_cetak_kv(isi, "inferensi", "maks_token", "  maks_token  : ", "-")
+        ai_cetak_kv(isi, "inferensi", "pencuplikan", "  pencuplikan : ", "-")
+        balik 0
+    }
+    kalau (k == "10" atau k == "perangkat") {
+        arus::baris("[10] Perangkat & Target:")
+        ai_cetak_kv(isi, "perangkat", "target", "  target      : ", "x86_64,arm64")
+        ai_cetak_kv(isi, "perangkat", "mode_ringan", "  mode_ringan : ", "ya")
+        balik 0
+    }
+    kalau (k == "11" atau k == "keamanan") {
+        arus::baris("[11] Keamanan & Batas:")
+        ai_cetak_kv(isi, "keamanan", "batas_proyek", "  batas_proyek     : ", "ya")
+        ai_cetak_kv(isi, "keamanan", "tolak_shell", "  tolak_shell      : ", "ya")
+        ai_cetak_kv(isi, "keamanan", "verifikasi_sidik", "  verifikasi_sidik : ", "sha256")
+        balik 0
+    }
+    kalau (k == "12" atau k == "evaluasi") {
+        arus::baris("[12] Evaluasi & Metrik:")
+        arus::baris("  modul  : mesin-ai/pelatih/evaluasi.vu")
+        arus::baris("  metrik : kehilangan & akurasi (terukur, tanpa progres palsu)")
+        balik 0
+    }
+    kalau (k == "13" atau k == "catatan" atau k == "log") {
+        arus::baris("[13] Catatan & Diagnostik:")
+        ai_cetak_kv(isi, "hasil", "log_pelatihan", "  log_pelatihan : ", "catatan/latih.log")
+        balik 0
+    }
+    msg_er := "eror: kategori setelan tidak dikenal: " + kat_raw
+    arus::baris(msg_er)
+    arus::baris("  saran: ketik setelan untuk melihat daftar [1..13]")
+    balik 1
+}
+
+f ai_status_proyek(isi: teks) hasil angka {
+    nama_r := ai_ambil_nilai_manifes(isi, "identitas", "nama")
+    nama := ai_nilai_atau(nama_r, "-")
+    versi_r := ai_ambil_nilai_manifes(isi, "identitas", "versi")
+    versi := ai_nilai_atau(versi_r, "-")
+    ars_r := ai_ambil_nilai_manifes(isi, "model", "arsitektur")
+    ars := ai_nilai_atau(ars_r, "-")
+    prm_r := ai_ambil_nilai_manifes(isi, "model", "parameter")
+    prm := ai_nilai_atau(prm_r, "-")
+    sbr_r := ai_ambil_nilai_manifes(isi, "himpunan_data", "sumber")
+    sbr := ai_nilai_atau(sbr_r, "-")
+    hsl_r := ai_ambil_nilai_manifes(isi, "hasil", "berkas_model")
+    hsl := ai_nilai_atau(hsl_r, "-")
+    sidik := kripto::sha256(isi)
+    arus::baris("Status Proyek Berries AI:")
+    arus::baris("  proyek        : " + nama + " v" + versi)
+    arus::baris("  arsitektur    : " + ars + " (" + prm + " parameter)")
+    arus::baris("  himpunan data : " + sbr)
+    arus::baris("  berkas model  : " + hsl)
+    ada_sbr := 0
+    kalau (sbr != "-") {
+        ada_sbr = sistem::ada_berkas(sbr)
+    }
+    kalau (ada_sbr != 0) {
+        arus::baris("  cek data      : tersedia")
+    } kalau tidak {
+        arus::baris("  cek data      : belum ditemukan")
+    }
+    ada_hsl := 0
+    kalau (hsl != "-") {
+        ada_hsl = sistem::ada_berkas(hsl)
+    }
+    kalau (ada_hsl != 0) {
+        isi_m := berkas::baca(hsl)
+        sm := kripto::sha256(isi_m)
+        arus::baris("  cek model     : tersedia (sha256: " + sm + ")")
+    } kalau tidak {
+        arus::baris("  cek model     : belum dilatih")
+    }
+    arus::baris("  sha256 manifes: " + sidik)
+    balik 0
+}
+
+f ai_jalankan_latih() hasil angka {
+    rc := sistem::jalankan("./hasil/latih")
+    balik rc
+}
+
+f ai_jalankan_infer() hasil angka {
+    rc := sistem::jalankan("./hasil/infer")
+    balik rc
+}
+
+f ai_jalankan_sesuaikan() hasil angka {
+    rc := sistem::jalankan("./hasil/sesuaikan")
+    balik rc
+}
+
+f ai_jalankan_bangkit() hasil angka {
+    rc := sistem::jalankan("./hasil/generatif")
+    balik rc
+}
+
+f ai_jalankan_rangkai() hasil angka {
+    rc := sistem::jalankan("./hasil/generatif rangkai")
+    balik rc
+}
+
+f ai_jalankan_lanjut() hasil angka {
+    rc := sistem::jalankan("./hasil/generatif lanjut")
+    balik rc
+}
+
+f ai_jalankan_rangkai4() hasil angka {
+    rc := sistem::jalankan("./hasil/generatif rangkai4")
+    balik rc
+}
+
+f ai_sesi_coba(nama_raw: teks) hasil angka {
+    ok_vm := ai_cek_nama_vmodel_aman(nama_raw)
+    kalau (ok_vm == 0) {
+        arus::baris("eror: nama berkas model tidak valid. Gunakan format nama.vmodel tanpa path atau simbol shell.")
+        balik 1
+    }
+    jalur := nama_raw
+    ada_j := sistem::ada_berkas(jalur)
+    kalau (ada_j == 0) {
+        jalur_m := "model/" + nama_raw
+        ada_jm := sistem::ada_berkas(jalur_m)
+        kalau (ada_jm != 0) {
+            jalur = jalur_m
+        } kalau tidak {
+            arus::baris("eror: berkas model tidak ditemukan di proyek ini: " + nama_raw)
+            balik 1
+        }
+    }
+    isi_vm := berkas::baca(jalur)
+    nb := teks::panjang(isi_vm)
+    nb_t := angka_ke_teks(nb)
+    sidik_vm := kripto::sha256(isi_vm)
+    arus::baris("Sesi coba model: " + jalur + " (" + nb_t + " bita)")
+    arus::baris("  sha256: " + sidik_vm)
+    nama_k := ai_kecil(nama_raw)
+    kalau (nama_k == "asisten_mini_halus.vmodel") {
+        berkas::tulis("catatan/.model_aktif", "H")
+    } kalau tidak {
+        berkas::tulis("catatan/.model_aktif", "D")
+    }
+    arus::baris("  Ketik pesan untuk menguji, atau /keluar untuk kembali ke prompt ~$")
+    jalan_c := 1
+    selama (jalan_c == 1) {
+        arus::baris("obrolan>")
+        pesan := arus::ambil_baris()
+        n_psn := teks::panjang(pesan)
+        kalau (n_psn == 0) {
+            jalan_c = 0
+        } kalau tidak {
+            p_trim := ai_pangkas(pesan)
+            kalau (p_trim != "") {
+                p_k := ai_kecil(p_trim)
+                kalau (p_k == "/keluar") {
+                    arus::baris("Keluar dari sesi coba, kembali ke mode AI.")
+                    jalan_c = 0
+                } kalau tidak {
+                    mk_p := ai_ada_metakarakter(p_trim)
+                    kalau (mk_p != 0) {
+                        arus::baris("eror: karakter shell tidak diizinkan di sesi coba.")
+                    } kalau tidak {
+                        ada_inf := sistem::ada_berkas("hasil/infer")
+                        kalau (ada_inf == 0) {
+                            arus::baris("eror: biner inferensi proyek (hasil/infer) belum ada. Jalankan latih atau bangun hasil/infer terlebih dahulu.")
+                        } kalau tidak {
+                            berkas::tulis("catatan/.tanya_sementara", p_trim)
+                            rc_inf := ai_jalankan_infer()
+                            kalau (rc_inf != 0) {
+                                arus::baris("eror: inferensi model gagal dijalankan.")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    balik 0
+}
+
+f jalankan_mode_ai() hasil angka {
+    ada_m := sistem::ada_berkas("berries.vue")
+    kalau (ada_m == 0) {
+        arus::baris("eror: berries.vue tidak ditemukan di folder ini.")
+        arus::baris("  saran: jalankan br ai --mode dari dalam folder proyek AI (contoh: contoh/proyek_ai).")
+        balik 2
+    }
+    isi := berkas::baca("berries.vue")
+    jenis := ai_ambil_nilai_manifes(isi, "identitas", "jenis")
+    jenis_k := ai_kecil(jenis)
+    kalau (jenis_k != "ai") {
+        q := teks::dari_byte(34)
+        j_tamp := ai_nilai_atau(jenis, "kosong")
+        arus::baris("eror: berries.vue di folder ini bukan proyek jenis " + q + "ai" + q + " (ditemukan: " + j_tamp + ").")
+        balik 2
+    }
+
+    j_data := ai_ambil_nilai_manifes(isi, "himpunan_data", "sumber")
+    j_hasil := ai_ambil_nilai_manifes(isi, "hasil", "berkas_model")
+    j_tok := ai_ambil_nilai_manifes(isi, "tokenisasi", "kosakata")
+    bad_d := ai_ada_naik_folder(j_data)
+    bad_h := ai_ada_naik_folder(j_hasil)
+    bad_t := ai_ada_naik_folder(j_tok)
+    kalau (bad_d != 0 atau bad_h != 0 atau bad_t != 0) {
+        arus::baris("eror: jalur di berries.vue tidak boleh keluar dari folder proyek (tolak .. dan path absolut).")
+        balik 2
+    }
+
+    nama_r := ai_ambil_nilai_manifes(isi, "identitas", "nama")
+    nama_p := ai_nilai_atau(nama_r, "ProyekAI")
+    versi_r := ai_ambil_nilai_manifes(isi, "identitas", "versi")
+    versi_p := ai_nilai_atau(versi_r, "0.1.0")
+    arus::baris("Berries AI — Mode Terisolasi")
+    arus::baris("  proyek: " + nama_p + " v" + versi_p + " | bahasa: id | keamanan: shell ditolak")
+    arus::baris("  ketik bantuan untuk daftar perintah, keluar untuk selesai")
+
+    riwayat := ""
+    jml_riwayat := 0
+    nl := teks::dari_byte(10)
+    aktif := 1
+    selama (aktif == 1) {
+        arus::baris("~$")
+        mentah := arus::ambil_baris()
+        n_m := teks::panjang(mentah)
+        kalau (n_m == 0) {
+            aktif = 0
+        } kalau tidak {
+            baris := ai_pangkas(mentah)
+            kalau (baris != "") {
+                mk_b := ai_ada_metakarakter(baris)
+                kalau (mk_b != 0) {
+                    arus::baris("eror: simbol shell tidak diizinkan di mode AI.")
+                } kalau tidak {
+                    kp_raw := ai_kata_pertama(baris)
+                    kata := ai_kecil(kp_raw)
+                    arg := ai_sisa_kata(baris)
+                    ad_sh := ai_adalah_perintah_shell(kata)
+                    kalau (ad_sh != 0) {
+                        arus::baris("eror: perintah shell ditolak di mode AI: " + kata)
+                    } kalau tidak {
+                        kalau (kata == "keluar") {
+                            arus::baris("Keluar dari mode Berries AI.")
+                            aktif = 0
+                        } kalau tidak {
+                            kalau (kata != "riwayat") {
+                                jml_riwayat = jml_riwayat + 1
+                                no_r := angka_ke_teks(jml_riwayat)
+                                riwayat = riwayat + "  " + no_r + ". " + baris + nl
+                            }
+                            dikenal := 0
+                            kalau (kata == "bantuan") {
+                                ai_tampil_bantuan_mode()
+                                dikenal = 1
+                            }
+                            kalau (kata == "status") {
+                                ai_status_proyek(isi)
+                                dikenal = 1
+                            }
+                            kalau (kata == "setelan") {
+                                kalau (arg == "") {
+                                    ai_tampil_semua_setelan()
+                                } kalau tidak {
+                                    ai_tampil_setelan_kategori(isi, arg)
+                                }
+                                dikenal = 1
+                            }
+                            kalau (kata == "simpan") {
+                                sidik_m := kripto::sha256(isi)
+                                qp := teks::dari_byte(34)
+                                isi_k := "#berries.kunci v1" + nl + "sha256_manifest " + qp + sidik_m + qp + nl
+                                berkas::tulis("berries.kunci", isi_k)
+                                arus::baris("konfigurasi disimpan ke berries.kunci (sha256: " + sidik_m + ")")
+                                dikenal = 1
+                            }
+                            kalau (kata == "latih") {
+                                ada_d := 0
+                                kalau (j_data != "") {
+                                    ada_d = sistem::ada_berkas(j_data)
+                                }
+                                kalau (ada_d == 0) {
+                                    jd_t := ai_nilai_atau(j_data, "(kosong)")
+                                    arus::baris("eror: himpunan data belum ditemukan: " + jd_t)
+                                } kalau tidak {
+                                    ada_lt := sistem::ada_berkas("hasil/latih")
+                                    kalau (ada_lt != 0) {
+                                        rc_l := ai_jalankan_latih()
+                                        rc_t := angka_ke_teks(rc_l)
+                                        kalau (rc_l == 0) {
+                                            arus::baris("  status latih   : selesai (kode keluar 0)")
+                                        } kalau tidak {
+                                            arus::baris("  status latih   : kode keluar " + rc_t)
+                                            kalau (rc_l == 127) {
+                                                arus::baris("  saran          : jalankan ../../bin/br ai latih untuk eksekusi pelatih langsung")
+                                            }
+                                        }
+                                    } kalau tidak {
+                                        arus::baris("  status latih   : biner pelatih proyek (hasil/latih) belum dibangun")
+                                    }
+                                    isi_d := berkas::baca(j_data)
+                                    nd := teks::panjang(isi_d)
+                                    nd_t := angka_ke_teks(nd)
+                                    sd := kripto::sha256(isi_d)
+                                    put_r := ai_ambil_nilai_manifes(isi, "pelatihan", "putaran")
+                                    put := ai_nilai_atau(put_r, "250")
+                                    hsl_t := ai_nilai_atau(j_hasil, "model/hasil.vmodel")
+                                    arus::baris("Validasi pelatihan lolos: " + j_data + " (" + nd_t + " bita, sha256: " + sd + ")")
+                                    arus::baris("  target putaran : " + put)
+                                    arus::baris("  berkas tujuan  : " + hsl_t)
+                                    ada_out := sistem::ada_berkas(hsl_t)
+                                    kalau (ada_out != 0) {
+                                        isi_out := berkas::baca(hsl_t)
+                                        sh_out := kripto::sha256(isi_out)
+                                        arus::baris("  sha256 model   : " + sh_out)
+                                    }
+                                }
+                                dikenal = 1
+                            }
+                            kalau (kata == "sesuaikan") {
+                                ada_ss := sistem::ada_berkas("hasil/sesuaikan")
+                                kalau (ada_ss == 0) {
+                                    arus::baris("eror: biner penyesuaian (hasil/sesuaikan) belum dibangun.")
+                                } kalau tidak {
+                                    rc_s := ai_jalankan_sesuaikan()
+                                    rc_st := angka_ke_teks(rc_s)
+                                    kalau (rc_s == 0) {
+                                        arus::baris("  status sesuaikan: selesai (kode keluar 0)")
+                                        ada_hl := sistem::ada_berkas("model/asisten_mini_halus.vmodel")
+                                        kalau (ada_hl != 0) {
+                                            isi_hl := berkas::baca("model/asisten_mini_halus.vmodel")
+                                            sh_hl := kripto::sha256(isi_hl)
+                                            arus::baris("  sha256 halus    : " + sh_hl)
+                                        }
+                                    } kalau tidak {
+                                        arus::baris("  status sesuaikan: kode keluar " + rc_st)
+                                    }
+                                }
+                                dikenal = 1
+                            }
+                            kalau (kata == "bangkit") {
+                                ada_gn := sistem::ada_berkas("hasil/generatif")
+                                kalau (ada_gn == 0) {
+                                    arus::baris("eror: biner generatif (hasil/generatif) belum dibangun.")
+                                } kalau tidak {
+                                    rc_g := ai_jalankan_bangkit()
+                                    kalau (rc_g == 0) {
+                                        ada_g8 := sistem::ada_berkas("model/generatif_int8.vmodel")
+                                        kalau (ada_g8 != 0) {
+                                            isi_g8 := berkas::baca("model/generatif_int8.vmodel")
+                                            sh_g8 := kripto::sha256(isi_g8)
+                                            arus::baris("  sha256 int8     : " + sh_g8)
+                                        }
+                                    }
+                                }
+                                dikenal = 1
+                            }
+                            kalau (kata == "rangkai") {
+                                ada_gn2 := sistem::ada_berkas("hasil/generatif")
+                                kalau (ada_gn2 == 0) {
+                                    arus::baris("eror: biner generatif (hasil/generatif) belum dibangun.")
+                                } kalau tidak {
+                                    awal_r := ai_nilai_atau(arg, "halo")
+                                    berkas::tulis("catatan/.tanya_sementara", awal_r)
+                                    ai_jalankan_rangkai()
+                                }
+                                dikenal = 1
+                            }
+                            kalau (kata == "lanjut") {
+                                ada_gnl := sistem::ada_berkas("hasil/generatif")
+                                kalau (ada_gnl == 0) {
+                                    arus::baris("eror: biner generatif (hasil/generatif) belum dibangun.")
+                                } kalau tidak {
+                                    rc_lj := ai_jalankan_lanjut()
+                                    kalau (rc_lj == 0) {
+                                        ada_i4 := sistem::ada_berkas("model/generatif_int4.vmodel")
+                                        kalau (ada_i4 != 0) {
+                                            isi_i4 := berkas::baca("model/generatif_int4.vmodel")
+                                            sh_i4 := kripto::sha256(isi_i4)
+                                            arus::baris("  sha256 int4     : " + sh_i4)
+                                        }
+                                    }
+                                }
+                                dikenal = 1
+                            }
+                            kalau (kata == "rangkai4") {
+                                ada_gn4 := sistem::ada_berkas("hasil/generatif")
+                                kalau (ada_gn4 == 0) {
+                                    arus::baris("eror: biner generatif (hasil/generatif) belum dibangun.")
+                                } kalau tidak {
+                                    awal_r4 := ai_nilai_atau(arg, "halo")
+                                    berkas::tulis("catatan/.tanya_sementara", awal_r4)
+                                    ai_jalankan_rangkai4()
+                                }
+                                dikenal = 1
+                            }
+                            kalau (kata == "coba") {
+                                kalau (arg == "") {
+                                    arus::baris("eror: sebutkan berkas model. Contoh: coba nana.vmodel")
+                                } kalau tidak {
+                                    ai_sesi_coba(arg)
+                                }
+                                dikenal = 1
+                            }
+                            kalau (kata == "riwayat") {
+                                kalau (jml_riwayat == 0) {
+                                    arus::baris("Riwayat perintah masih kosong.")
+                                } kalau tidak {
+                                    arus::baris("Riwayat Perintah Mode AI:")
+                                    arus::baris(riwayat)
+                                }
+                                dikenal = 1
+                            }
+                            kalau (kata == "berhenti") {
+                                arus::baris("Tidak ada proses pelatihan yang sedang berjalan.")
+                                dikenal = 1
+                            }
+                            kalau (dikenal == 0) {
+                                arus::baris("eror: perintah tidak dikenal di mode AI: " + kata + " (ketik bantuan)")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    balik 0
+}
+
+
+f jalankan_latih_langsung() hasil angka {
+    ada_m := sistem::ada_berkas("berries.vue")
+    kalau (ada_m == 0) {
+        arus::baris("eror: berries.vue tidak ditemukan di folder ini.")
+        balik 2
+    }
+    isi := berkas::baca("berries.vue")
+    jenis := ai_ambil_nilai_manifes(isi, "identitas", "jenis")
+    jenis_k := ai_kecil(jenis)
+    kalau (jenis_k != "ai") {
+        arus::baris("eror: berries.vue bukan proyek jenis ai.")
+        balik 2
+    }
+    j_data := ai_ambil_nilai_manifes(isi, "himpunan_data", "sumber")
+    j_hasil := ai_ambil_nilai_manifes(isi, "hasil", "berkas_model")
+    ada_d := sistem::ada_berkas(j_data)
+    kalau (ada_d == 0) {
+        arus::baris("eror: himpunan data tidak ditemukan: " + j_data)
+        balik 1
+    }
+    ada_lt := sistem::ada_berkas("hasil/latih")
+    kalau (ada_lt == 0) {
+        arus::baris("eror: biner pelatih hasil/latih belum dibangun.")
+        balik 1
+    }
+    rc := sistem::jalankan("./hasil/latih")
+    kalau (rc != 0) {
+        rc_t := angka_ke_teks(rc)
+        arus::baris("eror: pelatihan gagal dengan kode keluar " + rc_t)
+        balik rc
+    }
+    hsl_t := ai_nilai_atau(j_hasil, "model/asisten_mini.vmodel")
+    ada_out := sistem::ada_berkas(hsl_t)
+    kalau (ada_out != 0) {
+        isi_out := berkas::baca(hsl_t)
+        sh_out := kripto::sha256(isi_out)
+        arus::baris("  model terlatih   : " + hsl_t)
+        arus::baris("  sha256 model     : " + sh_out)
+    }
+    balik 0
+}
+
+f jalankan_coba_langsung(pesan_raw: teks) hasil angka {
+    ada_m := sistem::ada_berkas("berries.vue")
+    kalau (ada_m == 0) {
+        arus::baris("eror: berries.vue tidak ditemukan di folder ini.")
+        balik 2
+    }
+    p_trim := ai_pangkas(pesan_raw)
+    kalau (p_trim == "") {
+        arus::baris("eror: pesan pertanyaan kosong. Contoh: br ai coba \"siapa nama kamu\"")
+        balik 1
+    }
+    mk := ai_ada_metakarakter(p_trim)
+    kalau (mk != 0) {
+        arus::baris("eror: karakter shell tidak diizinkan.")
+        balik 1
+    }
+    isi := berkas::baca("berries.vue")
+    j_hasil := ai_ambil_nilai_manifes(isi, "hasil", "berkas_model")
+    hsl_t := ai_nilai_atau(j_hasil, "model/asisten_mini.vmodel")
+    ada_out := sistem::ada_berkas(hsl_t)
+    kalau (ada_out == 0) {
+        arus::baris("eror: model belum dilatih (" + hsl_t + "). Jalankan br ai latih dulu.")
+        balik 1
+    }
+    ada_inf := sistem::ada_berkas("hasil/infer")
+    kalau (ada_inf == 0) {
+        arus::baris("eror: biner inferensi hasil/infer belum dibangun.")
+        balik 1
+    }
+    berkas::tulis("catatan/.tanya_sementara", p_trim)
+    rc := sistem::jalankan("./hasil/infer")
+    kalau (rc != 0) {
+        arus::baris("eror: inferensi model gagal.")
+        balik rc
+    }
+    balik 0
+}
+
+fu() hasil angka {
+    argc := sistem::arg_jumlah()
+    kalau (argc < 2) {
+        arus::baris("Berries AI — Mode Terisolasi & Pelatihan Native")
+        arus::baris("  pakai: br ai --mode              (masuk mode AI terisolasi ~$)")
+        arus::baris("         br ai latih               (latih model dari data/korpus.txt -> .vmodel)")
+        arus::baris("         br ai coba <pertanyaan>   (uji model .vmodel langsung)")
+        balik 0
+    }
+    arg1 := sistem::arg_ambil(1)
+    kalau (arg1 == "--mode" atau arg1 == "mode") {
+        balik jalankan_mode_ai()
+    }
+    kalau (arg1 == "bangkit") {
+        ada_gn := sistem::ada_berkas("hasil/generatif")
+        kalau (ada_gn == 0) {
+            arus::baris("eror: biner generatif hasil/generatif belum dibangun.")
+            balik 1
+        }
+        rc_gb := sistem::jalankan("./hasil/generatif")
+        balik rc_gb
+    }
+    kalau (arg1 == "rangkai") {
+        awal_cl := "halo"
+        kalau (argc >= 3) {
+            awal_cl = sistem::arg_ambil(2)
+        }
+        berkas::tulis("catatan/.tanya_sementara", awal_cl)
+        rc_gr := sistem::jalankan("./hasil/generatif rangkai")
+        balik rc_gr
+    }
+    kalau (arg1 == "lanjut") {
+        rc_lc := sistem::jalankan("./hasil/generatif lanjut")
+        balik rc_lc
+    }
+    kalau (arg1 == "rangkai4") {
+        awal_cl4 := "halo"
+        kalau (argc >= 3) {
+            awal_cl4 = sistem::arg_ambil(2)
+        }
+        berkas::tulis("catatan/.tanya_sementara", awal_cl4)
+        rc_gr4 := sistem::jalankan("./hasil/generatif rangkai4")
+        balik rc_gr4
+    }
+    kalau (arg1 == "latih") {
+        balik jalankan_latih_langsung()
+    }
+    kalau (arg1 == "sesuaikan") {
+        ada_ss := sistem::ada_berkas("hasil/sesuaikan")
+        kalau (ada_ss == 0) {
+            arus::baris("eror: biner penyesuaian hasil/sesuaikan belum dibangun.")
+            balik 1
+        }
+        rc_ss := sistem::jalankan("./hasil/sesuaikan")
+        balik rc_ss
+    }
+    kalau (arg1 == "coba") {
+        kalau (argc < 3) {
+            arus::baris("eror: sebutkan pertanyaan untuk menguji model. Contoh: br ai coba \"siapa nama kamu\"")
+            balik 1
+        }
+        psn := sistem::arg_ambil(2)
+        balik jalankan_coba_langsung(psn)
+    }
+    arus::baris("Berries AI — Mode Terisolasi & Pelatihan Native")
+    arus::baris("  pakai: br ai --mode | latih | coba <pertanyaan>")
+    balik 0
+}

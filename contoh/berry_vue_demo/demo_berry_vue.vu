@@ -1,0 +1,705 @@
+
+masukan <arus>
+masukan <berkas>
+masukan <larik>
+masukan <teks>
+
+f bv_mutlak(a: angka) hasil angka {
+    kalau (a < 0) {
+        neg := 0 - a
+        balik neg
+    }
+    balik a
+}
+
+f bv_maks(a: angka, b: angka) hasil angka {
+    kalau (a > b) {
+        balik a
+    }
+    balik b
+}
+
+f bv_mini(a: angka, b: angka) hasil angka {
+    kalau (a < b) {
+        balik a
+    }
+    balik b
+}
+
+f bv_klem(v: angka, lo: angka, hi: angka) hasil angka {
+    kalau (v < lo) {
+        balik lo
+    }
+    kalau (v > hi) {
+        balik hi
+    }
+    balik v
+}
+
+f bv_akar(n: angka) hasil angka {
+    kalau (n < 2) {
+        balik n
+    }
+    x := n
+    i := 0
+    selama (i < 10) {
+        q := n / x
+        x = (x + q) / 2
+        i = i + 1
+    }
+    balik x
+}
+
+f bv_sdf_kotak(px: angka, py: angka, sl: angka, st: angka, r: angka) hasil angka {
+    apx := bv_mutlak(px)
+    apy := bv_mutlak(py)
+    limx := sl - r
+    limy := st - r
+    qx := apx - limx
+    qy := apy - limy
+    ox := bv_maks(qx, 0)
+    oy := bv_maks(qy, 0)
+    o2 := ox * ox + oy * oy
+    luar := bv_akar(o2)
+    mq := bv_maks(qx, qy)
+    dalam := bv_mini(mq, 0)
+    hsl := luar + dalam - r
+    balik hsl
+}
+
+f bv_token(id: angka) hasil angka {
+    kalau (id == 1) {
+        balik 34
+    }
+    kalau (id == 2) {
+        balik 28
+    }
+    kalau (id == 3) {
+        balik 1350
+    }
+    kalau (id == 4) {
+        balik 100
+    }
+    kalau (id == 5) {
+        balik 1080
+    }
+    kalau (id == 6) {
+        balik 920
+    }
+    balik 0
+}
+
+f bv_luma(r: angka, g: angka, b: angka) hasil angka {
+    num := 2126 * r + 7152 * g + 722 * b
+    hsl := num / 10000
+    balik hsl
+}
+
+f bv_campur(a: angka, b: angka, t1000: angka) hasil angka {
+    inv := 1000 - t1000
+    num := a * inv + b * t1000
+    hsl := num / 1000
+    balik hsl
+}
+
+f bv_render_ada_kata(s: teks, k: teks) hasil angka {
+    ns := teks::panjang(s)
+    nk := teks::panjang(k)
+    kalau (nk == 0) {
+        balik 1
+    }
+    kalau (nk > ns) {
+        balik 0
+    }
+    batas := ns - nk
+    i := 0
+    selama (i <= batas) {
+        akhir_p := i + nk
+        pot := teks::potong(s, i, akhir_p)
+        kalau (pot == k) {
+            balik 1
+        }
+        i = i + 1
+    }
+    balik 0
+}
+
+f bv_render_pasang(urutan: teks) hasil angka {
+    n := teks::panjang(urutan)
+    i := 0
+    mulai := 0
+    selama (i <= n) {
+        ujung := 0
+        kalau (i == n) {
+            ujung = 1
+        } kalau tidak {
+            c := teks::byte_di(urutan, i)
+            kalau (c == 62) {
+                ujung = 1
+            }
+        }
+        kalau (ujung == 1) {
+            seg := teks::potong(urutan, mulai, i)
+            ada_cpu := bv_render_ada_kata(seg, "cpu")
+            kalau (ada_cpu == 1) {
+                balik 3
+            }
+            ada_gles := bv_render_ada_kata(seg, "opengls")
+            kalau (ada_gles == 1) {
+                kalau (0 == 1) {
+                    balik 2
+                }
+            }
+            ada_vk := bv_render_ada_kata(seg, "vulkan")
+            kalau (ada_vk == 1) {
+                kalau (0 == 1) {
+                    balik 1
+                }
+            }
+            mulai = i + 1
+        }
+        i = i + 1
+    }
+    balik 3
+}
+
+f bv_latar(x: angka, y: angka, w: angka, h: angka, ch: angka) hasil angka {
+    dx1 := x - 98
+    dy1 := y - 78
+    r2_1 := dx1 * dx1 + dy1 * dy1
+    d1 := bv_akar(r2_1)
+    kalau (d1 < 64) {
+        kalau (ch == 0) {
+            balik 255
+        }
+        kalau (ch == 1) {
+            balik 92
+        }
+        balik 136
+    }
+    dx2 := x - 544
+    dy2 := y - 98
+    r2_2 := dx2 * dx2 + dy2 * dy2
+    d2 := bv_akar(r2_2)
+    kalau (d2 < 78) {
+        kalau (ch == 0) {
+            balik 46
+        }
+        kalau (ch == 1) {
+            balik 230
+        }
+        balik 172
+    }
+    dx3 := x - 378
+    dy3 := y - 392
+    r2_3 := dx3 * dx3 + dy3 * dy3
+    d3 := bv_akar(r2_3)
+    kalau (d3 < 96) {
+        kalau (ch == 0) {
+            balik 246
+        }
+        kalau (ch == 1) {
+            balik 205
+        }
+        balik 64
+    }
+    tx := x * 1000 / w
+    ty := y * 1000 / h
+    r := 28 + tx * 204 / 1000
+    g := 64 + ty * 90 / 1000 - tx * 10 / 1000
+    b := 188 - ty * 74 / 1000 - tx * 68 / 1000
+    d_sum := x + 2000 - y
+    diag := d_sum % 28
+    kalau (diag < 9) {
+        r = (r * 25 + 245 * 75) / 100
+        g = (g * 25 + 238 * 75) / 100
+        b = (b * 25 + 216 * 75) / 100
+    }
+    kalau (ch == 0) {
+        hr := bv_klem(r, 0, 255)
+        balik hr
+    }
+    kalau (ch == 1) {
+        hg := bv_klem(g, 0, 255)
+        balik hg
+    }
+    hb := bv_klem(b, 0, 255)
+    balik hb
+}
+
+f bv_blur(x: angka, y: angka, w: angka, h: angka, ch: angka, rad: angka) hasil angka {
+    kalau (rad <= 0) {
+        h0 := bv_latar(x, y, w, h, ch)
+        balik h0
+    }
+    hr := rad / 2
+    xm := x - rad
+    xp := x + rad
+    xhm := x - hr
+    xhp := x + hr
+    ym := y - rad
+    yp := y + rad
+    yhm := y - hr
+    yhp := y + hr
+    c0 := bv_latar(x, y, w, h, ch)
+    c1 := bv_latar(xm, y, w, h, ch)
+    c2 := bv_latar(xp, y, w, h, ch)
+    c3 := bv_latar(x, ym, w, h, ch)
+    c4 := bv_latar(x, yp, w, h, ch)
+    c5 := bv_latar(xhm, yhm, w, h, ch)
+    c6 := bv_latar(xhp, yhm, w, h, ch)
+    c7 := bv_latar(xhm, yhp, w, h, ch)
+    c8 := bv_latar(xhp, yhp, w, h, ch)
+    s := c0 * 4 + c1 * 2 + c2 * 2 + c3 * 2 + c4 * 2 + c5 + c6 + c7 + c8
+    hsl := s / 16
+    balik hsl
+}
+
+f bv_kaca(x: angka, y: angka, id_komponen: angka, ch: angka) hasil angka {
+    w := 640
+    h := 480
+    cx := 320
+    cy := 178
+    sl := 266
+    st := 112
+    rad := 48
+    bevel := bv_token(1)
+    kuat := bv_token(2)
+    kalau (id_komponen == 2) {
+        cx = 126
+        cy = 392
+        sl = 46
+        st = 46
+        rad = 46
+        bevel = 22
+        kuat = 22
+    }
+    kalau (id_komponen == 3) {
+        cx = 396
+        cy = 392
+        sl = 190
+        st = 42
+        rad = 42
+        bevel = 24
+        kuat = 22
+    }
+    px := x - cx
+    py := y - cy
+    sd := bv_sdf_kotak(px, py, sl, st, rad)
+    kalau (sd > 0) {
+        py_sh := py - 8
+        sd_sh := bv_sdf_kotak(px, py_sh, sl, st, rad)
+        bg := bv_latar(x, y, w, h, ch)
+        kalau (sd_sh < 24) {
+            sh_t := (24 - sd_sh) * 1000 / 24
+            sh_a := sh_t * sh_t / 1000 * 280 / 1000
+            out_sh := bv_campur(bg, 0, sh_a)
+            balik out_sh
+        }
+        balik bg
+    }
+    pxp := px + 4
+    pxm := px - 4
+    pyp := py + 4
+    pym := py - 4
+    sx1 := bv_sdf_kotak(pxp, py, sl, st, rad)
+    sx0 := bv_sdf_kotak(pxm, py, sl, st, rad)
+    sy1 := bv_sdf_kotak(px, pyp, sl, st, rad)
+    sy0 := bv_sdf_kotak(px, pym, sl, st, rad)
+    gx := sx1 - sx0
+    gy := sy1 - sy0
+    g2 := gx * gx + gy * gy
+    glen := bv_akar(g2)
+    kalau (glen < 1) {
+        glen = 1
+    }
+    nx := gx * 1000 / glen
+    ny := gy * 1000 / glen
+    t := 1000 + sd * 1000 / bevel
+    t = bv_klem(t, 0, 1000)
+    t2 := t * t / 1000
+    g_base := kuat * t2 / 1000
+    disp := 1000
+    kalau (ch == 0) {
+        disp = bv_token(5)
+    }
+    kalau (ch == 2) {
+        disp = bv_token(6)
+    }
+    g_ch := g_base * disp / 1000
+    src_x := x - nx * g_ch / 1000
+    src_y := y - ny * g_ch / 1000
+    blur_r := 3
+    cr := bv_blur(src_x, src_y, w, h, 0, blur_r)
+    cg := bv_blur(src_x, src_y, w, h, 1, blur_r)
+    cb := bv_blur(src_x, src_y, w, h, 2, blur_r)
+    lum := bv_luma(cr, cg, cb)
+    c_val := cr
+    kalau (ch == 1) {
+        c_val = cg
+    }
+    kalau (ch == 2) {
+        c_val = cb
+    }
+    sat := bv_token(3)
+    c_sat := lum + (c_val - lum) * sat / 1000
+    c_val = bv_klem(c_sat, 0, 255)
+    tint_a := bv_token(4)
+    c_val = bv_campur(c_val, 255, tint_a)
+    lx := 0 - 550
+    ly := 0 - 835
+    dot_l := (nx * lx + ny * ly) / 1000
+    hadap := bv_mutlak(dot_l)
+    hadap2 := hadap * hadap / 1000
+    hadap3 := hadap2 * hadap / 1000
+    garis := 0
+    sd10 := sd * 10 + 12
+    dsd10 := bv_mutlak(sd10)
+    kalau (dsd10 < 14) {
+        garis = (14 - dsd10) * 1000 / 14
+        garis = garis * (200 + 800 * hadap3 / 1000) / 1000
+    }
+    t4 := t2 * t2 / 1000
+    pendar := t4 * 120 / 1000 * hadap / 1000
+    sp_raw := garis * 900 / 1000 + pendar
+    spec := bv_klem(sp_raw, 0, 1000)
+    c_val = bv_campur(c_val, 255, spec)
+    al_edge := 1000
+    kalau (sd == 0) {
+        al_edge = 500
+    }
+    kalau (al_edge < 1000) {
+        bg_aa := bv_latar(x, y, w, h, ch)
+        c_val = bv_campur(bg_aa, c_val, al_edge)
+    }
+    hsl := bv_klem(c_val, 0, 255)
+    balik hsl
+}
+
+f bv_tombol(x: angka, y: angka, id_tombol: angka, ch: angka) hasil angka {
+    hsl := bv_kaca(x, y, id_tombol, ch)
+    balik hsl
+}
+
+f bv_abs_f(v: angka) hasil angka {
+    kalau (v < 0) {
+        neg := 0 - v
+        balik neg
+    }
+    balik v
+}
+
+f bv_akar_f(n: angka) hasil angka {
+    kalau (n < 2) {
+        balik n
+    }
+    x := n
+    i := 0
+    selama (i < 10) {
+        q := n / x
+        x = (x + q) / 2
+        i = i + 1
+    }
+    balik x
+}
+
+f bv_seg_jarak2(px: angka, py: angka, x1: angka, y1: angka, x2: angka, y2: angka) hasil angka {
+    dx := x2 - x1
+    dy := y2 - y1
+    wx := px - x1
+    wy := py - y1
+    len2 := dx * dx + dy * dy
+    kalau (len2 < 1) {
+        d0 := wx * wx + wy * wy
+        balik d0
+    }
+    t := (wx * dx + wy * dy) * 1000 / len2
+    kalau (t < 0) {
+        t = 0
+    }
+    kalau (t > 1000) {
+        t = 1000
+    }
+    cx := x1 + dx * t / 1000
+    cy := y1 + dy * t / 1000
+    ex := px - cx
+    ey := py - cy
+    d2 := ex * ex + ey * ey
+    balik d2
+}
+
+f bv_ring_sd10(px: angka, py: angka, rx: angka, ry: angka, tebal10: angka) hasil angka {
+    ax := bv_abs_f(px)
+    ay := bv_abs_f(py)
+    nx := ax * 1000 / rx
+    ny := ay * 1000 / ry
+    r2 := nx * nx + ny * ny
+    rad := bv_akar_f(r2)
+    avg_r := (rx + ry) / 2
+    dist10 := (rad - 1000) * avg_r / 100
+    ad10 := bv_abs_f(dist10)
+    sd10 := ad10 - tebal10
+    balik sd10
+}
+
+f bv_font_sd10(px: angka, py: angka, kode: angka, tebal: angka) hasil angka {
+    tebal10 := tebal * 10
+    sd_min := 99999
+    kalau (kode == 48) {
+        rx := px - 24
+        ry := py - 40
+        sd_min = bv_ring_sd10(rx, ry, 21, 36, tebal10)
+    }
+    kalau (kode == 49) {
+        d1 := bv_seg_jarak2(px, py, 26, 4, 26, 76)
+        d2 := bv_seg_jarak2(px, py, 10, 17, 26, 4)
+        d_m := d1
+        kalau (d2 < d_m) {
+            d_m = d2
+        }
+        r100 := d_m * 100
+        sd_min = bv_akar_f(r100) - tebal10
+    }
+    kalau (kode == 52) {
+        d1 := bv_seg_jarak2(px, py, 34, 4, 34, 76)
+        d2 := bv_seg_jarak2(px, py, 34, 4, 3, 52)
+        d3 := bv_seg_jarak2(px, py, 3, 52, 46, 52)
+        d_m := d1
+        kalau (d2 < d_m) {
+            d_m = d2
+        }
+        kalau (d3 < d_m) {
+            d_m = d3
+        }
+        r100 := d_m * 100
+        sd_min = bv_akar_f(r100) - tebal10
+    }
+    kalau (kode == 57) {
+        rx := px - 23
+        ry := py - 26
+        s_top := bv_ring_sd10(rx, ry, 19, 21, tebal10)
+        rx2 := px - 23
+        ry2 := py - 48
+        s_bot := bv_ring_sd10(rx2, ry2, 19, 28, tebal10)
+        kalau (py < 48) {
+            s_bot = 99999
+        }
+        kalau (px < 8) {
+            kalau (py > 52) {
+                s_bot = 99999
+            }
+        }
+        d_stem := bv_seg_jarak2(px, py, 42, 26, 42, 50)
+        r100 := d_stem * 100
+        s_stem := bv_akar_f(r100) - tebal10
+        sd_min = s_top
+        kalau (s_bot < sd_min) {
+            sd_min = s_bot
+        }
+        kalau (s_stem < sd_min) {
+            sd_min = s_stem
+        }
+    }
+    kalau (kode == 58) {
+        d1 := bv_seg_jarak2(px, py, 14, 26, 14, 26)
+        d2 := bv_seg_jarak2(px, py, 14, 54, 14, 54)
+        d_m := d1
+        kalau (d2 < d_m) {
+            d_m = d2
+        }
+        r100 := d_m * 100
+        dot_t := tebal10 + 16
+        sd_min = bv_akar_f(r100) - dot_t
+    }
+    kalau (kode == 43) {
+        d1 := bv_seg_jarak2(px, py, 2, 18, 34, 18)
+        d2 := bv_seg_jarak2(px, py, 18, 2, 18, 34)
+        d_m := d1
+        kalau (d2 < d_m) {
+            d_m = d2
+        }
+        r100 := d_m * 100
+        sd_min = bv_akar_f(r100) - tebal10
+    }
+    balik sd_min
+}
+
+f bv_glyph_alpha(px: angka, py: angka, kode: angka, tebal: angka) hasil angka {
+    sd10 := bv_font_sd10(px, py, kode, tebal)
+    kalau (sd10 <= 0 - 8) {
+        balik 1000
+    }
+    kalau (sd10 >= 12) {
+        balik 0
+    }
+    al := (12 - sd10) * 1000 / 20
+    balik al
+}
+
+f bv_ui_alpha(x: angka, y: angka) hasil angka {
+    a := 0
+    kalau (y >= 132) {
+        kalau (y <= 228) {
+            kalau (x >= 175) {
+                kalau (x <= 232) {
+                    gx := x - 184
+                    gy := y - 138
+                    al := bv_glyph_alpha(gx, gy, 48, 6)
+                    kalau (al > a) {
+                        a = al
+                    }
+                }
+                kalau (x >= 242) {
+                    kalau (x <= 300) {
+                        gx := x - 250
+                        gy := y - 138
+                        al := bv_glyph_alpha(gx, gy, 57, 6)
+                        kalau (al > a) {
+                            a = al
+                        }
+                    }
+                }
+                kalau (x >= 306) {
+                    kalau (x <= 340) {
+                        gx := x - 310
+                        gy := y - 138
+                        al := bv_glyph_alpha(gx, gy, 58, 6)
+                        kalau (al > a) {
+                            a = al
+                        }
+                    }
+                }
+                kalau (x >= 342) {
+                    kalau (x <= 400) {
+                        gx := x - 348
+                        gy := y - 138
+                        al := bv_glyph_alpha(gx, gy, 52, 6)
+                        kalau (al > a) {
+                            a = al
+                        }
+                    }
+                }
+                kalau (x >= 412) {
+                    kalau (x <= 468) {
+                        gx := x - 418
+                        gy := y - 138
+                        al := bv_glyph_alpha(gx, gy, 49, 6)
+                        kalau (al > a) {
+                            a = al
+                        }
+                    }
+                }
+            }
+        }
+    }
+    kalau (y >= 368) {
+        kalau (y <= 416) {
+            kalau (x >= 102) {
+                kalau (x <= 150) {
+                    gx := x - 108
+                    gy := y - 374
+                    al := bv_glyph_alpha(gx, gy, 43, 4)
+                    kalau (al > a) {
+                        a = al
+                    }
+                }
+            }
+            kalau (x >= 260) {
+                kalau (x <= 532) {
+                    py := y - 392
+                    px := x - 396
+                    sd_bar := bv_sdf_kotak(px, py, 128, 8, 8)
+                    kalau (sd_bar <= 0) {
+                        al := 760
+                        kalau (al > a) {
+                            a = al
+                        }
+                    }
+                    kalau (x <= 396) {
+                        kalau (sd_bar <= 0) {
+                            a = 950
+                        }
+                    }
+                }
+            }
+        }
+    }
+    balik a
+}
+
+fu() hasil angka {
+    bk := bv_render_pasang("vulkan > opengls > cpu")
+    kalau (bk == 1) {
+        arus::baris("Berry Vue Backend aktif: vulkan")
+    }
+    kalau (bk == 2) {
+        arus::baris("Berry Vue Backend aktif: opengls")
+    }
+    kalau (bk == 3) {
+        arus::baris("Berry Vue Backend aktif: cpu (fallback otomatis)")
+    }
+    w := 640
+    h := 480
+    nl := teks::dari_byte(10)
+    buf := "P6" + nl + "640 480" + nl + "255" + nl
+    y := 0
+    selama (y < h) {
+        baris_px := ""
+        x := 0
+        selama (x < w) {
+            r := bv_latar(x, y, w, h, 0)
+            g := bv_latar(x, y, w, h, 1)
+            b := bv_latar(x, y, w, h, 2)
+            p1x := x - 320
+            p1y := y - 178
+            sd1 := bv_sdf_kotak(p1x, p1y, 266, 112, 48)
+            kalau (sd1 <= 28) {
+                r = bv_kaca(x, y, 1, 0)
+                g = bv_kaca(x, y, 1, 1)
+                b = bv_kaca(x, y, 1, 2)
+            }
+            p2x := x - 126
+            p2y := y - 392
+            sd2 := bv_sdf_kotak(p2x, p2y, 46, 46, 46)
+            kalau (sd2 <= 28) {
+                r = bv_tombol(x, y, 2, 0)
+                g = bv_tombol(x, y, 2, 1)
+                b = bv_tombol(x, y, 2, 2)
+            }
+            p3x := x - 396
+            p3y := y - 392
+            sd3 := bv_sdf_kotak(p3x, p3y, 190, 42, 42)
+            kalau (sd3 <= 28) {
+                r = bv_tombol(x, y, 3, 0)
+                g = bv_tombol(x, y, 3, 1)
+                b = bv_tombol(x, y, 3, 2)
+            }
+            ym2 := y - 2
+            ush := bv_ui_alpha(x, ym2)
+            kalau (ush > 0) {
+                sh_a := ush * 180 / 1000
+                r = bv_campur(r, 0, sh_a)
+                g = bv_campur(g, 0, sh_a)
+                b = bv_campur(b, 0, sh_a)
+            }
+            ua := bv_ui_alpha(x, y)
+            kalau (ua > 0) {
+                r = bv_campur(r, 255, ua)
+                g = bv_campur(g, 255, ua)
+                b = bv_campur(b, 255, ua)
+            }
+            sr := teks::dari_byte(r)
+            sg := teks::dari_byte(g)
+            sb := teks::dari_byte(b)
+            baris_px = baris_px + sr
+            baris_px = baris_px + sg
+            baris_px = baris_px + sb
+            x = x + 1
+        }
+        buf = buf + baris_px
+        y = y + 1
+    }
+    berkas::tulis("contoh/berry_vue_demo/hasil/berry_vue.ppm", buf)
+    arus::baris("Berry Vue render selesai: contoh/berry_vue_demo/hasil/berry_vue.ppm")
+    balik 0
+}

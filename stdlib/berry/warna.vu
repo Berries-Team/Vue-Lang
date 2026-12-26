@@ -1,0 +1,23 @@
+f warna_lum(r: angka, g: angka, b: angka) hasil angka {
+    balik (2126 * r + 7152 * g + 722 * b) / 10000
+}
+
+f warna_campur(a: angka, b: angka, t1000: angka) hasil angka {
+    balik (a * (1000 - t1000) + b * t1000) / 1000
+}
+
+f warna_saturasi(c: angka, lum: angka, sat1000: angka) hasil angka {
+    v := lum + (c - lum) * sat1000 / 1000
+    balik b_klem(v, 0, 255)
+}
+
+f warna_teks_gelap(lum255: angka, sebelumnya_gelap: angka) hasil angka {
+    lum1000 := lum255 * 1000 / 255
+    kalau (lum1000 > 620) {
+        balik 1
+    }
+    kalau (lum1000 < 450) {
+        balik 0
+    }
+    balik sebelumnya_gelap
+}

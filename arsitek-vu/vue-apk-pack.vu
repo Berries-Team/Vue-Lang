@@ -1,0 +1,246 @@
+masukan <arus>
+masukan <teks>
+masukan <berkas>
+masukan <sistem>
+
+f b1(v: angka) hasil teks {
+    x := v % 256
+    ch := teks::dari_byte(x + 0)
+    balik ch
+}
+
+f u16le(v: angka) hasil teks {
+    lo := v % 256
+    hi := v / 256
+    hi = hi % 256
+    c0 := b1(lo)
+    c1 := b1(hi)
+    out := c0 + c1
+    balik out
+}
+
+f u32le(v: angka) hasil teks {
+    lo := v % 65536
+    hi := v / 65536
+    hi = hi % 65536
+    s0 := u16le(lo)
+    s1 := u16le(hi)
+    out := s0 + s1
+    balik out
+}
+
+f nol_banyak(n: angka) hasil teks {
+    out := ""
+    ch := teks::dari_byte(0 + 0)
+    i := 0
+    selama (i < n) {
+        out = out + ch
+        i = i + 1
+    }
+    balik out
+}
+
+f xor_u32(a: angka, b: angka) hasil angka {
+    r := 0
+    p := 1
+    x := a
+    y := b
+    i := 0
+    selama (i < 32) {
+        ba := x % 2
+        bb := y % 2
+        kalau (ba != bb) {
+            r = r + p
+        }
+        x = x / 2
+        y = y / 2
+        p = p * 2
+        i = i + 1
+    }
+    balik r
+}
+
+f crc32(gadai baca data: teks) hasil angka {
+    c := 4294967295
+    n := teks::panjang(gadai baca data)
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(gadai baca data, i)
+        c = xor_u32(c, b)
+        j := 0
+        selama (j < 8) {
+            lsb := c % 2
+            c = c / 2
+            kalau (lsb == 1) {
+                c = xor_u32(c, 3988292384)
+            }
+            j = j + 1
+        }
+        i = i + 1
+    }
+    res := xor_u32(c, 4294967295)
+    balik res
+}
+
+f buat_lfh(gadai baca nama: teks, crc: angka, sz: angka, extra_len: angka) hasil teks {
+    sig := u32le(67324752)
+    ver := u16le(20)
+    flg := u16le(0)
+    mtd := u16le(0)
+    tim := u16le(0)
+    dat := u16le(0)
+    c_s := u32le(crc)
+    sz_s := u32le(sz)
+    nl := teks::panjang(gadai baca nama)
+    nl_s := u16le(nl)
+    ex_s := u16le(extra_len)
+
+    h := sig + ver
+    h = h + flg
+    h = h + mtd
+    h = h + tim
+    h = h + dat
+    h = h + c_s
+    h = h + sz_s
+    h = h + sz_s
+    h = h + nl_s
+    h = h + ex_s
+    h = h + nama
+    kalau (extra_len > 0) {
+        ex := nol_banyak(extra_len)
+        h = h + ex
+    }
+    balik h
+}
+
+f buat_cdh(gadai baca nama: teks, crc: angka, sz: angka, lfh_off: angka) hasil teks {
+    sig := u32le(33639248)
+    vm := u16le(20)
+    vn := u16le(20)
+    flg := u16le(0)
+    mtd := u16le(0)
+    tim := u16le(0)
+    dat := u16le(0)
+    c_s := u32le(crc)
+    sz_s := u32le(sz)
+    nl := teks::panjang(gadai baca nama)
+    nl_s := u16le(nl)
+    ex_s := u16le(0)
+    cm_s := u16le(0)
+    dk := u16le(0)
+    ia := u16le(0)
+    ea := u32le(0)
+    of_s := u32le(lfh_off)
+
+    h := sig + vm
+    h = h + vn
+    h = h + flg
+    h = h + mtd
+    h = h + tim
+    h = h + dat
+    h = h + c_s
+    h = h + sz_s
+    h = h + sz_s
+    h = h + nl_s
+    h = h + ex_s
+    h = h + cm_s
+    h = h + dk
+    h = h + ia
+    h = h + ea
+    h = h + of_s
+    h = h + nama
+    balik h
+}
+
+fu() hasil angka {
+    sistem::buat_dir("hasil")
+
+    kalau (sistem::ada_berkas("hasil/AndroidManifest.xml") == 0) {
+        arus::baris("[eror] hasil/AndroidManifest.xml tidak ditemukan")
+        balik 1
+    }
+    kalau (sistem::ada_berkas("hasil/libvue_arm64.so") == 0) {
+        arus::baris("[eror] hasil/libvue_arm64.so tidak ditemukan")
+        balik 1
+    }
+    kalau (sistem::ada_berkas("hasil/libvue_x86_64.so") == 0) {
+        arus::baris("[eror] hasil/libvue_x86_64.so tidak ditemukan")
+        balik 1
+    }
+    m_data := berkas::baca("hasil/AndroidManifest.xml")
+    m_name := "AndroidManifest.xml"
+    m_sz := teks::panjang(gadai baca m_data)
+    m_crc := crc32(gadai baca m_data)
+
+    a_data := berkas::baca("hasil/libvue_arm64.so")
+    a_name := "lib/arm64-v8a/libvueapp.so"
+    a_sz := teks::panjang(gadai baca a_data)
+    a_crc := crc32(gadai baca a_data)
+
+    x_data := berkas::baca("hasil/libvue_x86_64.so")
+    x_name := "lib/x86_64/libvueapp.so"
+    x_sz := teks::panjang(gadai baca x_data)
+    x_crc := crc32(gadai baca x_data)
+
+    off1 := 0
+    nl1 := teks::panjang(gadai baca m_name)
+    base1 := off1 + 30 + nl1
+    rem1 := base1 % 4
+    ex1 := 0
+    kalau (rem1 != 0) {
+        ex1 = 4 - rem1
+    }
+    lfh1 := buat_lfh(gadai baca m_name, m_crc, m_sz, ex1)
+    apk := lfh1 + m_data
+
+    off2 := teks::panjang(gadai baca apk)
+    nl2 := teks::panjang(gadai baca a_name)
+    base2 := off2 + 30 + nl2
+    rem2 := base2 % 16384
+    ex2 := 0
+    kalau (rem2 != 0) {
+        ex2 = 16384 - rem2
+    }
+    lfh2 := buat_lfh(gadai baca a_name, a_crc, a_sz, ex2)
+    apk = apk + lfh2
+    apk = apk + a_data
+
+    off3 := teks::panjang(gadai baca apk)
+    nl3 := teks::panjang(gadai baca x_name)
+    base3 := off3 + 30 + nl3
+    rem3 := base3 % 16384
+    ex3 := 0
+    kalau (rem3 != 0) {
+        ex3 = 16384 - rem3
+    }
+    lfh3 := buat_lfh(gadai baca x_name, x_crc, x_sz, ex3)
+    apk = apk + lfh3
+    apk = apk + x_data
+
+    cd_off := teks::panjang(gadai baca apk)
+    cd1 := buat_cdh(gadai baca m_name, m_crc, m_sz, off1)
+    cd2 := buat_cdh(gadai baca a_name, a_crc, a_sz, off2)
+    cd3 := buat_cdh(gadai baca x_name, x_crc, x_sz, off3)
+    cd := cd1 + cd2
+    cd = cd + cd3
+    cd_sz := teks::panjang(gadai baca cd)
+    apk = apk + cd
+
+    esig := u32le(101010256)
+    e0 := u16le(0)
+    ecnt := u16le(3)
+    ecdsz := u32le(cd_sz)
+    ecdoff := u32le(cd_off)
+    eocd := esig + e0
+    eocd = eocd + e0
+    eocd = eocd + ecnt
+    eocd = eocd + ecnt
+    eocd = eocd + ecdsz
+    eocd = eocd + ecdoff
+    eocd = eocd + e0
+    apk = apk + eocd
+
+    berkas::tulis("hasil/vueapp-unsigned.apk", gadai baca apk)
+    arus::baris("VUE_APK_PACK_OK")
+    balik 0
+}

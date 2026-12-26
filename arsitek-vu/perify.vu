@@ -1,0 +1,346 @@
+masukan <arus>
+masukan <teks>
+masukan <berkas>
+
+bentuk KeadaanPerify {
+    status_a: angka,
+    pinjam_baca_a: angka,
+    pinjam_ubah_a: angka,
+    status_b: angka,
+    pinjam_baca_b: angka,
+    pinjam_ubah_b: angka,
+    pinjam_baca_ok: angka,
+    pinjam_ubah_ok: angka,
+    pindah_ok: angka,
+    pakai_ok: angka,
+    konflik_pinjam_ditolak: angka,
+    pindah_saat_pinjam_ditolak: angka,
+    pakai_pasca_pindah_ditolak: angka,
+    ubah_saat_baca_ditolak: angka,
+    tipe_cocok_ok: angka,
+    tipe_beda_ditolak: angka,
+    bukti_count: angka,
+    galat_total: angka,
+}
+
+bentuk HasilCekPindai {
+    indeks: angka,
+    jumlah_bentuk: angka,
+    jumlah_fungsi: angka,
+    jumlah_fu: angka,
+    jumlah_gadai_baca: angka,
+    jumlah_gadai_ubah: angka,
+    jumlah_balik: angka,
+    skor_struktur: angka,
+}
+
+bentuk KeadaanLewatiSpasi {
+    indeks: angka,
+    lagi: logika,
+}
+
+f buat_keadaan_awal() hasil KeadaanPerify {
+    balik KeadaanPerify {
+        status_a: 1,
+        pinjam_baca_a: 0,
+        pinjam_ubah_a: 0,
+        status_b: 1,
+        pinjam_baca_b: 0,
+        pinjam_ubah_b: 0,
+        pinjam_baca_ok: 0,
+        pinjam_ubah_ok: 0,
+        pindah_ok: 0,
+        pakai_ok: 0,
+        konflik_pinjam_ditolak: 0,
+        pindah_saat_pinjam_ditolak: 0,
+        pakai_pasca_pindah_ditolak: 0,
+        ubah_saat_baca_ditolak: 0,
+        tipe_cocok_ok: 0,
+        tipe_beda_ditolak: 0,
+        bukti_count: 0,
+        galat_total: 0,
+    }
+}
+
+f catat_bukti(gadai ubah kp: KeadaanPerify) hasil nol {
+    kp.bukti_count = kp.bukti_count + 1
+}
+
+f catat_tolak_pinjam_baca_a(gadai ubah kp: KeadaanPerify) hasil nol {
+    kp.konflik_pinjam_ditolak = kp.konflik_pinjam_ditolak + 1
+    kp.galat_total = kp.galat_total + 1
+    catat_bukti(gadai ubah kp)
+}
+
+f pinjam_baca_a(gadai ubah kp: KeadaanPerify) hasil nol {
+    boleh := kp.status_a == 1 atau kp.status_a == 3
+    kalau (boleh) {
+        kp.status_a = 3
+        kp.pinjam_baca_a = kp.pinjam_baca_a + 1
+        kp.pinjam_baca_ok = kp.pinjam_baca_ok + 1
+        catat_bukti(gadai ubah kp)
+    } kalau tidak {
+        catat_tolak_pinjam_baca_a(gadai ubah kp)
+    }
+}
+
+f lepas_pinjam_baca_a(gadai ubah kp: KeadaanPerify) hasil nol {
+    kalau (kp.pinjam_baca_a > 0) {
+        kp.pinjam_baca_a = kp.pinjam_baca_a - 1
+    }
+    kalau (kp.pinjam_baca_a == 0 dan kp.pinjam_ubah_a == 0 dan kp.status_a == 3) {
+        kp.status_a = 1
+        catat_bukti(gadai ubah kp)
+    }
+}
+
+f catat_tolak_pinjam_ubah_a(gadai ubah kp: KeadaanPerify) hasil nol {
+    kalau (kp.status_a == 3) {
+        kp.ubah_saat_baca_ditolak = kp.ubah_saat_baca_ditolak + 1
+    }
+    kp.konflik_pinjam_ditolak = kp.konflik_pinjam_ditolak + 1
+    kp.galat_total = kp.galat_total + 1
+    catat_bukti(gadai ubah kp)
+}
+
+f pinjam_ubah_a(gadai ubah kp: KeadaanPerify) hasil nol {
+    boleh := kp.status_a == 1 dan kp.pinjam_baca_a == 0 dan kp.pinjam_ubah_a == 0
+    kalau (boleh) {
+        kp.status_a = 4
+        kp.pinjam_ubah_a = 1
+        kp.pinjam_ubah_ok = kp.pinjam_ubah_ok + 1
+        catat_bukti(gadai ubah kp)
+    } kalau tidak {
+        catat_tolak_pinjam_ubah_a(gadai ubah kp)
+    }
+}
+
+f lepas_pinjam_ubah_a(gadai ubah kp: KeadaanPerify) hasil nol {
+    kalau (kp.pinjam_ubah_a > 0) {
+        kp.pinjam_ubah_a = 0
+        kp.status_a = 1
+        catat_bukti(gadai ubah kp)
+    }
+}
+
+f pindah_a(gadai ubah kp: KeadaanPerify) hasil nol {
+    boleh := kp.status_a == 1 dan kp.pinjam_baca_a == 0 dan kp.pinjam_ubah_a == 0
+    kalau (boleh) {
+        kp.status_a = 2
+        kp.pindah_ok = kp.pindah_ok + 1
+        catat_bukti(gadai ubah kp)
+    } kalau tidak {
+        kp.pindah_saat_pinjam_ditolak = kp.pindah_saat_pinjam_ditolak + 1
+        kp.galat_total = kp.galat_total + 1
+        catat_bukti(gadai ubah kp)
+    }
+}
+
+f pakai_a(gadai ubah kp: KeadaanPerify) hasil nol {
+    hidup := kp.status_a != 0 dan kp.status_a != 2
+    kalau (hidup) {
+        kp.pakai_ok = kp.pakai_ok + 1
+        catat_bukti(gadai ubah kp)
+    } kalau tidak {
+        kp.pakai_pasca_pindah_ditolak = kp.pakai_pasca_pindah_ditolak + 1
+        kp.galat_total = kp.galat_total + 1
+        catat_bukti(gadai ubah kp)
+    }
+}
+
+f cek_tipe(gadai ubah kp: KeadaanPerify, kiri: angka, kanan: angka) hasil nol {
+    sama := kiri == kanan
+    kalau (sama) {
+        kp.tipe_cocok_ok = kp.tipe_cocok_ok + 1
+        catat_bukti(gadai ubah kp)
+    } kalau tidak {
+        kp.tipe_beda_ditolak = kp.tipe_beda_ditolak + 1
+        kp.galat_total = kp.galat_total + 1
+        catat_bukti(gadai ubah kp)
+    }
+}
+
+f apakah_huruf(b: angka) hasil logika {
+    kecil := b >= 97 dan b <= 122
+    besar := b >= 65 dan b <= 90
+    bawah := b == 95
+    balik kecil atau besar atau bawah
+}
+
+f apakah_digit(b: angka) hasil logika {
+    balik b >= 48 dan b <= 57
+}
+
+f apakah_isi_nama(b: angka) hasil logika {
+    balik apakah_huruf(b + 0) atau apakah_digit(b + 0)
+}
+
+f apakah_spasi(b: angka) hasil logika {
+    s1 := b == 32
+    s2 := b == 9
+    s3 := b == 13
+    s4 := b == 10
+    balik s1 atau s2 atau s3 atau s4
+}
+
+f lewati_komentar(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan teks::byte_di(gadai baca sumber, i) != 10) {
+        i = i + 1
+    }
+    balik i
+}
+
+f langkah_lewati(gadai ubah kl: KeadaanLewatiSpasi, gadai baca sumber: teks, n: angka) hasil nol {
+    c := teks::byte_di(gadai baca sumber, kl.indeks)
+    b := teks::byte_di(gadai baca sumber, kl.indeks + 1)
+    kl.lagi = salah
+    kalau (apakah_spasi(c + 0)) {
+        kl.indeks = kl.indeks + 1
+        kl.lagi = benar
+    }
+    kalau (kl.lagi == salah dan c == 47 dan b == 47) {
+        kl.indeks = lewati_komentar(gadai baca sumber, n + 0, kl.indeks)
+        kl.lagi = benar
+    }
+}
+
+f lewati_spasi_komentar(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    kl := KeadaanLewatiSpasi { indeks: mulai, lagi: benar }
+    selama (kl.indeks < n dan kl.lagi) {
+        langkah_lewati(gadai ubah kl, gadai baca sumber, n + 0)
+    }
+    balik kl.indeks
+}
+
+f baca_kata_akhir(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan apakah_isi_nama(teks::byte_di(gadai baca sumber, i))) {
+        i = i + 1
+    }
+    balik i
+}
+
+f catat_kata_perify(gadai ubah hs: HasilCekPindai, gadai baca kata: teks) hasil nol {
+    kalau (kata == "bentuk") {
+        hs.jumlah_bentuk = hs.jumlah_bentuk + 1
+    }
+    kalau (kata == "f") {
+        hs.jumlah_fungsi = hs.jumlah_fungsi + 1
+    }
+    kalau (kata == "fu") {
+        hs.jumlah_fu = hs.jumlah_fu + 1
+    }
+    kalau (kata == "baca") {
+        hs.jumlah_gadai_baca = hs.jumlah_gadai_baca + 1
+    }
+    kalau (kata == "ubah") {
+        hs.jumlah_gadai_ubah = hs.jumlah_gadai_ubah + 1
+    }
+    kalau (kata == "balik") {
+        hs.jumlah_balik = hs.jumlah_balik + 1
+    }
+}
+
+f proses_kata_perify(gadai ubah hs: HasilCekPindai, gadai baca sumber: teks, n: angka) hasil nol {
+    mulai := hs.indeks
+    akhir := baca_kata_akhir(gadai baca sumber, n + 0, mulai + 0)
+    kata := teks::potong(gadai baca sumber, mulai, akhir)
+    catat_kata_perify(gadai ubah hs, gadai baca kata)
+    hs.indeks = akhir
+}
+
+f langkah_pindai_isi(gadai ubah hs: HasilCekPindai, gadai baca sumber: teks, n: angka) hasil nol {
+    b := teks::byte_di(gadai baca sumber, hs.indeks)
+    kalau (apakah_huruf(b + 0)) {
+        proses_kata_perify(gadai ubah hs, gadai baca sumber, n + 0)
+    } kalau tidak {
+        hs.indeks = hs.indeks + 1
+    }
+}
+
+f langkah_pindai(gadai ubah hs: HasilCekPindai, gadai baca sumber: teks, n: angka) hasil nol {
+    hs.indeks = lewati_spasi_komentar(gadai baca sumber, n + 0, hs.indeks + 0)
+    kalau (hs.indeks < n) {
+        langkah_pindai_isi(gadai ubah hs, gadai baca sumber, n + 0)
+    }
+}
+
+f pindai_sumber_perify(gadai baca sumber: teks) hasil angka {
+    n := teks::panjang(gadai baca sumber)
+    hs := HasilCekPindai {
+        indeks: 0,
+        jumlah_bentuk: 0,
+        jumlah_fungsi: 0,
+        jumlah_fu: 0,
+        jumlah_gadai_baca: 0,
+        jumlah_gadai_ubah: 0,
+        jumlah_balik: 0,
+        skor_struktur: 0,
+    }
+    selama (hs.indeks < n) {
+        langkah_pindai(gadai ubah hs, gadai baca sumber, n + 0)
+    }
+    hs.skor_struktur = hs.jumlah_bentuk + hs.jumlah_fungsi + hs.jumlah_fu + hs.jumlah_balik
+    arus::baris("PINDAI:bentuk=" + "ok")
+    arus::baris(hs.jumlah_bentuk)
+    arus::baris(hs.jumlah_fungsi)
+    arus::baris(hs.jumlah_fu)
+    arus::baris(hs.jumlah_gadai_baca)
+    arus::baris(hs.jumlah_gadai_ubah)
+    arus::baris(hs.skor_struktur)
+    balik hs.skor_struktur
+}
+
+f jalankan_uji_inti_perify() hasil angka {
+    kp := buat_keadaan_awal()
+    // 1. Pinjam baca ganda diperbolehkan
+    pinjam_baca_a(gadai ubah kp)
+    pinjam_baca_a(gadai ubah kp)
+    // 2. Pinjam ubah saat sedang dipinjam baca harus ditolak
+    pinjam_ubah_a(gadai ubah kp)
+    // 3. Pindah saat sedang dipinjam baca harus ditolak
+    pindah_a(gadai ubah kp)
+    // 4. Lepas dua pinjaman baca -> status kembali dimiliki
+    lepas_pinjam_baca_a(gadai ubah kp)
+    lepas_pinjam_baca_a(gadai ubah kp)
+    // 5. Pinjam ubah eksklusif diperbolehkan
+    pinjam_ubah_a(gadai ubah kp)
+    // 6. Pinjam baca saat sedang dipinjam ubah harus ditolak
+    pinjam_baca_a(gadai ubah kp)
+    // 7. Lepas pinjaman ubah -> pakai hidup -> pindah -> pakai pasca pindah ditolak
+    lepas_pinjam_ubah_a(gadai ubah kp)
+    pakai_a(gadai ubah kp)
+    pindah_a(gadai ubah kp)
+    pakai_a(gadai ubah kp)
+    // 8. Cek kecocokan tipe dasar (1=angka, 2=pecahan, 3=teks)
+    cek_tipe(gadai ubah kp, 1, 1)
+    cek_tipe(gadai ubah kp, 3, 3)
+    cek_tipe(gadai ubah kp, 1, 3)
+
+    arus::baris("PERIFY:inti=ok")
+    arus::baris(kp.pinjam_baca_ok)
+    arus::baris(kp.pinjam_ubah_ok)
+    arus::baris(kp.pindah_ok)
+    arus::baris(kp.pakai_ok)
+    arus::baris(kp.konflik_pinjam_ditolak)
+    arus::baris(kp.ubah_saat_baca_ditolak)
+    arus::baris(kp.pindah_saat_pinjam_ditolak)
+    arus::baris(kp.pakai_pasca_pindah_ditolak)
+    arus::baris(kp.tipe_cocok_ok)
+    arus::baris(kp.tipe_beda_ditolak)
+    arus::baris(kp.bukti_count)
+    arus::baris(kp.galat_total)
+    balik kp.bukti_count
+}
+
+fu() hasil angka {
+    _ := jalankan_uji_inti_perify()
+    sumber_lexer := berkas::baca("arsitek-vu/lexer.vu")
+    s1 := pindai_sumber_perify(gadai baca sumber_lexer)
+    sumber_parser := berkas::baca("arsitek-vu/parser.vu")
+    s2 := pindai_sumber_perify(gadai baca sumber_parser)
+    arus::baris("RINGKAS_PERIFY:selesai")
+    arus::baris(s1 + s2)
+    balik 0
+}

@@ -1,0 +1,6 @@
+// Vue-Lang UI-Kit: navigasi/menu_samping
+// Kerangka modul siap diperluas pada Fase 2 (SDK UI Native).
+
+f navigasi_menu_samping_siap() hasil angka {
+    balik 1
+}

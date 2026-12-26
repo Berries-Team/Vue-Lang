@@ -1,0 +1,166 @@
+f http_angka_teks(v: angka) hasil teks {
+    kalau (v == 0) {
+        balik "0"
+    }
+    neg := 0
+    x := v
+    kalau (x < 0) {
+        neg = 1
+        x = 0 - x
+    }
+    rev := ""
+    selama (x > 0) {
+        d := x % 10
+        ch := teks::dari_byte(48 + d)
+        rev = rev + ch
+        x = x / 10
+    }
+    out := ""
+    kalau (neg == 1) {
+        out = "-"
+    }
+    nrev := teks::panjang(gadai baca rev)
+    i := nrev - 1
+    selama (i >= 0) {
+        b := teks::byte_di(gadai baca rev, i)
+        ch2 := teks::dari_byte(b + 0)
+        out = out + ch2
+        i = i - 1
+    }
+    balik out
+}
+
+f http_crlf() hasil teks {
+    cr := teks::dari_byte(13 + 0)
+    lf := teks::dari_byte(10 + 0)
+    out := ""
+    out = out + cr
+    out = out + lf
+    balik out
+}
+
+f http_status_teks(kode: angka) hasil teks {
+    kalau (kode == 200) {
+        balik "200 OK"
+    }
+    kalau (kode == 201) {
+        balik "201 Created"
+    }
+    kalau (kode == 204) {
+        balik "204 No Content"
+    }
+    kalau (kode == 400) {
+        balik "400 Bad Request"
+    }
+    kalau (kode == 403) {
+        balik "403 Forbidden"
+    }
+    kalau (kode == 404) {
+        balik "404 Not Found"
+    }
+    balik "500 Internal Server Error"
+}
+
+f http_bersih_header(gadai baca v: teks) hasil teks {
+    out := ""
+    n := teks::panjang(gadai baca v)
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(gadai baca v, i)
+        kalau (b != 13 dan b != 10 dan b != 0) {
+            ch := teks::dari_byte(b + 0)
+            out = out + ch
+        }
+        i = i + 1
+    }
+    balik out
+}
+
+f http_respons(kode: angka, gadai baca tipe: teks, gadai baca isi: teks) hasil teks {
+    nl := http_crlf()
+    st := http_status_teks(kode)
+    tipe_aman := http_bersih_header(gadai baca tipe)
+    pj := teks::panjang(gadai baca isi)
+    pjs := http_angka_teks(pj)
+    r := ""
+    r = r + "HTTP/1.1 "
+    r = r + st
+    r = r + nl
+    r = r + "Content-Type: "
+    r = r + tipe_aman
+    r = r + nl
+    r = r + "Content-Length: "
+    r = r + pjs
+    r = r + nl
+    r = r + "Connection: close"
+    r = r + nl
+    r = r + nl
+    r = r + isi
+    balik r
+}
+
+f http_respons_json(kode: angka, gadai baca json_isi: teks) hasil teks {
+    out := http_respons(kode, "application/json; charset=utf-8", gadai baca json_isi)
+    balik out
+}
+
+f http_respons_html(kode: angka, gadai baca html_isi: teks) hasil teks {
+    out := http_respons(kode, "text/html; charset=utf-8", gadai baca html_isi)
+    balik out
+}
+
+f http_ambil_metode(gadai baca req: teks) hasil teks {
+    n := teks::panjang(gadai baca req)
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(gadai baca req, i)
+        kalau (b == 32 atau b == 13 atau b == 10) {
+            out := teks::potong(gadai baca req, 0, i)
+            balik out
+        }
+        i = i + 1
+    }
+    balik req
+}
+
+f http_ambil_path(gadai baca req: teks) hasil teks {
+    n := teks::panjang(gadai baca req)
+    i := 0
+    sp1 := 0 - 1
+    selama (i < n) {
+        b := teks::byte_di(gadai baca req, i)
+        kalau (b == 32) {
+            sp1 = i
+            i = n
+        } kalau tidak {
+            i = i + 1
+        }
+    }
+    kalau (sp1 < 0) {
+        balik "/"
+    }
+    p_start := sp1 + 1
+    j := p_start
+    selama (j < n) {
+        b := teks::byte_di(gadai baca req, j)
+        kalau (b == 32 atau b == 63 atau b == 13 atau b == 10) {
+            kalau (j == p_start) {
+                balik "/"
+            }
+            out := teks::potong(gadai baca req, p_start, j)
+            balik out
+        }
+        j = j + 1
+    }
+    out2 := teks::potong(gadai baca req, p_start, n)
+    balik out2
+}
+
+f http_cocok_rute(gadai baca metode: teks, gadai baca path: teks, gadai baca t_metode: teks, gadai baca t_path: teks) hasil angka {
+    kalau (metode == t_metode) {
+        kalau (path == t_path) {
+            balik 1
+        }
+    }
+    balik 0
+}

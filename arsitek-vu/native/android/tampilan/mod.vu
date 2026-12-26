@@ -1,0 +1,6 @@
+// Vue-Lang Native Android: tampilan
+// Penghubung tipis antara runtime Vue-Lang dan sistem Android (NDK/DEX bridge bila perlu izin runtime).
+
+f android_tampilan_siap() hasil angka {
+    balik 1
+}

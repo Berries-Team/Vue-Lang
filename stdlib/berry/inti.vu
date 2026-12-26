@@ -1,0 +1,77 @@
+f b_mutlak(a: angka) hasil angka {
+    kalau (a < 0) {
+        balik 0 - a
+    }
+    balik a
+}
+
+f b_maks(a: angka, b: angka) hasil angka {
+    kalau (a > b) {
+        balik a
+    }
+    balik b
+}
+
+f b_mini(a: angka, b: angka) hasil angka {
+    kalau (a < b) {
+        balik a
+    }
+    balik b
+}
+
+f b_klem(v: angka, lo: angka, hi: angka) hasil angka {
+    kalau (v < lo) {
+        balik lo
+    }
+    kalau (v > hi) {
+        balik hi
+    }
+    balik v
+}
+
+f b_akar(n: angka) hasil angka {
+    kalau (n < 2) {
+        balik n
+    }
+    x := n
+    y := (x + 1) / 2
+    selama (y < x) {
+        x = y
+        y = (x + n / x) / 2
+    }
+    balik x
+}
+
+f b_sdf_kotak(px: angka, py: angka, sl: angka, st: angka, r: angka) hasil angka {
+    qx := b_mutlak(px) - (sl - r)
+    qy := b_mutlak(py) - (st - r)
+    ox := b_maks(qx, 0)
+    oy := b_maks(qy, 0)
+    luar := b_akar(ox * ox + oy * oy)
+    dalam := b_mini(b_maks(qx, qy), 0)
+    balik luar + dalam - r
+}
+
+f b_sdf_lingkaran(px: angka, py: angka, r: angka) hasil angka {
+    balik b_akar(px * px + py * py) - r
+}
+
+f b_smin(a: angka, b: angka, k: angka) hasil angka {
+    kalau (k <= 0) {
+        balik b_mini(a, b)
+    }
+    h := 500 + (b - a) * 500 / k
+    h = b_klem(h, 0, 1000)
+    m := (b * (1000 - h) + a * h) / 1000
+    c := k * h / 1000 * (1000 - h) / 1000
+    balik m - c
+}
+
+f b_geser_bias(sd: angka, bevel: angka, kuat: angka) hasil angka {
+    kalau (bevel <= 0) {
+        balik 0
+    }
+    t := 1000 + sd * 1000 / bevel
+    t = b_klem(t, 0, 1000)
+    balik kuat * t / 1000 * t / 1000
+}

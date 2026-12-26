@@ -1,0 +1,6 @@
+// Vue-Lang Native: windows
+// Win32 / DirectX / Vulkan adapter (Fase 4).
+
+f platform_windows_nama() hasil teks {
+    balik "windows"
+}

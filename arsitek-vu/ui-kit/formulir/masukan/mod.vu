@@ -1,0 +1,6 @@
+// Vue-Lang UI-Kit: formulir/masukan
+// Kerangka modul siap diperluas pada Fase 2 (SDK UI Native).
+
+f formulir_masukan_siap() hasil angka {
+    balik 1
+}

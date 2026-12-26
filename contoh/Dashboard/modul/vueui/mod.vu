@@ -1,0 +1,7 @@
+f vueui_nama() hasil teks {
+    balik "vueui 1.0"
+}
+
+f vueui_backend_default() hasil teks {
+    balik "perangkat_lunak"
+}

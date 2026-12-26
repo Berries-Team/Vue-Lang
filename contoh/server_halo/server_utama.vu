@@ -1,0 +1,288 @@
+masukan <arus>
+masukan <teks>
+masukan <jaringan>
+
+f http_angka_teks(v: angka) hasil teks {
+    kalau (v == 0) {
+        balik "0"
+    }
+    neg := 0
+    x := v
+    kalau (x < 0) {
+        neg = 1
+        x = 0 - x
+    }
+    rev := ""
+    selama (x > 0) {
+        d := x % 10
+        ch := teks::dari_byte(48 + d)
+        rev = rev + ch
+        x = x / 10
+    }
+    out := ""
+    kalau (neg == 1) {
+        out = "-"
+    }
+    nrev := teks::panjang(gadai baca rev)
+    i := nrev - 1
+    selama (i >= 0) {
+        b := teks::byte_di(gadai baca rev, i)
+        ch2 := teks::dari_byte(b + 0)
+        out = out + ch2
+        i = i - 1
+    }
+    balik out
+}
+
+f http_crlf() hasil teks {
+    cr := teks::dari_byte(13 + 0)
+    lf := teks::dari_byte(10 + 0)
+    out := ""
+    out = out + cr
+    out = out + lf
+    balik out
+}
+
+f http_status_teks(kode: angka) hasil teks {
+    kalau (kode == 200) {
+        balik "200 OK"
+    }
+    kalau (kode == 201) {
+        balik "201 Created"
+    }
+    kalau (kode == 204) {
+        balik "204 No Content"
+    }
+    kalau (kode == 400) {
+        balik "400 Bad Request"
+    }
+    kalau (kode == 403) {
+        balik "403 Forbidden"
+    }
+    kalau (kode == 404) {
+        balik "404 Not Found"
+    }
+    balik "500 Internal Server Error"
+}
+
+f http_bersih_header(gadai baca v: teks) hasil teks {
+    out := ""
+    n := teks::panjang(gadai baca v)
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(gadai baca v, i)
+        kalau (b != 13 dan b != 10 dan b != 0) {
+            ch := teks::dari_byte(b + 0)
+            out = out + ch
+        }
+        i = i + 1
+    }
+    balik out
+}
+
+f http_respons(kode: angka, gadai baca tipe: teks, gadai baca isi: teks) hasil teks {
+    nl := http_crlf()
+    st := http_status_teks(kode)
+    tipe_aman := http_bersih_header(gadai baca tipe)
+    pj := teks::panjang(gadai baca isi)
+    pjs := http_angka_teks(pj)
+    r := ""
+    r = r + "HTTP/1.1 "
+    r = r + st
+    r = r + nl
+    r = r + "Content-Type: "
+    r = r + tipe_aman
+    r = r + nl
+    r = r + "Content-Length: "
+    r = r + pjs
+    r = r + nl
+    r = r + "Connection: close"
+    r = r + nl
+    r = r + nl
+    r = r + isi
+    balik r
+}
+
+f http_respons_json(kode: angka, gadai baca json_isi: teks) hasil teks {
+    out := http_respons(kode, "application/json; charset=utf-8", gadai baca json_isi)
+    balik out
+}
+
+f http_respons_html(kode: angka, gadai baca html_isi: teks) hasil teks {
+    out := http_respons(kode, "text/html; charset=utf-8", gadai baca html_isi)
+    balik out
+}
+
+f http_ambil_metode(gadai baca req: teks) hasil teks {
+    n := teks::panjang(gadai baca req)
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(gadai baca req, i)
+        kalau (b == 32 atau b == 13 atau b == 10) {
+            out := teks::potong(gadai baca req, 0, i)
+            balik out
+        }
+        i = i + 1
+    }
+    balik req
+}
+
+f http_ambil_path(gadai baca req: teks) hasil teks {
+    n := teks::panjang(gadai baca req)
+    i := 0
+    sp1 := 0 - 1
+    selama (i < n) {
+        b := teks::byte_di(gadai baca req, i)
+        kalau (b == 32) {
+            sp1 = i
+            i = n
+        } kalau tidak {
+            i = i + 1
+        }
+    }
+    kalau (sp1 < 0) {
+        balik "/"
+    }
+    p_start := sp1 + 1
+    j := p_start
+    selama (j < n) {
+        b := teks::byte_di(gadai baca req, j)
+        kalau (b == 32 atau b == 63 atau b == 13 atau b == 10) {
+            kalau (j == p_start) {
+                balik "/"
+            }
+            out := teks::potong(gadai baca req, p_start, j)
+            balik out
+        }
+        j = j + 1
+    }
+    out2 := teks::potong(gadai baca req, p_start, n)
+    balik out2
+}
+
+f http_cocok_rute(gadai baca metode: teks, gadai baca path: teks, gadai baca t_metode: teks, gadai baca t_path: teks) hasil angka {
+    kalau (metode == t_metode) {
+        kalau (path == t_path) {
+            balik 1
+        }
+    }
+    balik 0
+}
+
+f rute_cocok(gadai baca metode: teks, gadai baca path: teks, gadai baca t_metode: teks, gadai baca t_path: teks) hasil angka {
+    kalau (metode == t_metode) {
+        kalau (path == t_path) {
+            balik 1
+        }
+    }
+    balik 0
+}
+
+f rute_adalah_get(gadai baca metode: teks) hasil angka {
+    kalau (metode == "GET") {
+        balik 1
+    }
+    balik 0
+}
+
+f rute_adalah_post(gadai baca metode: teks) hasil angka {
+    kalau (metode == "POST") {
+        balik 1
+    }
+    balik 0
+}
+
+f server_tulis_http(fd: angka, kode: angka, gadai baca tipe: teks, gadai baca isi: teks) hasil angka {
+    resp := http_respons(kode, gadai baca tipe, gadai baca isi)
+    balik jaringan::kirim(fd, resp)
+}
+
+f server_tulis_json(fd: angka, kode: angka, gadai baca isi_json: teks) hasil angka {
+    resp := http_respons_json(kode, gadai baca isi_json)
+    balik jaringan::kirim(fd, resp)
+}
+
+f server_tulis_html(fd: angka, kode: angka, gadai baca isi_html: teks) hasil angka {
+    resp := http_respons_html(kode, gadai baca isi_html)
+    balik jaringan::kirim(fd, resp)
+}
+
+
+fu() hasil angka {
+    port := 18080
+    srv := jaringan::server_buka(port)
+    kalau (srv < 0) {
+        arus::baris("eror: gagal membuka port server 18080")
+        balik 1
+    }
+    arus::baris("SERVER_VUE_HIDUP:18080")
+    layani := 0
+    selama (layani < 4) {
+        klien := jaringan::terima(srv)
+        kalau (klien >= 0) {
+            req := jaringan::baca(klien)
+            nreq := teks::panjang(gadai baca req)
+            kalau (nreq > 0) {
+                met := http_ambil_metode(gadai baca req)
+                pth := http_ambil_path(gadai baca req)
+                log_req := "REQ " + met
+                log_req = log_req + " "
+                log_req = log_req + pth
+                arus::baris(gadai baca log_req)
+                cocok := 0
+                q := teks::dari_byte(34)
+                c1 := rute_cocok(gadai baca met, gadai baca pth, "GET", "/sehat")
+                kalau (c1 == 1) {
+                    j := "{" + q
+                    j = j + "status" + q
+                    j = j + ":" + q
+                    j = j + "hidup" + q
+                    j = j + "," + q
+                    j = j + "mesin" + q
+                    j = j + ":" + q
+                    j = j + "Vue-Lang native 0% C++" + q
+                    j = j + "}"
+                    server_tulis_json(klien, 200, gadai baca j)
+                    cocok = 1
+                }
+                c2 := rute_cocok(gadai baca met, gadai baca pth, "GET", "/info")
+                kalau (c2 == 1) {
+                    j2 := "{" + q
+                    j2 = j2 + "nama" + q
+                    j2 = j2 + ":" + q
+                    j2 = j2 + "Server Halo Vue!" + q
+                    j2 = j2 + "," + q
+                    j2 = j2 + "versi" + q
+                    j2 = j2 + ":" + q
+                    j2 = j2 + "1.0.0" + q
+                    j2 = j2 + "," + q
+                    j2 = j2 + "bahasa" + q
+                    j2 = j2 + ":" + q
+                    j2 = j2 + "id" + q
+                    j2 = j2 + "}"
+                    server_tulis_json(klien, 200, gadai baca j2)
+                    cocok = 1
+                }
+                c3 := rute_cocok(gadai baca met, gadai baca pth, "GET", "/")
+                kalau (c3 == 1) {
+                    h := "<!doctype html><html><body><h1>Server Vue-Lang Native</h1><p>0% C++ - 100% pure Vue!</p></body></html>"
+                    server_tulis_html(klien, 200, gadai baca h)
+                    cocok = 1
+                }
+                kalau (cocok == 0) {
+                    j404 := "{" + q
+                    j404 = j404 + "eror" + q
+                    j404 = j404 + ":" + q
+                    j404 = j404 + "rute tidak ditemukan" + q
+                    j404 = j404 + "}"
+                    server_tulis_json(klien, 404, gadai baca j404)
+                }
+            }
+            jaringan::tutup(klien)
+            layani = layani + 1
+        }
+    }
+    jaringan::tutup(srv)
+    arus::baris("SERVER_VUE_SELESAI")
+    balik 0
+}

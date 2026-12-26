@@ -1,0 +1,6 @@
+// Vue-Lang UI-Kit: navigasi/bilah_bawah
+// Kerangka modul siap diperluas pada Fase 2 (SDK UI Native).
+
+f navigasi_bilah_bawah_siap() hasil angka {
+    balik 1
+}

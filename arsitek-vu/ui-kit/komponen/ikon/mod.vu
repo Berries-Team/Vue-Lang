@@ -1,0 +1,6 @@
+// Vue-Lang UI-Kit: komponen/ikon
+// Komponen ikon vektor/bitmap sederhana bawaan vueui.
+
+f komponen_ikon_siap() hasil angka {
+    balik 1
+}

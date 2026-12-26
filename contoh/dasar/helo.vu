@@ -1,0 +1,6 @@
+masukan <arus>
+
+fu() hasil angka {
+    arus::baris("helo")
+    balik 0
+}

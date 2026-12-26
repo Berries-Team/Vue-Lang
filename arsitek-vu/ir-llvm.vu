@@ -1,0 +1,1003 @@
+masukan <teks>
+masukan <berkas>
+
+bentuk KeadaanIR {
+    indeks: angka
+    out: teks
+    ssa: angka
+    lbl: angka
+    dalam: angka
+    t0: angka
+    t1: angka
+    t2: angka
+    t3: angka
+    id0: angka
+    id1: angka
+    id2: angka
+    id3: angka
+    ada_ret: logika
+    dalam_f: logika
+    dalam_fp: logika
+    fp_vars: teks
+    fp_fns: teks
+    galat: angka
+}
+
+bentuk HasilExpr {
+    indeks: angka
+    reg: teks
+    is_fp: logika
+}
+
+f apakah_spasi(b: angka) hasil logika {
+    balik b == 32 atau b == 9 atau b == 13
+}
+
+f apakah_digit(b: angka) hasil logika {
+    balik b >= 48 dan b <= 57
+}
+
+f apakah_huruf(b: angka) hasil logika {
+    balik (b >= 65 dan b <= 90) atau (b >= 97 dan b <= 122) atau b == 95
+}
+
+f apakah_isi_nama(b: angka) hasil logika {
+    balik apakah_huruf(b + 0) atau apakah_digit(b + 0)
+}
+
+f lewati_h(gadai baca s: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan apakah_spasi(teks::byte_di(gadai baca s, i))) {
+        i = i + 1
+    }
+    balik i
+}
+
+f lewati_s(gadai baca s: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan (apakah_spasi(teks::byte_di(gadai baca s, i)) atau teks::byte_di(gadai baca s, i) == 10)) {
+        i = i + 1
+    }
+    balik i
+}
+
+f lewati_baris(gadai baca s: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan teks::byte_di(gadai baca s, i) != 10) {
+        i = i + 1
+    }
+    kalau (i < n) {
+        i = i + 1
+    }
+    balik i
+}
+
+f baca_kata(gadai baca s: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan apakah_isi_nama(teks::byte_di(gadai baca s, i))) {
+        i = i + 1
+    }
+    balik i
+}
+
+f baca_angka(gadai baca s: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan apakah_digit(teks::byte_di(gadai baca s, i))) {
+        i = i + 1
+    }
+    balik i
+}
+
+f ke_teks_digit(d: angka) hasil teks {
+    balik teks::dari_byte(48 + d)
+}
+
+f angka_ke_teks(v: angka) hasil teks {
+    kalau (v == 0) {
+        balik "0"
+    }
+    neg := salah
+    x := v
+    kalau (x < 0) {
+        neg = benar
+        x = 0 - x
+    }
+    res := ""
+    selama (x > 0) {
+        d := x % 10
+        res = ke_teks_digit(d + 0) + res
+        x = x / 10
+    }
+    kalau (neg) {
+        res = "-" + res
+    }
+    balik res
+}
+
+f ada_sub(gadai baca hay: teks, gadai baca needle: teks) hasil logika {
+    nh := teks::panjang(gadai baca hay)
+    nn := teks::panjang(gadai baca needle)
+    kalau (nn == 0 atau nn > nh) {
+        balik salah
+    }
+    i := 0
+    batas := nh - nn + 1
+    ketemu := salah
+    selama (i < batas dan ketemu == salah) {
+        pot := teks::potong(gadai baca hay, i, i + nn)
+        kalau (pot == needle) {
+            ketemu = benar
+        }
+        i = i + 1
+    }
+    balik ketemu
+}
+
+f apakah_fp_var(gadai baca k: KeadaanIR, gadai baca nama: teks) hasil logika {
+    kunci := "," + nama + ","
+    balik ada_sub(gadai baca k.fp_vars, gadai baca kunci)
+}
+
+f apakah_fp_fn(gadai baca k: KeadaanIR, gadai baca nama: teks) hasil logika {
+    kunci := "," + nama + ","
+    balik ada_sub(gadai baca k.fp_fns, gadai baca kunci)
+}
+
+f reg_baru(gadai ubah k: KeadaanIR) hasil teks {
+    k.ssa = k.ssa + 1
+    balik "%t" + angka_ke_teks(k.ssa + 0)
+}
+
+f lbl_baru(gadai ubah k: KeadaanIR) hasil angka {
+    k.lbl = k.lbl + 1
+    balik k.lbl
+}
+
+f dorong_blok(gadai ubah k: KeadaanIR, tipe: angka, id: angka) hasil nol {
+    d := k.dalam
+    kalau (d == 0) {
+        k.t0 = tipe
+        k.id0 = id
+    }
+    kalau (d == 1) {
+        k.t1 = tipe
+        k.id1 = id
+    }
+    kalau (d == 2) {
+        k.t2 = tipe
+        k.id2 = id
+    }
+    kalau (d == 3) {
+        k.t3 = tipe
+        k.id3 = id
+    }
+    k.dalam = d + 1
+}
+
+f puncak_tipe(gadai baca k: KeadaanIR) hasil angka {
+    d := k.dalam
+    kalau (d == 1) {
+        balik k.t0
+    }
+    kalau (d == 2) {
+        balik k.t1
+    }
+    kalau (d == 3) {
+        balik k.t2
+    }
+    kalau (d == 4) {
+        balik k.t3
+    }
+    balik 0
+}
+
+f puncak_id(gadai baca k: KeadaanIR) hasil angka {
+    d := k.dalam
+    kalau (d == 1) {
+        balik k.id0
+    }
+    kalau (d == 2) {
+        balik k.id1
+    }
+    kalau (d == 3) {
+        balik k.id2
+    }
+    kalau (d == 4) {
+        balik k.id3
+    }
+    balik 0
+}
+
+f emit_literal_double(gadai ubah k: KeadaanIR, gadai baca ipart: teks, gadai baca fpart: teks) hasil teks {
+    nl := teks::dari_byte(10)
+    nf := teks::panjang(gadai baca fpart)
+    semua_nol := benar
+    i := 0
+    selama (i < nf) {
+        kalau (teks::byte_di(gadai baca fpart, i) != 48) {
+            semua_nol = salah
+        }
+        i = i + 1
+    }
+    kalau (semua_nol) {
+        balik ipart + ".0"
+    }
+    gab := ipart + fpart
+    ng := teks::panjang(gadai baca gab)
+    p := 0
+    selama (p + 1 < ng dan teks::byte_di(gadai baca gab, p) == 48) {
+        p = p + 1
+    }
+    num_s := teks::potong(gadai baca gab, p, ng)
+    den := 1
+    j := 0
+    selama (j < nf) {
+        den = den * 10
+        j = j + 1
+    }
+    den_s := angka_ke_teks(den + 0)
+    r := reg_baru(gadai ubah k)
+    k.out = k.out + "  " + r + " = fdiv double " + num_s + ".0, " + den_s + ".0" + nl
+    balik r
+}
+
+f emit_operand_kecil(gadai ubah k: KeadaanIR, gadai baca s: teks, n: angka, mulai: angka) hasil HasilExpr {
+    nl := teks::dari_byte(10)
+    i := lewati_h(gadai baca s, n + 0, mulai + 0)
+    b := teks::byte_di(gadai baca s, i)
+    res := HasilExpr {
+        indeks: i,
+        reg: "0",
+        is_fp: salah
+    }
+    sudah := salah
+    kalau (apakah_digit(b + 0)) {
+        akhir := baca_angka(gadai baca s, n + 0, i + 0)
+        kalau (teks::byte_di(gadai baca s, akhir) == 46) {
+            ipart := teks::potong(gadai baca s, i, akhir)
+            ef := baca_angka(gadai baca s, n + 0, akhir + 1)
+            fpart := teks::potong(gadai baca s, akhir + 1, ef)
+            res.indeks = ef
+            res.reg = emit_literal_double(gadai ubah k, gadai baca ipart, gadai baca fpart)
+            res.is_fp = benar
+        } kalau tidak {
+            res.indeks = akhir
+            res.reg = teks::potong(gadai baca s, i, akhir)
+        }
+        sudah = benar
+    }
+    kalau (sudah == salah dan apakah_huruf(b + 0)) {
+        akhir := baca_kata(gadai baca s, n + 0, i + 0)
+        nama := teks::potong(gadai baca s, i, akhir)
+        r := reg_baru(gadai ubah k)
+        kalau (apakah_fp_var(gadai baca k, gadai baca nama)) {
+            k.out = k.out + "  " + r + " = load double, ptr %var_" + nama + ", align 8" + nl
+            res.is_fp = benar
+        } kalau tidak {
+            k.out = k.out + "  " + r + " = load i64, ptr %var_" + nama + ", align 8" + nl
+        }
+        res.indeks = akhir
+        res.reg = r
+        sudah = benar
+    }
+    balik kurir res
+}
+
+f emit_paren_kecil(gadai ubah k: KeadaanIR, gadai baca s: teks, n: angka, mulai: angka) hasil HasilExpr {
+    nl := teks::dari_byte(10)
+    kiri := emit_operand_kecil(gadai ubah k, gadai baca s, n + 0, mulai + 1)
+    i := lewati_h(gadai baca s, n + 0, kiri.indeks + 0)
+    b := teks::byte_di(gadai baca s, i)
+    op := ""
+    cocok := salah
+    kalau (b == 43) {
+        op = "add"
+        cocok = benar
+    }
+    kalau (b == 45) {
+        op = "sub"
+        cocok = benar
+    }
+    kalau (b == 42) {
+        op = "mul"
+        cocok = benar
+    }
+    kalau (b == 47) {
+        op = "sdiv"
+        cocok = benar
+    }
+    kalau (b == 37) {
+        op = "srem"
+        cocok = benar
+    }
+    kalau (cocok) {
+        kanan := emit_operand_kecil(gadai ubah k, gadai baca s, n + 0, i + 1)
+        r := reg_baru(gadai ubah k)
+        k.out = k.out + "  " + r + " = " + op + " i64 " + kiri.reg + ", " + kanan.reg + nl
+        kiri.reg = r
+        i = lewati_h(gadai baca s, n + 0, kanan.indeks + 0)
+    }
+    kalau (teks::byte_di(gadai baca s, i) == 41) {
+        i = i + 1
+    }
+    kiri.indeks = i
+    balik kurir kiri
+}
+
+f emit_atom_dasar(gadai ubah k: KeadaanIR, gadai baca s: teks, n: angka, mulai: angka) hasil HasilExpr {
+    nl := teks::dari_byte(10)
+    i := lewati_h(gadai baca s, n + 0, mulai + 0)
+    b := teks::byte_di(gadai baca s, i)
+    res := HasilExpr {
+        indeks: i,
+        reg: "0",
+        is_fp: salah
+    }
+    sudah := salah
+    kalau (b == 40) {
+        res = emit_paren_kecil(gadai ubah k, gadai baca s, n + 0, i + 0)
+        sudah = benar
+    }
+    kalau (sudah == salah dan apakah_digit(b + 0)) {
+        akhir := baca_angka(gadai baca s, n + 0, i + 0)
+        kalau (teks::byte_di(gadai baca s, akhir) == 46) {
+            ipart := teks::potong(gadai baca s, i, akhir)
+            ef := baca_angka(gadai baca s, n + 0, akhir + 1)
+            fpart := teks::potong(gadai baca s, akhir + 1, ef)
+            res.indeks = ef
+            res.reg = emit_literal_double(gadai ubah k, gadai baca ipart, gadai baca fpart)
+            res.is_fp = benar
+        } kalau tidak {
+            res.indeks = akhir
+            res.reg = teks::potong(gadai baca s, i, akhir)
+        }
+        sudah = benar
+    }
+    kalau (sudah == salah dan apakah_huruf(b + 0)) {
+        akhir := baca_kata(gadai baca s, n + 0, i + 0)
+        nama := teks::potong(gadai baca s, i, akhir)
+        j := lewati_h(gadai baca s, n + 0, akhir + 0)
+        kalau (teks::byte_di(gadai baca s, j) == 40) {
+            j = j + 1
+            args := ""
+            pertama := benar
+            lagi_arg := benar
+            fn_fp := apakah_fp_fn(gadai baca k, gadai baca nama)
+            selama (j < n dan lagi_arg) {
+                j = lewati_h(gadai baca s, n + 0, j + 0)
+                ba := teks::byte_di(gadai baca s, j)
+                kalau (ba == 41) {
+                    j = j + 1
+                    lagi_arg = salah
+                }
+                kalau (lagi_arg dan ba == 44) {
+                    j = j + 1
+                }
+                kalau (lagi_arg dan apakah_digit(ba + 0)) {
+                    ea := baca_angka(gadai baca s, n + 0, j + 0)
+                    lit := teks::potong(gadai baca s, j, ea)
+                    kalau (pertama == salah) {
+                        args = args + ", "
+                    }
+                    kalau (fn_fp) {
+                        args = args + "double " + lit + ".0"
+                    } kalau tidak {
+                        args = args + "i64 " + lit
+                    }
+                    pertama = salah
+                    j = ea
+                }
+                kalau (lagi_arg dan apakah_huruf(ba + 0)) {
+                    ea := baca_kata(gadai baca s, n + 0, j + 0)
+                    aname := teks::potong(gadai baca s, j, ea)
+                    ar := reg_baru(gadai ubah k)
+                    kalau (apakah_fp_var(gadai baca k, gadai baca aname)) {
+                        k.out = k.out + "  " + ar + " = load double, ptr %var_" + aname + ", align 8" + nl
+                        kalau (pertama == salah) {
+                            args = args + ", "
+                        }
+                        args = args + "double " + ar
+                    } kalau tidak {
+                        k.out = k.out + "  " + ar + " = load i64, ptr %var_" + aname + ", align 8" + nl
+                        kalau (pertama == salah) {
+                            args = args + ", "
+                        }
+                        args = args + "i64 " + ar
+                    }
+                    pertama = salah
+                    j = ea
+                }
+            }
+            rc := reg_baru(gadai ubah k)
+            kalau (fn_fp) {
+                k.out = k.out + "  " + rc + " = call double @vue_" + nama + "(" + args + ")" + nl
+                res.is_fp = benar
+            } kalau tidak {
+                k.out = k.out + "  " + rc + " = call i64 @vue_" + nama + "(" + args + ")" + nl
+            }
+            res.indeks = j
+            res.reg = rc
+        } kalau tidak {
+            r := reg_baru(gadai ubah k)
+            kalau (apakah_fp_var(gadai baca k, gadai baca nama)) {
+                k.out = k.out + "  " + r + " = load double, ptr %var_" + nama + ", align 8" + nl
+                res.is_fp = benar
+            } kalau tidak {
+                k.out = k.out + "  " + r + " = load i64, ptr %var_" + nama + ", align 8" + nl
+            }
+            res.indeks = akhir
+            res.reg = r
+        }
+        sudah = benar
+    }
+    balik kurir res
+}
+
+f emit_kali_dasar(gadai ubah k: KeadaanIR, gadai baca s: teks, n: angka, mulai: angka) hasil HasilExpr {
+    nl := teks::dari_byte(10)
+    kiri := emit_atom_dasar(gadai ubah k, gadai baca s, n + 0, mulai + 0)
+    i := lewati_h(gadai baca s, n + 0, kiri.indeks + 0)
+    lagi := benar
+    selama (i < n dan lagi) {
+        b := teks::byte_di(gadai baca s, i)
+        cocok := salah
+        op := ""
+        kalau (b == 42) {
+            op = "mul"
+            cocok = benar
+        }
+        kalau (b == 47) {
+            op = "sdiv"
+            cocok = benar
+        }
+        kalau (b == 37) {
+            op = "srem"
+            cocok = benar
+        }
+        kalau (cocok) {
+            kanan := emit_atom_dasar(gadai ubah k, gadai baca s, n + 0, i + 1)
+            r := reg_baru(gadai ubah k)
+            kalau (kiri.is_fp atau kanan.is_fp) {
+                fop := "fmul"
+                kalau (b == 47) {
+                    fop = "fdiv"
+                }
+                k.out = k.out + "  " + r + " = " + fop + " double " + kiri.reg + ", " + kanan.reg + nl
+                kiri.is_fp = benar
+            } kalau tidak {
+                k.out = k.out + "  " + r + " = " + op + " i64 " + kiri.reg + ", " + kanan.reg + nl
+            }
+            kiri.reg = r
+            i = lewati_h(gadai baca s, n + 0, kanan.indeks + 0)
+        } kalau tidak {
+            lagi = salah
+        }
+    }
+    kiri.indeks = i
+    balik kurir kiri
+}
+
+f emit_tambah_dasar(gadai ubah k: KeadaanIR, gadai baca s: teks, n: angka, mulai: angka) hasil HasilExpr {
+    nl := teks::dari_byte(10)
+    kiri := emit_kali_dasar(gadai ubah k, gadai baca s, n + 0, mulai + 0)
+    i := lewati_h(gadai baca s, n + 0, kiri.indeks + 0)
+    lagi := benar
+    selama (i < n dan lagi) {
+        b := teks::byte_di(gadai baca s, i)
+        cocok := salah
+        op := ""
+        kalau (b == 43) {
+            op = "add"
+            cocok = benar
+        }
+        kalau (b == 45) {
+            op = "sub"
+            cocok = benar
+        }
+        kalau (cocok) {
+            kanan := emit_kali_dasar(gadai ubah k, gadai baca s, n + 0, i + 1)
+            r := reg_baru(gadai ubah k)
+            kalau (kiri.is_fp atau kanan.is_fp) {
+                fop := "fadd"
+                kalau (b == 45) {
+                    fop = "fsub"
+                }
+                k.out = k.out + "  " + r + " = " + fop + " double " + kiri.reg + ", " + kanan.reg + nl
+                kiri.is_fp = benar
+            } kalau tidak {
+                k.out = k.out + "  " + r + " = " + op + " i64 " + kiri.reg + ", " + kanan.reg + nl
+            }
+            kiri.reg = r
+            i = lewati_h(gadai baca s, n + 0, kanan.indeks + 0)
+        } kalau tidak {
+            lagi = salah
+        }
+    }
+    kiri.indeks = i
+    balik kurir kiri
+}
+
+f emit_atom(gadai ubah k: KeadaanIR, gadai baca s: teks, n: angka, mulai: angka) hasil HasilExpr {
+    i := lewati_h(gadai baca s, n + 0, mulai + 0)
+    b := teks::byte_di(gadai baca s, i)
+    res := HasilExpr {
+        indeks: i,
+        reg: "0",
+        is_fp: salah
+    }
+    kalau (b == 40) {
+        inner := emit_tambah_dasar(gadai ubah k, gadai baca s, n + 0, i + 1)
+        j := lewati_h(gadai baca s, n + 0, inner.indeks + 0)
+        kalau (teks::byte_di(gadai baca s, j) == 41) {
+            j = j + 1
+        }
+        res.indeks = j
+        res.reg = inner.reg
+        res.is_fp = inner.is_fp
+    } kalau tidak {
+        res = emit_atom_dasar(gadai ubah k, gadai baca s, n + 0, i + 0)
+    }
+    balik kurir res
+}
+
+f emit_kali(gadai ubah k: KeadaanIR, gadai baca s: teks, n: angka, mulai: angka) hasil HasilExpr {
+    nl := teks::dari_byte(10)
+    kiri := emit_atom(gadai ubah k, gadai baca s, n + 0, mulai + 0)
+    i := lewati_h(gadai baca s, n + 0, kiri.indeks + 0)
+    lagi := benar
+    selama (i < n dan lagi) {
+        b := teks::byte_di(gadai baca s, i)
+        cocok := salah
+        op := ""
+        kalau (b == 42) {
+            op = "mul"
+            cocok = benar
+        }
+        kalau (b == 47) {
+            op = "sdiv"
+            cocok = benar
+        }
+        kalau (b == 37) {
+            op = "srem"
+            cocok = benar
+        }
+        kalau (cocok) {
+            kanan := emit_atom(gadai ubah k, gadai baca s, n + 0, i + 1)
+            r := reg_baru(gadai ubah k)
+            kalau (kiri.is_fp atau kanan.is_fp) {
+                fop := "fmul"
+                kalau (b == 47) {
+                    fop = "fdiv"
+                }
+                k.out = k.out + "  " + r + " = " + fop + " double " + kiri.reg + ", " + kanan.reg + nl
+                kiri.is_fp = benar
+            } kalau tidak {
+                k.out = k.out + "  " + r + " = " + op + " i64 " + kiri.reg + ", " + kanan.reg + nl
+            }
+            kiri.reg = r
+            i = lewati_h(gadai baca s, n + 0, kanan.indeks + 0)
+        } kalau tidak {
+            lagi = salah
+        }
+    }
+    kiri.indeks = i
+    balik kurir kiri
+}
+
+f emit_tambah(gadai ubah k: KeadaanIR, gadai baca s: teks, n: angka, mulai: angka) hasil HasilExpr {
+    nl := teks::dari_byte(10)
+    kiri := emit_kali(gadai ubah k, gadai baca s, n + 0, mulai + 0)
+    i := lewati_h(gadai baca s, n + 0, kiri.indeks + 0)
+    lagi := benar
+    selama (i < n dan lagi) {
+        b := teks::byte_di(gadai baca s, i)
+        cocok := salah
+        op := ""
+        kalau (b == 43) {
+            op = "add"
+            cocok = benar
+        }
+        kalau (b == 45) {
+            op = "sub"
+            cocok = benar
+        }
+        kalau (cocok) {
+            kanan := emit_kali(gadai ubah k, gadai baca s, n + 0, i + 1)
+            r := reg_baru(gadai ubah k)
+            kalau (kiri.is_fp atau kanan.is_fp) {
+                fop := "fadd"
+                kalau (b == 45) {
+                    fop = "fsub"
+                }
+                k.out = k.out + "  " + r + " = " + fop + " double " + kiri.reg + ", " + kanan.reg + nl
+                kiri.is_fp = benar
+            } kalau tidak {
+                k.out = k.out + "  " + r + " = " + op + " i64 " + kiri.reg + ", " + kanan.reg + nl
+            }
+            kiri.reg = r
+            i = lewati_h(gadai baca s, n + 0, kanan.indeks + 0)
+        } kalau tidak {
+            lagi = salah
+        }
+    }
+    kiri.indeks = i
+    balik kurir kiri
+}
+
+f emit_banding(gadai ubah k: KeadaanIR, gadai baca s: teks, n: angka, mulai: angka) hasil HasilExpr {
+    nl := teks::dari_byte(10)
+    kiri := emit_tambah(gadai ubah k, gadai baca s, n + 0, mulai + 0)
+    i := lewati_h(gadai baca s, n + 0, kiri.indeks + 0)
+    b1 := teks::byte_di(gadai baca s, i)
+    b2 := teks::byte_di(gadai baca s, i + 1)
+    pred := ""
+    fpred := ""
+    lewat := 0
+    kalau (b1 == 61 dan b2 == 61) {
+        pred = "eq"
+        fpred = "oeq"
+        lewat = 2
+    }
+    kalau (b1 == 33 dan b2 == 61) {
+        pred = "ne"
+        fpred = "one"
+        lewat = 2
+    }
+    kalau (b1 == 60 dan b2 == 61) {
+        pred = "sle"
+        fpred = "ole"
+        lewat = 2
+    }
+    kalau (b1 == 62 dan b2 == 61) {
+        pred = "sge"
+        fpred = "oge"
+        lewat = 2
+    }
+    kalau (lewat == 0 dan b1 == 60) {
+        pred = "slt"
+        fpred = "olt"
+        lewat = 1
+    }
+    kalau (lewat == 0 dan b1 == 62) {
+        pred = "sgt"
+        fpred = "ogt"
+        lewat = 1
+    }
+    kalau (lewat > 0) {
+        kanan := emit_tambah(gadai ubah k, gadai baca s, n + 0, i + lewat)
+        r := reg_baru(gadai ubah k)
+        kalau (kiri.is_fp atau kanan.is_fp) {
+            k.out = k.out + "  " + r + " = fcmp " + fpred + " double " + kiri.reg + ", " + kanan.reg + nl
+        } kalau tidak {
+            k.out = k.out + "  " + r + " = icmp " + pred + " i64 " + kiri.reg + ", " + kanan.reg + nl
+        }
+        kiri.reg = r
+        kiri.indeks = kanan.indeks
+        kiri.is_fp = salah
+    }
+    balik kurir kiri
+}
+
+f emit_tutup_blok(gadai ubah k: KeadaanIR, gadai baca s: teks, n: angka) hasil nol {
+    nl := teks::dari_byte(10)
+    tipe := puncak_tipe(gadai baca k)
+    id := puncak_id(gadai baca k)
+    idt := angka_ke_teks(id + 0)
+    k.dalam = k.dalam - 1
+    k.indeks = k.indeks + 1
+    kalau (tipe == 1) {
+        k.out = k.out + "  br label %while.cond." + idt + nl
+        k.out = k.out + "while.end." + idt + ":" + nl
+    }
+    kalau (tipe == 2) {
+        j := lewati_s(gadai baca s, n + 0, k.indeks + 0)
+        a := baca_kata(gadai baca s, n + 0, j + 0)
+        kata := teks::potong(gadai baca s, j, a)
+        ada_else := salah
+        kalau (kata == "kalau") {
+            j2 := lewati_h(gadai baca s, n + 0, a + 0)
+            a2 := baca_kata(gadai baca s, n + 0, j2 + 0)
+            kata2 := teks::potong(gadai baca s, j2, a2)
+            kalau (kata2 == "tidak") {
+                ada_else = benar
+                k.out = k.out + "  br label %if.end." + idt + nl
+                k.out = k.out + "if.else." + idt + ":" + nl
+                j3 := a2
+                selama (j3 < n dan teks::byte_di(gadai baca s, j3) != 123) {
+                    j3 = j3 + 1
+                }
+                k.indeks = j3 + 1
+                dorong_blok(gadai ubah k, 3, id + 0)
+            }
+        }
+        kalau (ada_else == salah) {
+            k.out = k.out + "  br label %if.end." + idt + nl
+            k.out = k.out + "if.else." + idt + ":" + nl
+            k.out = k.out + "  br label %if.end." + idt + nl
+            k.out = k.out + "if.end." + idt + ":" + nl
+        }
+    }
+    kalau (tipe == 3) {
+        k.out = k.out + "  br label %if.end." + idt + nl
+        k.out = k.out + "if.end." + idt + ":" + nl
+    }
+}
+
+f lewati_sampai_buka(gadai baca s: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan teks::byte_di(gadai baca s, i) != 123) {
+        i = i + 1
+    }
+    kalau (i < n) {
+        i = i + 1
+    }
+    balik i
+}
+
+f proses_pernyataan_ir(gadai ubah k: KeadaanIR, gadai baca s: teks, n: angka) hasil nol {
+    nl := teks::dari_byte(10)
+    mulai := k.indeks
+    akhir := baca_kata(gadai baca s, n + 0, mulai + 0)
+    kata := teks::potong(gadai baca s, mulai, akhir)
+    sudah := salah
+
+    kalau (kata == "masukan") {
+        k.indeks = lewati_baris(gadai baca s, n + 0, akhir + 0)
+        sudah = benar
+    }
+    kalau (sudah == salah dan kata == "f") {
+        j := lewati_h(gadai baca s, n + 0, akhir + 0)
+        ea := baca_kata(gadai baca s, n + 0, j + 0)
+        fn_nama := teks::potong(gadai baca s, j, ea)
+        akhir_baris := lewati_baris(gadai baca s, n + 0, ea + 0)
+        sig_hdr := teks::potong(gadai baca s, ea, akhir_baris)
+        k_hp := "hasil pecahan"
+        fn_fp := ada_sub(gadai baca sig_hdr, gadai baca k_hp)
+        j = lewati_h(gadai baca s, n + 0, ea + 0)
+        kalau (teks::byte_di(gadai baca s, j) == 40) {
+            j = j + 1
+        }
+        params_sig := ""
+        params_alloc := ""
+        pertama := benar
+        lagi_p := benar
+        selama (j < n dan lagi_p) {
+            j = lewati_h(gadai baca s, n + 0, j + 0)
+            bp := teks::byte_di(gadai baca s, j)
+            kalau (bp == 41) {
+                j = j + 1
+                lagi_p = salah
+            }
+            kalau (lagi_p dan bp == 44) {
+                j = j + 1
+            }
+            kalau (lagi_p dan apakah_huruf(bp + 0)) {
+                ep := baca_kata(gadai baca s, n + 0, j + 0)
+                pn := teks::potong(gadai baca s, j, ep)
+                te := ep
+                selama (te < n dan teks::byte_di(gadai baca s, te) != 44 dan teks::byte_di(gadai baca s, te) != 41) {
+                    te = te + 1
+                }
+                ptipe_raw := teks::potong(gadai baca s, ep, te)
+                k_pec := "pecahan"
+                is_pfp := ada_sub(gadai baca ptipe_raw, gadai baca k_pec)
+                kalau (pertama == salah) {
+                    params_sig = params_sig + ", "
+                }
+                kalau (is_pfp) {
+                    params_sig = params_sig + "double %p_" + pn
+                    params_alloc = params_alloc + "  %var_" + pn + " = alloca double, align 8" + nl
+                    params_alloc = params_alloc + "  store double %p_" + pn + ", ptr %var_" + pn + ", align 8" + nl
+                    k.fp_vars = k.fp_vars + pn + ","
+                } kalau tidak {
+                    params_sig = params_sig + "i64 %p_" + pn
+                    params_alloc = params_alloc + "  %var_" + pn + " = alloca i64, align 8" + nl
+                    params_alloc = params_alloc + "  store i64 %p_" + pn + ", ptr %var_" + pn + ", align 8" + nl
+                }
+                pertama = salah
+                j = te
+            }
+        }
+        k.indeks = lewati_sampai_buka(gadai baca s, n + 0, j + 0)
+        kalau (fn_fp) {
+            k.out = k.out + "define double @vue_" + fn_nama + "(" + params_sig + ") {" + nl + "entry:" + nl + params_alloc
+            k.fp_fns = k.fp_fns + fn_nama + ","
+            k.dalam_fp = benar
+        } kalau tidak {
+            k.out = k.out + "define i64 @vue_" + fn_nama + "(" + params_sig + ") {" + nl + "entry:" + nl + params_alloc
+            k.dalam_fp = salah
+        }
+        k.dalam_f = benar
+        k.ada_ret = salah
+        sudah = benar
+    }
+    kalau (sudah == salah dan kata == "fu") {
+        k.indeks = lewati_sampai_buka(gadai baca s, n + 0, akhir + 0)
+        k.out = k.out + "define i32 @main() {" + nl + "entry:" + nl
+        k.dalam_f = salah
+        k.dalam_fp = salah
+        k.ada_ret = salah
+        sudah = benar
+    }
+    kalau (sudah == salah dan kata == "selama") {
+        id := lbl_baru(gadai ubah k)
+        idt := angka_ke_teks(id + 0)
+        k.out = k.out + "  br label %while.cond." + idt + nl
+        k.out = k.out + "while.cond." + idt + ":" + nl
+        j := lewati_h(gadai baca s, n + 0, akhir + 0)
+        kalau (teks::byte_di(gadai baca s, j) == 40) {
+            j = j + 1
+        }
+        cond := emit_banding(gadai ubah k, gadai baca s, n + 0, j + 0)
+        k.out = k.out + "  br i1 " + cond.reg + ", label %while.body." + idt + ", label %while.end." + idt + nl
+        k.out = k.out + "while.body." + idt + ":" + nl
+        k.indeks = lewati_sampai_buka(gadai baca s, n + 0, cond.indeks + 0)
+        dorong_blok(gadai ubah k, 1, id + 0)
+        sudah = benar
+    }
+    kalau (sudah == salah dan kata == "kalau") {
+        id := lbl_baru(gadai ubah k)
+        idt := angka_ke_teks(id + 0)
+        j := lewati_h(gadai baca s, n + 0, akhir + 0)
+        kalau (teks::byte_di(gadai baca s, j) == 40) {
+            j = j + 1
+        }
+        cond := emit_banding(gadai ubah k, gadai baca s, n + 0, j + 0)
+        k.out = k.out + "  br i1 " + cond.reg + ", label %if.then." + idt + ", label %if.else." + idt + nl
+        k.out = k.out + "if.then." + idt + ":" + nl
+        k.indeks = lewati_sampai_buka(gadai baca s, n + 0, cond.indeks + 0)
+        dorong_blok(gadai ubah k, 2, id + 0)
+        sudah = benar
+    }
+    kalau (sudah == salah dan kata == "arus") {
+        j := akhir
+        selama (j < n dan teks::byte_di(gadai baca s, j) != 40) {
+            j = j + 1
+        }
+        val := emit_tambah(gadai ubah k, gadai baca s, n + 0, j + 1)
+        k.out = k.out + "  call i32 (ptr, ...) @printf(ptr @.fmt, i64 " + val.reg + ")" + nl
+        k.indeks = lewati_baris(gadai baca s, n + 0, val.indeks + 0)
+        sudah = benar
+    }
+    kalau (sudah == salah dan kata == "balik") {
+        val := emit_tambah(gadai ubah k, gadai baca s, n + 0, akhir + 0)
+        kalau (k.dalam_f) {
+            kalau (k.dalam_fp) {
+                k.out = k.out + "  ret double " + val.reg + nl
+            } kalau tidak {
+                k.out = k.out + "  ret i64 " + val.reg + nl
+            }
+        } kalau tidak {
+            r32 := reg_baru(gadai ubah k)
+            k.out = k.out + "  " + r32 + " = trunc i64 " + val.reg + " to i32" + nl
+            k.out = k.out + "  ret i32 " + r32 + nl
+        }
+        k.ada_ret = benar
+        k.indeks = lewati_baris(gadai baca s, n + 0, val.indeks + 0)
+        sudah = benar
+    }
+    kalau (sudah == salah) {
+        j := lewati_h(gadai baca s, n + 0, akhir + 0)
+        b1 := teks::byte_di(gadai baca s, j)
+        b2 := teks::byte_di(gadai baca s, j + 1)
+        kalau (b1 == 58 dan b2 == 61) {
+            val := emit_tambah(gadai ubah k, gadai baca s, n + 0, j + 2)
+            kalau (val.is_fp) {
+                k.out = k.out + "  %var_" + kata + " = alloca double, align 8" + nl
+                k.out = k.out + "  store double " + val.reg + ", ptr %var_" + kata + ", align 8" + nl
+                k.fp_vars = k.fp_vars + kata + ","
+            } kalau tidak {
+                k.out = k.out + "  %var_" + kata + " = alloca i64, align 8" + nl
+                k.out = k.out + "  store i64 " + val.reg + ", ptr %var_" + kata + ", align 8" + nl
+            }
+            k.indeks = lewati_baris(gadai baca s, n + 0, val.indeks + 0)
+            sudah = benar
+        }
+        kalau (sudah == salah dan b1 == 43 dan b2 == 61) {
+            old_r := reg_baru(gadai ubah k)
+            kalau (apakah_fp_var(gadai baca k, gadai baca kata)) {
+                k.out = k.out + "  " + old_r + " = load double, ptr %var_" + kata + ", align 8" + nl
+                val := emit_tambah(gadai ubah k, gadai baca s, n + 0, j + 2)
+                new_r := reg_baru(gadai ubah k)
+                k.out = k.out + "  " + new_r + " = fadd double " + old_r + ", " + val.reg + nl
+                k.out = k.out + "  store double " + new_r + ", ptr %var_" + kata + ", align 8" + nl
+                k.indeks = lewati_baris(gadai baca s, n + 0, val.indeks + 0)
+            } kalau tidak {
+                k.out = k.out + "  " + old_r + " = load i64, ptr %var_" + kata + ", align 8" + nl
+                val := emit_tambah(gadai ubah k, gadai baca s, n + 0, j + 2)
+                new_r := reg_baru(gadai ubah k)
+                k.out = k.out + "  " + new_r + " = add i64 " + old_r + ", " + val.reg + nl
+                k.out = k.out + "  store i64 " + new_r + ", ptr %var_" + kata + ", align 8" + nl
+                k.indeks = lewati_baris(gadai baca s, n + 0, val.indeks + 0)
+            }
+            sudah = benar
+        }
+        kalau (sudah == salah dan b1 == 61) {
+            val := emit_tambah(gadai ubah k, gadai baca s, n + 0, j + 1)
+            kalau (apakah_fp_var(gadai baca k, gadai baca kata)) {
+                k.out = k.out + "  store double " + val.reg + ", ptr %var_" + kata + ", align 8" + nl
+            } kalau tidak {
+                k.out = k.out + "  store i64 " + val.reg + ", ptr %var_" + kata + ", align 8" + nl
+            }
+            k.indeks = lewati_baris(gadai baca s, n + 0, val.indeks + 0)
+            sudah = benar
+        }
+        kalau (sudah == salah) {
+            k.indeks = lewati_baris(gadai baca s, n + 0, akhir + 0)
+            k.galat = k.galat + 1
+        }
+    }
+}
+
+fu() hasil angka {
+    nl := teks::dari_byte(10)
+    p_in := "sementara/m9_masukan.vu"
+    p_out := "sementara/m9_keluaran.ll"
+    s := berkas::baca(gadai baca p_in)
+    n := teks::panjang(gadai baca s)
+    header := "; Dihasilkan langsung oleh arsitek-vu/ir-llvm.vu (V4 M3 - angka + pecahan + fungsi + kontrol!)" + nl
+    header = header + "@.fmt = private unnamed_addr constant [6 x i8] c" + teks::dari_byte(34) + "%lld" + teks::dari_byte(92) + "0A" + teks::dari_byte(92) + "00" + teks::dari_byte(34) + ", align 1" + nl
+    header = header + "declare i32 @printf(ptr, ...)" + nl + nl
+    k := KeadaanIR {
+        indeks: 0,
+        out: header,
+        ssa: 0,
+        lbl: 0,
+        dalam: 0,
+        t0: 0,
+        t1: 0,
+        t2: 0,
+        t3: 0,
+        id0: 0,
+        id1: 0,
+        id2: 0,
+        id3: 0,
+        ada_ret: salah,
+        dalam_f: salah,
+        dalam_fp: salah,
+        fp_vars: ",",
+        fp_fns: ",",
+        galat: 0
+    }
+    selama (k.indeks < n) {
+        b := teks::byte_di(gadai baca s, k.indeks)
+        sudah := salah
+        kalau (apakah_spasi(b + 0) atau b == 10) {
+            k.indeks = k.indeks + 1
+            sudah = benar
+        }
+        kalau (sudah == salah dan b == 125) {
+            kalau (k.dalam > 0) {
+                emit_tutup_blok(gadai ubah k, gadai baca s, n + 0)
+            } kalau tidak {
+                kalau (k.ada_ret == salah) {
+                    kalau (k.dalam_f) {
+                        kalau (k.dalam_fp) {
+                            k.out = k.out + "  ret double 0.0" + nl
+                        } kalau tidak {
+                            k.out = k.out + "  ret i64 0" + nl
+                        }
+                    } kalau tidak {
+                        k.out = k.out + "  ret i32 0" + nl
+                    }
+                }
+                k.out = k.out + "}" + nl + nl
+                k.dalam_f = salah
+                k.dalam_fp = salah
+                k.ada_ret = salah
+                k.indeks = k.indeks + 1
+            }
+            sudah = benar
+        }
+        kalau (sudah == salah dan apakah_huruf(b + 0)) {
+            proses_pernyataan_ir(gadai ubah k, gadai baca s, n + 0)
+            sudah = benar
+        }
+        kalau (sudah == salah) {
+            k.indeks = k.indeks + 1
+        }
+    }
+    berkas::tulis(gadai baca p_out, gadai baca k.out)
+    arus::baris("LLVM_IR:ok")
+    balik 0
+}

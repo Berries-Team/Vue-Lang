@@ -1,0 +1,98 @@
+f ai_mse_grad_mili(pred: larik angka, target: larik angka, grad: larik angka, n: angka) hasil angka {
+    kalau (n <= 0) {
+        balik 0
+    }
+    i := 0
+    selama (i < n) {
+        pv := larik::ambil(pred, i)
+        tv := larik::ambil(target, i)
+        g := (2 * (pv - tv)) / n
+        larik::ubah(grad, i, g)
+        i = i + 1
+    }
+    balik n
+}
+
+f ai_sgd_step_mili(w: larik angka, grad: larik angka, n: angka, lr_mili: angka) hasil angka {
+    i := 0
+    selama (i < n) {
+        wv := larik::ambil(w, i)
+        gv := larik::ambil(grad, i)
+        delta := (gv * lr_mili) / 1000
+        larik::ubah(w, i, wv - delta)
+        i = i + 1
+    }
+    balik n
+}
+
+f ai_cross_entropy_mili(probs: larik angka, target_idx: angka, n: angka) hasil angka {
+    kalau (target_idx < 0 atau target_idx >= n) {
+        balik 6907
+    }
+    p := larik::ambil(probs, target_idx)
+    kalau (p <= 1) {
+        balik 6907
+    }
+    kalau (p >= 1000) {
+        balik 0
+    }
+    diff := 1000 - p
+    d2 := (diff * diff) / 1000
+    d3 := (d2 * diff) / 1000
+    loss := diff + d2 / 2 + d3 / 3
+    balik loss
+}
+
+f ai_hash_token(gadai baca kata: teks) hasil angka {
+    h := 2166136261
+    n := teks::panjang(gadai baca kata)
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(gadai baca kata, i)
+        h = (h * 16777619 + b) % 2147483647
+        kalau (h < 0) {
+            h = 0 - h
+        }
+        i = i + 1
+    }
+    balik h
+}
+
+f ai_topk_argmax(v: larik angka, out_idx: larik angka, n: angka, k: angka) hasil angka {
+    kalau (n <= 0 atau k <= 0) {
+        balik 0
+    }
+    kk := k
+    kalau (kk > n) {
+        kk = n
+    }
+    dipakai := larik::baru(n)
+    i := 0
+    selama (i < n) {
+        larik::ubah(dipakai, i, 0)
+        i = i + 1
+    }
+    j := 0
+    selama (j < kk) {
+        best_i := 0 - 1
+        best_v := 0
+        i = 0
+        selama (i < n) {
+            u := larik::ambil(dipakai, i)
+            kalau (u == 0) {
+                cur := larik::ambil(v, i)
+                kalau (best_i < 0 atau cur > best_v) {
+                    best_i = i
+                    best_v = cur
+                }
+            }
+            i = i + 1
+        }
+        kalau (best_i >= 0) {
+            larik::ubah(out_idx, j, best_i)
+            larik::ubah(dipakai, best_i, 1)
+        }
+        j = j + 1
+    }
+    balik kk
+}

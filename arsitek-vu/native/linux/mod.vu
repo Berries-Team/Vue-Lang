@@ -1,0 +1,6 @@
+// Vue-Lang Native: linux
+// Framebuffer /dev/fb0, DRM/KMS, Wayland raw socket, dan evdev (100% syscall).
+
+f platform_linux_nama() hasil teks {
+    balik "linux"
+}

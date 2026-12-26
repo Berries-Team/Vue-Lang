@@ -1,0 +1,6 @@
+// Vue-Lang UI-Kit: komponen/gambar
+// Komponen gambar vueui (blit buffer RGBA dengan skala terdekat/bilinear).
+
+f komponen_gambar_siap() hasil angka {
+    balik 1
+}

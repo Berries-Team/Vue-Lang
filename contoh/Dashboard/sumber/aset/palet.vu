@@ -1,0 +1,11 @@
+f palet_latar() hasil teks {
+    balik "#0f172a"
+}
+
+f palet_aksen() hasil teks {
+    balik "#42b883"
+}
+
+f palet_teks() hasil teks {
+    balik "#f8fafc"
+}

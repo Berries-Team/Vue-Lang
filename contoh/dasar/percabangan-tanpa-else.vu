@@ -1,0 +1,14 @@
+masukan <arus>
+
+f tersedia() hasil logika {
+    balik salah
+}
+
+fu() hasil angka {
+    kalau (tersedia()) {
+        arus::baris("tersedia")
+    }
+
+    arus::baris("lanjut")
+    balik 0
+}

@@ -1,0 +1,8 @@
+f nilai_awal() hasil angka {
+    balik 0
+}
+
+fu() hasil angka {
+    hasil := nilai_awal()
+    balik hasil
+}

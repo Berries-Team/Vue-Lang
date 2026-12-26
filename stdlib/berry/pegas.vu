@@ -1,0 +1,24 @@
+f pegas_kaku(jenis: angka) hasil angka {
+    kalau (jenis == 1) {
+        balik 140
+    }
+    kalau (jenis == 2) {
+        balik 180
+    }
+    balik 220
+}
+
+f pegas_redam(jenis: angka) hasil angka {
+    kalau (jenis == 1) {
+        balik 760
+    }
+    kalau (jenis == 2) {
+        balik 780
+    }
+    balik 700
+}
+
+f pegas_v_baru(x: angka, v: angka, target: angka, kaku: angka, redam: angka) hasil angka {
+    v1 := v + (target - x) * kaku / 1000
+    balik v1 * redam / 1000
+}

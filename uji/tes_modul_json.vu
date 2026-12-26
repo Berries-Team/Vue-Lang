@@ -1,0 +1,19 @@
+masukan <arus>
+masukan <berkas>
+masukan <json>
+fu() hasil angka {
+    data := berkas::baca("sementara/t.json")
+    k_nama := "nama"
+    k_umur := "umur"
+    k_skor := "skor"
+    k_kota := "kota"
+    k_hilang := "hilang"
+    nama := json::ambil_teks(data, k_nama)
+    kota := json::ambil_teks(data, k_kota)
+    arus::baris(nama)
+    arus::baris(json::ambil_angka(data, k_umur))
+    arus::baris(json::ambil_angka(data, k_skor))
+    arus::baris(kota)
+    arus::baris(json::ambil_angka(data, k_hilang))
+    balik 0
+}

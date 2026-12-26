@@ -1,0 +1,6 @@
+// Vue-Lang Native Android: resource
+// Penghubung tipis antara runtime Vue-Lang dan sistem Android (NDK/DEX bridge bila perlu izin runtime).
+
+f android_resource_siap() hasil angka {
+    balik 1
+}

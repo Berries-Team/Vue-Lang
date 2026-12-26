@@ -1,0 +1,8 @@
+masukan <arus>
+masukan "halaman/beranda.vu"
+
+fu() hasil angka {
+    tampil_beranda()
+    arus::baris("[mantap] Dashboard siap dirakit via: br bangun --vdk dashboard")
+    balik 0
+}

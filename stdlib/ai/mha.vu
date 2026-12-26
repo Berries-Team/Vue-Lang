@@ -1,0 +1,68 @@
+f ai_kv_cache_simpan(k_cache: larik angka, v_cache: larik angka, k_baru: larik angka, v_baru: larik angka, pos: angka, dim: angka) hasil angka {
+    base := pos * dim
+    d := 0
+    selama (d < dim) {
+        kv := larik::ambil(k_baru, d)
+        vv := larik::ambil(v_baru, d)
+        larik::ubah(k_cache, base + d, kv)
+        larik::ubah(v_cache, base + d, vv)
+        d = d + 1
+    }
+    balik pos + 1
+}
+
+f ai_qkv_attn_kausal_mili(q: larik angka, k_cache: larik angka, v_cache: larik angka, out: larik angka, max_pos: angka, dim: angka) hasil angka {
+    seq_len := max_pos + 1
+    kalau (seq_len <= 0 atau dim <= 0) {
+        balik 0
+    }
+    tot_p := ai_qkv_attn_satu_mili(q, k_cache, v_cache, out, seq_len, dim)
+    balik tot_p
+}
+
+f ai_mha_mili(q: larik angka, k_mat: larik angka, v_mat: larik angka, out: larik angka, seq_len: angka, dim: angka, num_heads: angka) hasil angka {
+    kalau (num_heads <= 0 atau dim <= 0 atau seq_len <= 0) {
+        balik 0
+    }
+    head_dim := dim / num_heads
+    kalau (head_dim <= 0) {
+        balik 0
+    }
+    qh := larik::baru(head_dim)
+    kh := larik::baru(seq_len * head_dim)
+    vh := larik::baru(seq_len * head_dim)
+    oh := larik::baru(head_dim)
+    tot_all := 0
+    h := 0
+    selama (h < num_heads) {
+        hoff := h * head_dim
+        d := 0
+        selama (d < head_dim) {
+            qv := larik::ambil(q, hoff + d)
+            larik::ubah(qh, d, qv)
+            d = d + 1
+        }
+        t := 0
+        selama (t < seq_len) {
+            d2 := 0
+            selama (d2 < head_dim) {
+                kv := larik::ambil(k_mat, t * dim + hoff + d2)
+                vv := larik::ambil(v_mat, t * dim + hoff + d2)
+                larik::ubah(kh, t * head_dim + d2, kv)
+                larik::ubah(vh, t * head_dim + d2, vv)
+                d2 = d2 + 1
+            }
+            t = t + 1
+        }
+        tp := ai_qkv_attn_satu_mili(qh, kh, vh, oh, seq_len, head_dim)
+        tot_all = tot_all + tp
+        d3 := 0
+        selama (d3 < head_dim) {
+            ov := larik::ambil(oh, d3)
+            larik::ubah(out, hoff + d3, ov)
+            d3 = d3 + 1
+        }
+        h = h + 1
+    }
+    balik tot_all / num_heads
+}

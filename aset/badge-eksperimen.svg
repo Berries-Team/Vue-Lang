@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="24" viewBox="0 0 148 24" role="img" aria-label="STATUS: EKSPERIMEN">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+  <rect width="148" height="24" rx="5" fill="#18122B"/>
+  <rect x="60" width="88" height="24" rx="5" fill="#9333EA"/>
+  <rect x="60" width="6" height="24" fill="#9333EA"/>
+  <rect width="148" height="24" rx="5" fill="url(#g)"/>
+  <rect x="0.5" y="0.5" width="147" height="23" rx="4.5" fill="none" stroke="#E9D5FF" stroke-opacity="0.45"/>
+  <text x="30.0" y="15.5" fill="#E9D5FF" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.4">STATUS</text>
+  <text x="104.0" y="15.5" fill="#FFFFFF" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.3">EKSPERIMEN</text>
+</svg>

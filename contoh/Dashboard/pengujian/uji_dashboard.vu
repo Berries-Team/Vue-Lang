@@ -1,0 +1,12 @@
+masukan <arus>
+masukan "../sumber/logika/status.vu"
+
+fu() hasil angka {
+    p := hitung_persen_siap(3, 4)
+    kalau (p == 75) {
+        arus::baris("OK:uji_dashboard")
+        balik 0
+    }
+    arus::baris("GAGAL:uji_dashboard")
+    balik 1
+}

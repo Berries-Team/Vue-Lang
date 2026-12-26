@@ -1,0 +1,9 @@
+masukan <arus>
+masukan "apkgokil/anjai.vu"
+masukan "apkgokil/anjai.vu" // masukan berulang cukup dimuat sekali
+
+fu() hasil angka {
+    arus::baris("Modul lokal sudah dimasukkan.")
+    sapa()
+    balik 0
+}

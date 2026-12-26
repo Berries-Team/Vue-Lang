@@ -1,0 +1,12 @@
+masukan <arus>
+
+f lihat_dua(gadai baca kiri: teks, gadai baca kanan: teks) hasil nol {
+    arus::baris(kiri)
+    arus::baris(kanan)
+}
+
+fu() hasil angka {
+    salam := "bisa dibaca dua kali"
+    lihat_dua(gadai baca salam, gadai baca salam)
+    balik 0
+}

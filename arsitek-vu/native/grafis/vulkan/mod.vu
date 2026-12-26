@@ -1,0 +1,11 @@
+// Vue-Lang Native Grafis: vulkan (Vulkan 1.1+)
+// Kerangka backend GPU modern paling hemat daya & rendah overhead CPU.
+// Membutuhkan resolusi simbol dinamis ET_DYN ke libvulkan.so (vkCreateInstance, swapchain).
+
+f vulkan_nama_pustaka() hasil teks {
+    balik "libvulkan.so"
+}
+
+f vulkan_versi_target() hasil teks {
+    balik "Vulkan 1.1+"
+}

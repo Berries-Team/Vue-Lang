@@ -1,0 +1,16 @@
+// Vue-Lang UI-Kit: inti/aplikasi
+// Mengatur identitas, mode render (event-driven), dan siklus utama aplikasi vueui.
+
+f ui_versi_sdk() hasil teks {
+    balik "vueui-1.5.0-dev"
+}
+
+f ui_mode_render_nama(kode: angka) hasil teks {
+    kalau (kode == 1) {
+        balik "vulkan"
+    }
+    kalau (kode == 2) {
+        balik "gles"
+    }
+    balik "perangkat_lunak"
+}

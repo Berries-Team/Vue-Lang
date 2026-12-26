@@ -1,0 +1,658 @@
+f ai_abs(x: angka) hasil angka {
+    kalau (x < 0) {
+        balik 0 - x
+    }
+    balik x
+}
+
+f ai_clamp(x: angka, lo: angka, hi: angka) hasil angka {
+    kalau (x < lo) {
+        balik lo
+    }
+    kalau (x > hi) {
+        balik hi
+    }
+    balik x
+}
+
+f ai_relu(x: angka) hasil angka {
+    kalau (x < 0) {
+        balik 0
+    }
+    balik x
+}
+
+f ai_leaky_relu(x: angka) hasil angka {
+    kalau (x >= 0) {
+        balik x
+    }
+    balik x / 10
+}
+
+f ai_isqrt(x: angka) hasil angka {
+    kalau (x <= 0) {
+        balik 0
+    }
+    kalau (x < 2) {
+        balik x
+    }
+    lo := 1
+    hi := x
+    kalau (hi > 1000000000) {
+        hi = 1000000000
+    }
+    ans := 1
+    selama (lo <= hi) {
+        mid := lo + (hi - lo) / 2
+        sq := mid * mid
+        kalau (sq == x) {
+            balik mid
+        }
+        kalau (sq < x) {
+            ans = mid
+            lo = mid + 1
+        } kalau tidak {
+            hi = mid - 1
+        }
+    }
+    balik ans
+}
+
+f ai_sigmoid_mili(x: angka) hasil angka {
+    neg4000 := 0 - 4000
+    neg2000 := 0 - 2000
+    kalau (x <= neg4000) {
+        balik 0
+    }
+    kalau (x >= 4000) {
+        balik 1000
+    }
+    kalau (x < neg2000) {
+        t := x + 4000
+        q := t / 25
+        balik q
+    }
+    kalau (x <= 2000) {
+        t := x + 2000
+        p := t * 840
+        q := p / 4000
+        r := 80 + q
+        balik r
+    }
+    t := x - 2000
+    q := t / 25
+    r := 920 + q
+    balik r
+}
+
+f ai_tanh_mili(x: angka) hasil angka {
+    x2 := x * 2
+    s := ai_sigmoid_mili(x2)
+    out := s * 2 - 1000
+    balik ai_clamp(out, 0 - 1000, 1000)
+}
+
+f ai_silu_mili(x: angka) hasil angka {
+    s := ai_sigmoid_mili(x)
+    xs := x * s
+    balik xs / 1000
+}
+
+f ai_gelu_mili(x: angka) hasil angka {
+    sx := (x * 1702) / 1000
+    s := ai_sigmoid_mili(sx)
+    xs := x * s
+    balik xs / 1000
+}
+
+f ai_exp_mili(x: angka) hasil angka {
+    neg6000 := 0 - 6000
+    xc := ai_clamp(x, neg6000, 6000)
+    k := xc / 1000
+    rem := xc - k * 1000
+    kalau (rem < 0) {
+        k = k - 1
+        rem = rem + 1000
+    }
+    rem2 := (rem * rem) / 1000
+    rem3 := (rem2 * rem) / 1000
+    frac := 1000 + rem + rem2 / 2 + rem3 / 6
+    res := frac
+    kalau (k > 0) {
+        i := 0
+        selama (i < k) {
+            res = (res * 2718) / 1000
+            i = i + 1
+        }
+    }
+    kalau (k < 0) {
+        i := 0
+        nk := 0 - k
+        selama (i < nk) {
+            res = (res * 1000) / 2718
+            i = i + 1
+        }
+    }
+    kalau (res < 1) {
+        balik 1
+    }
+    balik res
+}
+
+f ai_dot(a: larik angka, b: larik angka, n: angka) hasil angka {
+    tot := 0
+    i := 0
+    selama (i < n) {
+        av := larik::ambil(a, i)
+        bv := larik::ambil(b, i)
+        tot = tot + av * bv
+        i = i + 1
+    }
+    balik tot
+}
+
+f ai_linear_layer(inp: larik angka, w: larik angka, bias: angka, n: angka) hasil angka {
+    d := ai_dot(inp, w, n)
+    scaled := d / 1000
+    balik scaled + bias
+}
+
+f ai_mse(pred: larik angka, target: larik angka, n: angka) hasil angka {
+    kalau (n <= 0) {
+        balik 0
+    }
+    tot := 0
+    i := 0
+    selama (i < n) {
+        pv := larik::ambil(pred, i)
+        tv := larik::ambil(target, i)
+        diff := pv - tv
+        tot = tot + diff * diff
+        i = i + 1
+    }
+    balik tot / n
+}
+
+f ai_argmax(v: larik angka, n: angka) hasil angka {
+    kalau (n <= 0) {
+        balik 0 - 1
+    }
+    best_i := 0
+    best_v := larik::ambil(v, 0)
+    i := 1
+    selama (i < n) {
+        cur := larik::ambil(v, i)
+        kalau (cur > best_v) {
+            best_v = cur
+            best_i = i
+        }
+        i = i + 1
+    }
+    balik best_i
+}
+
+f ai_softmax_mili(logits: larik angka, out: larik angka, n: angka) hasil angka {
+    kalau (n <= 0) {
+        balik 0
+    }
+    mx := larik::ambil(logits, 0)
+    i := 1
+    selama (i < n) {
+        cur := larik::ambil(logits, i)
+        kalau (cur > mx) {
+            mx = cur
+        }
+        i = i + 1
+    }
+    sum_e := 0
+    i = 0
+    selama (i < n) {
+        lv := larik::ambil(logits, i)
+        ev := ai_exp_mili(lv - mx)
+        larik::ubah(out, i, ev)
+        sum_e = sum_e + ev
+        i = i + 1
+    }
+    kalau (sum_e <= 0) {
+        sum_e = 1
+    }
+    tot_p := 0
+    i = 0
+    selama (i < n) {
+        ev2 := larik::ambil(out, i)
+        pv := (ev2 * 1000) / sum_e
+        larik::ubah(out, i, pv)
+        tot_p = tot_p + pv
+        i = i + 1
+    }
+    balik tot_p
+}
+
+f ai_layernorm_mili(x: larik angka, out: larik angka, n: angka) hasil angka {
+    kalau (n <= 0) {
+        balik 0
+    }
+    sum := 0
+    i := 0
+    selama (i < n) {
+        xv := larik::ambil(x, i)
+        sum = sum + xv
+        i = i + 1
+    }
+    mean := sum / n
+    var_sum := 0
+    i = 0
+    selama (i < n) {
+        xv := larik::ambil(x, i)
+        d := xv - mean
+        var_sum = var_sum + d * d
+        i = i + 1
+    }
+    variance := var_sum / n
+    std := ai_isqrt(variance + 1)
+    kalau (std <= 0) {
+        std = 1
+    }
+    i = 0
+    selama (i < n) {
+        xv := larik::ambil(x, i)
+        nv := ((xv - mean) * 1000) / std
+        larik::ubah(out, i, nv)
+        i = i + 1
+    }
+    balik std
+}
+
+f ai_rms_norm_mili(x: larik angka, out: larik angka, n: angka) hasil angka {
+    kalau (n <= 0) {
+        balik 0
+    }
+    sq_sum := 0
+    i := 0
+    selama (i < n) {
+        xv := larik::ambil(x, i)
+        sq_sum = sq_sum + xv * xv
+        i = i + 1
+    }
+    ms := sq_sum / n
+    ms1 := ms + 1
+    rms := ai_isqrt(ms1)
+    kalau (rms <= 0) {
+        rms = 1
+    }
+    i = 0
+    selama (i < n) {
+        xv := larik::ambil(x, i)
+        nv := (xv * 1000) / rms
+        larik::ubah(out, i, nv)
+        i = i + 1
+    }
+    balik rms
+}
+
+f ai_cosine_sim_mili(a: larik angka, b: larik angka, n: angka) hasil angka {
+    kalau (n <= 0) {
+        balik 0
+    }
+    dot := 0
+    na := 0
+    nb := 0
+    i := 0
+    selama (i < n) {
+        av := larik::ambil(a, i)
+        bv := larik::ambil(b, i)
+        dot = dot + av * bv
+        na = na + av * av
+        nb = nb + bv * bv
+        i = i + 1
+    }
+    da := ai_isqrt(na)
+    db := ai_isqrt(nb)
+    denom := da * db
+    kalau (denom <= 0) {
+        balik 0
+    }
+    res := (dot * 1000) / denom
+    balik ai_clamp(res, 0 - 1000, 1000)
+}
+
+f ai_matmul_mili(a: larik angka, b: larik angka, out: larik angka, m: angka, k: angka, n: angka) hasil angka {
+    r := 0
+    selama (r < m) {
+        c := 0
+        selama (c < n) {
+            tot := 0
+            p := 0
+            selama (p < k) {
+                av := larik::ambil(a, r * k + p)
+                bv := larik::ambil(b, p * n + c)
+                tot = tot + av * bv
+                p = p + 1
+            }
+            larik::ubah(out, r * n + c, tot / 1000)
+            c = c + 1
+        }
+        r = r + 1
+    }
+    balik m * n
+}
+
+f ai_linear_batch_mili(inp: larik angka, w: larik angka, bias: larik angka, out: larik angka, in_dim: angka, out_dim: angka) hasil angka {
+    o := 0
+    selama (o < out_dim) {
+        tot := 0
+        i := 0
+        selama (i < in_dim) {
+            iv := larik::ambil(inp, i)
+            wv := larik::ambil(w, o * in_dim + i)
+            tot = tot + iv * wv
+            i = i + 1
+        }
+        bv := larik::ambil(bias, o)
+        larik::ubah(out, o, tot / 1000 + bv)
+        o = o + 1
+    }
+    balik out_dim
+}
+
+f ai_res_add(a: larik angka, b: larik angka, out: larik angka, n: angka) hasil angka {
+    i := 0
+    selama (i < n) {
+        av := larik::ambil(a, i)
+        bv := larik::ambil(b, i)
+        larik::ubah(out, i, av + bv)
+        i = i + 1
+    }
+    balik n
+}
+
+f ai_qkv_attn_satu_mili(q: larik angka, k: larik angka, v: larik angka, out: larik angka, seq_len: angka, dim: angka) hasil angka {
+    kalau (seq_len <= 0 atau dim <= 0) {
+        balik 0
+    }
+    dim_sc := dim * 1000000
+    scale := ai_isqrt(dim_sc)
+    kalau (scale <= 0) {
+        scale = 1000
+    }
+    scores := larik::baru(seq_len)
+    probs := larik::baru(seq_len)
+    t := 0
+    selama (t < seq_len) {
+        dot := 0
+        d := 0
+        selama (d < dim) {
+            qv := larik::ambil(q, d)
+            kv := larik::ambil(k, t * dim + d)
+            dot = dot + qv * kv
+            d = d + 1
+        }
+        larik::ubah(scores, t, dot / scale)
+        t = t + 1
+    }
+    tot_p := ai_softmax_mili(scores, probs, seq_len)
+    d2 := 0
+    selama (d2 < dim) {
+        acc := 0
+        t2 := 0
+        selama (t2 < seq_len) {
+            pv := larik::ambil(probs, t2)
+            vv := larik::ambil(v, t2 * dim + d2)
+            acc = acc + pv * vv
+            t2 = t2 + 1
+        }
+        larik::ubah(out, d2, acc / 1000)
+        d2 = d2 + 1
+    }
+    balik tot_p
+}
+
+f ai_mse_grad_mili(pred: larik angka, target: larik angka, grad: larik angka, n: angka) hasil angka {
+    kalau (n <= 0) {
+        balik 0
+    }
+    i := 0
+    selama (i < n) {
+        pv := larik::ambil(pred, i)
+        tv := larik::ambil(target, i)
+        g := (2 * (pv - tv)) / n
+        larik::ubah(grad, i, g)
+        i = i + 1
+    }
+    balik n
+}
+
+f ai_sgd_step_mili(w: larik angka, grad: larik angka, n: angka, lr_mili: angka) hasil angka {
+    i := 0
+    selama (i < n) {
+        wv := larik::ambil(w, i)
+        gv := larik::ambil(grad, i)
+        delta := (gv * lr_mili) / 1000
+        larik::ubah(w, i, wv - delta)
+        i = i + 1
+    }
+    balik n
+}
+
+f ai_cross_entropy_mili(probs: larik angka, target_idx: angka, n: angka) hasil angka {
+    kalau (target_idx < 0 atau target_idx >= n) {
+        balik 6907
+    }
+    p := larik::ambil(probs, target_idx)
+    kalau (p <= 1) {
+        balik 6907
+    }
+    kalau (p >= 1000) {
+        balik 0
+    }
+    diff := 1000 - p
+    d2 := (diff * diff) / 1000
+    d3 := (d2 * diff) / 1000
+    loss := diff + d2 / 2 + d3 / 3
+    balik loss
+}
+
+f ai_hash_token(gadai baca kata: teks) hasil angka {
+    h := 2166136261
+    n := teks::panjang(gadai baca kata)
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(gadai baca kata, i)
+        h = (h * 16777619 + b) % 2147483647
+        kalau (h < 0) {
+            h = 0 - h
+        }
+        i = i + 1
+    }
+    balik h
+}
+
+f ai_topk_argmax(v: larik angka, out_idx: larik angka, n: angka, k: angka) hasil angka {
+    kalau (n <= 0 atau k <= 0) {
+        balik 0
+    }
+    kk := k
+    kalau (kk > n) {
+        kk = n
+    }
+    dipakai := larik::baru(n)
+    i := 0
+    selama (i < n) {
+        larik::ubah(dipakai, i, 0)
+        i = i + 1
+    }
+    j := 0
+    selama (j < kk) {
+        best_i := 0 - 1
+        best_v := 0
+        i = 0
+        selama (i < n) {
+            u := larik::ambil(dipakai, i)
+            kalau (u == 0) {
+                cur := larik::ambil(v, i)
+                kalau (best_i < 0 atau cur > best_v) {
+                    best_i = i
+                    best_v = cur
+                }
+            }
+            i = i + 1
+        }
+        kalau (best_i >= 0) {
+            larik::ubah(out_idx, j, best_i)
+            larik::ubah(dipakai, best_i, 1)
+        }
+        j = j + 1
+    }
+    balik kk
+}
+
+
+fu() hasil angka {
+    lulus := 0
+    gagal := 0
+
+    sq1 := ai_isqrt(144)
+    sq2 := ai_isqrt(1000000)
+    th0 := ai_tanh_mili(0)
+    gl := ai_gelu_mili(1000)
+    sl := ai_silu_mili(1000)
+    ex0 := ai_exp_mili(0)
+    ex1 := ai_exp_mili(1000)
+    kalau (sq1 == 12 dan sq2 == 1000 dan th0 == 0 dan ex0 == 1000 dan ex1 >= 2600 dan ex1 <= 2750 dan gl > 700 dan sl > 600) {
+        arus::baris("[OK] 1. isqrt, exp, tanh, gelu, silu")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 1. aktivasi")
+        arus::baris(sq1)
+        arus::baris(ex1)
+        arus::baris(gl)
+        arus::baris(sl)
+        gagal = gagal + 1
+    }
+
+    logits := larik::baru(3)
+    probs := larik::baru(3)
+    larik::ubah(logits, 0, 1000)
+    larik::ubah(logits, 1, 2000)
+    larik::ubah(logits, 2, 0)
+    psum := ai_softmax_mili(logits, probs, 3)
+    pmax := ai_argmax(probs, 3)
+    kalau (psum >= 995 dan psum <= 1005 dan pmax == 1) {
+        arus::baris("[OK] 2. softmax_mili stabil (sum ~ 1000)")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 2. softmax_mili")
+        arus::baris(psum)
+        arus::baris(pmax)
+        gagal = gagal + 1
+    }
+
+    xn := larik::baru(3)
+    yn := larik::baru(3)
+    rn := larik::baru(3)
+    larik::ubah(xn, 0, 1000)
+    larik::ubah(xn, 1, 2000)
+    larik::ubah(xn, 2, 3000)
+    lstd := ai_layernorm_mili(xn, yn, 3)
+    rms := ai_rms_norm_mili(xn, rn, 3)
+    y1 := larik::ambil(yn, 1)
+    cs := ai_cosine_sim_mili(xn, xn, 3)
+    kalau (lstd > 800 dan rms > 2000 dan y1 == 0 dan cs >= 998) {
+        arus::baris("[OK] 3. layernorm, rms_norm, cosine_sim")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 3. norm/cosine")
+        arus::baris(lstd)
+        arus::baris(rms)
+        arus::baris(y1)
+        arus::baris(cs)
+        gagal = gagal + 1
+    }
+
+    ma := larik::baru(4)
+    mb := larik::baru(4)
+    mc := larik::baru(4)
+    larik::ubah(ma, 0, 1000)
+    larik::ubah(ma, 1, 2000)
+    larik::ubah(ma, 2, 3000)
+    larik::ubah(ma, 3, 4000)
+    larik::ubah(mb, 0, 1000)
+    larik::ubah(mb, 1, 0)
+    larik::ubah(mb, 2, 0)
+    larik::ubah(mb, 3, 1000)
+    ai_matmul_mili(ma, mb, mc, 2, 2, 2)
+    c0 := larik::ambil(mc, 0)
+    c3 := larik::ambil(mc, 3)
+    kalau (c0 == 1000 dan c3 == 4000) {
+        arus::baris("[OK] 4. matmul_mili identitas 2x2")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 4. matmul_mili")
+        arus::baris(c0)
+        arus::baris(c3)
+        gagal = gagal + 1
+    }
+
+    q := larik::baru(2)
+    k := larik::baru(4)
+    v := larik::baru(4)
+    ao := larik::baru(2)
+    larik::ubah(q, 0, 1000)
+    larik::ubah(q, 1, 0)
+    larik::ubah(k, 0, 3000)
+    larik::ubah(k, 1, 0)
+    larik::ubah(k, 2, 0)
+    larik::ubah(k, 3, 3000)
+    larik::ubah(v, 0, 1000)
+    larik::ubah(v, 1, 2000)
+    larik::ubah(v, 2, 100)
+    larik::ubah(v, 3, 200)
+    at := ai_qkv_attn_satu_mili(q, k, v, ao, 2, 2)
+    ao0 := larik::ambil(ao, 0)
+    kalau (at >= 995 dan ao0 > 700) {
+        arus::baris("[OK] 5. scaled dot-product attention QKV")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 5. attention QKV")
+        arus::baris(at)
+        arus::baris(ao0)
+        gagal = gagal + 1
+    }
+
+    w := larik::baru(2)
+    tgt := larik::baru(2)
+    grd := larik::baru(2)
+    larik::ubah(w, 0, 1000)
+    larik::ubah(w, 1, 2000)
+    larik::ubah(tgt, 0, 0)
+    larik::ubah(tgt, 1, 2000)
+    ai_mse_grad_mili(w, tgt, grd, 2)
+    ai_sgd_step_mili(w, grd, 2, 100)
+    w0 := larik::ambil(w, 0)
+    w1 := larik::ambil(w, 1)
+    ce := ai_cross_entropy_mili(probs, 1, 3)
+    h1 := ai_hash_token("vue")
+    h2 := ai_hash_token("ai")
+    tk := larik::baru(2)
+    ai_topk_argmax(logits, tk, 3, 2)
+    t0 := larik::ambil(tk, 0)
+    t1 := larik::ambil(tk, 1)
+    kalau (w0 == 900 dan w1 == 2000 dan ce > 0 dan h1 != h2 dan t0 == 1 dan t1 == 0) {
+        arus::baris("[OK] 6. sgd, mse_grad, cross_entropy, hash, topk")
+        lulus = lulus + 1
+    } kalau tidak {
+        arus::baris("[GAGAL] 6. latih/sampling")
+        arus::baris(w0)
+        arus::baris(w1)
+        arus::baris(ce)
+        arus::baris(t0)
+        arus::baris(t1)
+        gagal = gagal + 1
+    }
+
+    arus::baris("lulus:")
+    arus::baris(lulus)
+    arus::baris("gagal:")
+    arus::baris(gagal)
+    balik gagal
+}

@@ -1,0 +1,8 @@
+f hitung_persen_siap(selesai: angka, total: angka) hasil angka {
+    kalau (total <= 0) {
+        balik 0
+    }
+    kali := selesai * 100
+    hasil_p := kali / total
+    balik hasil_p
+}

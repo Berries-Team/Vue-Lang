@@ -1,0 +1,76 @@
+f apk_abgr(r: angka, g: angka, b: angka, a: angka) hasil angka {
+    ar := ((r % 256) + 256) % 256
+    ag := ((g % 256) + 256) % 256
+    ab := ((b % 256) + 256) % 256
+    aa := ((a % 256) + 256) % 256
+    res := ar
+    res = res + ag * 256
+    res = res + ab * 65536
+    res = res + aa * 16777216
+    balik res
+}
+
+f apk_valid_nama_paket(gadai baca pkg: teks) hasil angka {
+    n := teks::panjang(gadai baca pkg)
+    kalau (n < 3) {
+        balik 0
+    }
+    ada_titik := 0
+    awal_seg := 1
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(gadai baca pkg, i)
+        kalau (b == 46) {
+            kalau (awal_seg == 1) {
+                balik 0
+            }
+            ada_titik = 1
+            awal_seg = 1
+        } kalau tidak {
+            ok := 0
+            kalau (b >= 97 dan b <= 122) {
+                ok = 1
+            }
+            kalau (b >= 48 dan b <= 57) {
+                kalau (awal_seg == 0) {
+                    ok = 1
+                }
+            }
+            kalau (b == 95) {
+                ok = 1
+            }
+            kalau (ok == 0) {
+                balik 0
+            }
+            awal_seg = 0
+        }
+        i = i + 1
+    }
+    kalau (awal_seg == 1) {
+        balik 0
+    }
+    balik ada_titik
+}
+
+f apk_target_sdk_aman(min_sdk: angka, target_sdk: angka) hasil angka {
+    kalau (min_sdk < 21) {
+        balik 0
+    }
+    kalau (target_sdk < min_sdk) {
+        balik 0
+    }
+    kalau (target_sdk > 37) {
+        balik 0
+    }
+    balik 1
+}
+
+f apk_nama_lib_so(gadai baca abi: teks) hasil teks {
+    kalau (abi == "arm64-v8a") {
+        balik "lib/arm64-v8a/libvueapp.so"
+    }
+    kalau (abi == "x86_64") {
+        balik "lib/x86_64/libvueapp.so"
+    }
+    balik ""
+}

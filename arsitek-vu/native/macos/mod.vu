@@ -1,0 +1,6 @@
+// Vue-Lang Native: macos
+// Cocoa / Metal / Vulkan (MoltenVK) adapter (Fase 4).
+
+f platform_macos_nama() hasil teks {
+    balik "macos"
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="151" height="24" viewBox="0 0 151 24" role="img" aria-label="UJI: 14/14 LOLOS">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+  <rect width="151" height="24" rx="5" fill="#18122B"/>
+  <rect x="56" width="95" height="24" rx="5" fill="#0F766E"/>
+  <rect x="56" width="6" height="24" fill="#0F766E"/>
+  <rect width="151" height="24" rx="5" fill="url(#g)"/>
+  <rect x="0.5" y="0.5" width="150" height="23" rx="4.5" fill="none" stroke="#99F6E4" stroke-opacity="0.45"/>
+  <text x="28.0" y="15.5" fill="#E9D5FF" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.4">UJI</text>
+  <text x="103.5" y="15.5" fill="#FFFFFF" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.3">14/14 LOLOS</text>
+</svg>

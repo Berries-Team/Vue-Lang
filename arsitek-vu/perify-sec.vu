@@ -1,0 +1,1048 @@
+masukan <arus>
+masukan <teks>
+masukan <berkas>
+masukan <kripto>
+masukan <sistem>
+
+f pakai_warna() hasil angka {
+    no_c := sistem::jalankan("test x$NO_COLOR != x")
+    kalau (no_c == 0) {
+        balik 0
+    }
+    balik 1
+}
+
+f wp(t: teks, w: angka) hasil teks {
+    kalau (w == 0) {
+        balik t
+    }
+    esc := teks::dari_byte(27)
+    balik esc + "[38;5;212m" + t + esc + "[0m"
+}
+
+f wb(t: teks, w: angka) hasil teks {
+    kalau (w == 0) {
+        balik t
+    }
+    esc := teks::dari_byte(27)
+    balik esc + "[1;38;5;205m" + t + esc + "[0m"
+}
+
+f wm(t: teks, w: angka) hasil teks {
+    kalau (w == 0) {
+        balik t
+    }
+    esc := teks::dari_byte(27)
+    balik esc + "[1;38;5;196m" + t + esc + "[0m"
+}
+
+f wk(t: teks, w: angka) hasil teks {
+    kalau (w == 0) {
+        balik t
+    }
+    esc := teks::dari_byte(27)
+    balik esc + "[38;5;221m" + t + esc + "[0m"
+}
+
+f wd(t: teks, w: angka) hasil teks {
+    kalau (w == 0) {
+        balik t
+    }
+    esc := teks::dari_byte(27)
+    balik esc + "[38;5;245m" + t + esc + "[0m"
+}
+
+f angka_ke_teks(v: angka) hasil teks {
+    kalau (v == 0) {
+        balik "0"
+    }
+    x := v
+    neg := 0
+    kalau (x < 0) {
+        neg = 1
+        x = 0 - x
+    }
+    s := ""
+    selama (x > 0) {
+        d := x % 10
+        dv := 48 + d
+        s = teks::dari_byte(dv + 0) + s
+        x = x / 10
+    }
+    kalau (neg == 1) {
+        s = "-" + s
+    }
+    balik s
+}
+
+f ap_huruf(b: angka) hasil angka {
+    kalau (b >= 97 dan b <= 122) {
+        balik 1
+    }
+    kalau (b >= 65 dan b <= 90) {
+        balik 1
+    }
+    kalau (b == 95) {
+        balik 1
+    }
+    balik 0
+}
+
+f ap_digit(b: angka) hasil angka {
+    kalau (b >= 48 dan b <= 57) {
+        balik 1
+    }
+    balik 0
+}
+
+f ap_nama(b: angka) hasil angka {
+    h := ap_huruf(b)
+    kalau (h == 1) {
+        balik 1
+    }
+    d := ap_digit(b)
+    balik d
+}
+
+f lewati_spasi(s: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n) {
+        c := teks::byte_di(s, i)
+        kalau (c == 32 atau c == 9) {
+            i = i + 1
+        } kalau tidak {
+            balik i
+        }
+    }
+    balik i
+}
+
+f baca_kata(s: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n) {
+        c := teks::byte_di(s, i)
+        ok := ap_nama(c)
+        kalau (ok == 1) {
+            i = i + 1
+        } kalau tidak {
+            balik i
+        }
+    }
+    balik i
+}
+
+f ada_pola(s: teks, pola: teks) hasil angka {
+    n := teks::panjang(s)
+    pn := teks::panjang(pola)
+    kalau (pn <= 0) {
+        balik 0
+    }
+    i := 0
+    batas := n - pn
+    selama (i <= batas) {
+        ujung := i + pn
+        pot := teks::potong(s, i, ujung)
+        kalau (pot == pola) {
+            balik 1
+        }
+        i = i + 1
+    }
+    balik 0
+}
+
+f cari_peta(peta: teks, kunci: teks) hasil teks {
+    nl := teks::dari_byte(10)
+    cari := nl + kunci + "="
+    n := teks::panjang(peta)
+    cn := teks::panjang(cari)
+    kalau (n < cn) {
+        balik ""
+    }
+    i := n - cn
+    selama (i >= 0) {
+        uj := i + cn
+        pot := teks::potong(peta, i, uj)
+        kalau (pot == cari) {
+            j := uj
+            selama (j < n) {
+                cj := teks::byte_di(peta, j)
+                kalau (cj == 10) {
+                    res := teks::potong(peta, uj, j)
+                    balik res
+                }
+                j = j + 1
+            }
+            res2 := teks::potong(peta, uj, n)
+            balik res2
+        }
+        i = i - 1
+    }
+    balik ""
+}
+
+f ada_di_himp(himp: teks, nama: teks) hasil angka {
+    cari := "|" + nama + "|"
+    res := ada_pola(himp, cari)
+    balik res
+}
+
+f bersihkan_nilai(s: teks) hasil teks {
+    n := teks::panjang(s)
+    out := ""
+    i := 0
+    selama (i < n) {
+        c := teks::byte_di(s, i)
+        kalau (c != 10 dan c != 13) {
+            out = out + teks::dari_byte(c + 0)
+        }
+        i = i + 1
+    }
+    balik out
+}
+
+f buang_komentar(baris: teks) hasil teks {
+    n := teks::panjang(baris)
+    dalam_str := 0
+    i := 0
+    selama (i < n) {
+        c := teks::byte_di(baris, i)
+        kalau (dalam_str == 1) {
+            kalau (c == 34) {
+                dalam_str = 0
+            }
+            i = i + 1
+        } kalau tidak {
+            kalau (c == 34) {
+                dalam_str = 1
+                i = i + 1
+            } kalau tidak {
+                i1 := i + 1
+                c1 := 0
+                kalau (i1 < n) {
+                    c1 = teks::byte_di(baris, i1)
+                }
+                kalau (c == 47 dan c1 == 47) {
+                    pot := teks::potong(baris, 0, i)
+                    balik pot
+                }
+                i = i + 1
+            }
+        }
+    }
+    balik baris
+}
+
+f evaluasi_teks_ekspresi(eks: teks, peta_var: teks) hasil teks {
+    n := teks::panjang(eks)
+    out := ""
+    i := 0
+    selama (i < n) {
+        i = lewati_spasi(eks, n, i)
+        kalau (i >= n) {
+            balik out
+        }
+        c := teks::byte_di(eks, i)
+        kalau (c == 34) {
+            q2 := i + 1
+            esc_q := 0
+            lagi_qe := 1
+            selama (lagi_qe == 1) {
+                kalau (q2 < n) {
+                    cq := teks::byte_di(eks, q2)
+                    kalau (esc_q == 1) {
+                        out = out + teks::dari_byte(cq)
+                        esc_q = 0
+                        q2 = q2 + 1
+                    } kalau tidak {
+                        kalau (cq == 92) {
+                            esc_q = 1
+                            q2 = q2 + 1
+                        } kalau tidak {
+                            kalau (cq == 34) {
+                                q2 = q2 + 1
+                                lagi_qe = 0
+                            } kalau tidak {
+                                out = out + teks::dari_byte(cq)
+                                q2 = q2 + 1
+                            }
+                        }
+                    }
+                } kalau tidak {
+                    lagi_qe = 0
+                }
+            }
+            i = q2
+        } kalau tidak {
+            ok := ap_huruf(c)
+            kalau (ok == 1) {
+                ea := baca_kata(eks, n, i)
+                nm := teks::potong(eks, i, ea)
+                val := cari_peta(peta_var, nm)
+                out = out + val
+                i = ea
+            } kalau tidak {
+                i = i + 1
+            }
+        }
+    }
+    balik out
+}
+
+f rapikan_spasi(s: teks) hasil teks {
+    n := teks::panjang(s)
+    out := ""
+    i := 0
+    prev_sp := 0
+    selama (i < n) {
+        c := teks::byte_di(s, i)
+        is_sp := 0
+        kalau (c == 32) {
+            is_sp = 1
+        }
+        kalau (c == 9) {
+            is_sp = 1
+        }
+        kalau (is_sp == 1) {
+            kalau (prev_sp == 0) {
+                out = out + " "
+                prev_sp = 1
+            }
+        } kalau tidak {
+            out = out + teks::dari_byte(c)
+            prev_sp = 0
+        }
+        i = i + 1
+    }
+    balik out
+}
+
+f buang_string_komentar(s: teks) hasil teks {
+    n := teks::panjang(s)
+    out := ""
+    i := 0
+    in_q := 0
+    esc := 0
+    selama (i < n) {
+        c := teks::byte_di(s, i)
+        nxt := i + 1
+        kalau (in_q == 0) {
+            kalau (c == 47) {
+                kalau (nxt < n) {
+                    c2 := teks::byte_di(s, nxt)
+                    kalau (c2 == 47) {
+                        balik out
+                    }
+                }
+            }
+            kalau (c == 34) {
+                in_q = 1
+                esc = 0
+            } kalau tidak {
+                out = out + teks::dari_byte(c)
+            }
+        } kalau tidak {
+            kalau (esc == 1) {
+                esc = 0
+            } kalau tidak {
+                kalau (c == 92) {
+                    esc = 1
+                } kalau tidak {
+                    kalau (c == 34) {
+                        in_q = 0
+                    }
+                }
+            }
+        }
+        i = i + 1
+    }
+    balik out
+}
+
+f buang_kutip_bs(s: teks) hasil teks {
+    n := teks::panjang(s)
+    out := ""
+    i := 0
+    selama (i < n) {
+        c := teks::byte_di(s, i)
+        skip := 0
+        kalau (c == 34) {
+            skip = 1
+        }
+        kalau (c == 92) {
+            skip = 1
+        }
+        kalau (skip == 0) {
+            out = out + teks::dari_byte(c)
+        }
+        i = i + 1
+    }
+    balik out
+}
+
+f buang_spasi_sebelum_kurung(s: teks) hasil teks {
+    n := teks::panjang(s)
+    out := ""
+    i := 0
+    selama (i < n) {
+        c := teks::byte_di(s, i)
+        is_sp := 0
+        kalau (c == 32) {
+            is_sp = 1
+        }
+        kalau (c == 9) {
+            is_sp = 1
+        }
+        kalau (is_sp == 1) {
+            k := i
+            lagi_sp := 1
+            selama (lagi_sp == 1) {
+                kalau (k < n) {
+                    ck := teks::byte_di(s, k)
+                    ck_sp := 0
+                    kalau (ck == 32) {
+                        ck_sp = 1
+                    }
+                    kalau (ck == 9) {
+                        ck_sp = 1
+                    }
+                    kalau (ck_sp == 1) {
+                        k = k + 1
+                    } kalau tidak {
+                        lagi_sp = 0
+                    }
+                } kalau tidak {
+                    lagi_sp = 0
+                }
+            }
+            ketemu_kurung := 0
+            kalau (k < n) {
+                ck2 := teks::byte_di(s, k)
+                kalau (ck2 == 40) {
+                    ketemu_kurung = 1
+                }
+            }
+            kalau (ketemu_kurung == 1) {
+                i = k
+            } kalau tidak {
+                out = out + teks::dari_byte(c)
+                i = i + 1
+            }
+        } kalau tidak {
+            out = out + teks::dari_byte(c)
+            i = i + 1
+        }
+    }
+    balik out
+}
+
+f cek_teks_berbahaya(s: teks) hasil teks {
+    s_nob := buang_kutip_bs(s)
+    r := rapikan_spasi(s_nob)
+    h1 := ada_pola(r, "rm -rf /")
+    kalau (h1 == 1) {
+        balik "hapus paksa direktori sistem (rm -rf /)"
+    }
+    h1b := ada_pola(r, "rm -fr /")
+    kalau (h1b == 1) {
+        balik "hapus paksa direktori sistem (rm -fr /)"
+    }
+    h2 := ada_pola(r, "rm -rf ~")
+    kalau (h2 == 1) {
+        balik "hapus paksa direktori rumah (rm -rf ~)"
+    }
+    h2b := ada_pola(r, "rm -fr ~")
+    kalau (h2b == 1) {
+        balik "hapus paksa direktori rumah (rm -fr ~)"
+    }
+    h3 := ada_pola(r, "rm -rf $HOME")
+    kalau (h3 == 1) {
+        balik "hapus paksa direktori rumah (rm -rf $HOME)"
+    }
+    h3b := ada_pola(r, "rm -fr $HOME")
+    kalau (h3b == 1) {
+        balik "hapus paksa direktori rumah (rm -fr $HOME)"
+    }
+    h4 := ada_pola(r, "rm -rf *")
+    kalau (h4 == 1) {
+        balik "hapus paksa massal (rm -rf *)"
+    }
+    h4b := ada_pola(r, "rm -fr *")
+    kalau (h4b == 1) {
+        balik "hapus paksa massal (rm -fr *)"
+    }
+    h4c := ada_pola(r, "rm -r -f")
+    kalau (h4c == 1) {
+        balik "hapus paksa rekursif (rm -r -f)"
+    }
+    h4d := ada_pola(r, "rm -f -r")
+    kalau (h4d == 1) {
+        balik "hapus paksa rekursif (rm -f -r)"
+    }
+    h5 := ada_pola(r, "chmod 777")
+    kalau (h5 == 1) {
+        balik "izin terbuka penuh (chmod 777)"
+    }
+    h5b := ada_pola(r, "chmod 0777")
+    kalau (h5b == 1) {
+        balik "izin terbuka penuh (chmod 0777)"
+    }
+    h5c := ada_pola(r, "chmod -R 777")
+    kalau (h5c == 1) {
+        balik "izin terbuka penuh (chmod -R 777)"
+    }
+    h6 := ada_pola(r, "dd if=")
+    kalau (h6 == 1) {
+        balik "penulisan mentah berbahaya (dd if=)"
+    }
+    h7 := ada_pola(r, "curl ")
+    kalau (h7 == 1) {
+        balik "unduhan jaringan langsung di perintah sistem (curl)"
+    }
+    h8 := ada_pola(r, "wget ")
+    kalau (h8 == 1) {
+        balik "unduhan jaringan langsung di perintah sistem (wget)"
+    }
+    h9 := ada_pola(r, "bash -c")
+    kalau (h9 == 1) {
+        balik "eksekusi shell dinamis (bash -c)"
+    }
+    h10 := ada_pola(r, "sh -c")
+    kalau (h10 == 1) {
+        balik "eksekusi shell dinamis (sh -c)"
+    }
+    h11 := ada_pola(r, "python3 -c")
+    kalau (h11 == 1) {
+        balik "eksekusi kode Python dinamis (python3 -c)"
+    }
+    h12 := ada_pola(r, "python -c")
+    kalau (h12 == 1) {
+        balik "eksekusi kode Python dinamis (python -c)"
+    }
+    h13 := ada_pola(r, "mkfs")
+    kalau (h13 == 1) {
+        balik "format ulang disk berbahaya (mkfs)"
+    }
+    h14 := ada_pola(r, "nc -e")
+    kalau (h14 == 1) {
+        balik "potensi reverse shell (nc -e)"
+    }
+    h15 := ada_pola(r, "--no-preserve-root")
+    kalau (h15 == 1) {
+        balik "penghapusan root tanpa pengaman (--no-preserve-root)"
+    }
+    balik ""
+}
+
+f cek_rahasia_tertanam(s: teks) hasil teks {
+    h1 := ada_pola(s, "BEGIN PRIVATE KEY")
+    kalau (h1 == 1) {
+        balik "kunci rahasia privat tertanam"
+    }
+    h2 := ada_pola(s, "ghp_")
+    kalau (h2 == 1) {
+        balik "token GitHub tertanam (ghp_)"
+    }
+    h3 := ada_pola(s, "sk_live_")
+    kalau (h3 == 1) {
+        balik "kunci pembayaran Stripe tertanam (sk_live_)"
+    }
+    h4 := ada_pola(s, "AKIA")
+    kalau (h4 == 1) {
+        balik "kunci akses AWS tertanam (AKIA)"
+    }
+    balik ""
+}
+
+f cetak_eror(no_b: angka, kode: teks, judul: teks, detail: teks, w: angka) hasil nol {
+    sn := angka_ke_teks(no_b)
+    t1 := wm("[eror]", w)
+    t2 := wm(kode, w)
+    t3 := wd(" (baris ", w)
+    t4 := wd(sn, w)
+    t5 := wd(")", w)
+    arus::baris(t1 + " " + t2 + " " + judul + t3 + t4 + t5)
+    dl := teks::panjang(detail)
+    kalau (dl > 0) {
+        td := wd("       alasan: ", w)
+        arus::baris(td + detail)
+    }
+}
+
+f cetak_peringatan(no_b: angka, kode: teks, judul: teks, w: angka) hasil nol {
+    sn := angka_ke_teks(no_b)
+    t1 := wk("[peringatan]", w)
+    t2 := wk(kode, w)
+    t3 := wd(" (baris ", w)
+    t4 := wd(sn, w)
+    t5 := wd(")", w)
+    arus::baris(t1 + " " + t2 + " " + judul + t3 + t4 + t5)
+}
+
+f cek_konflik_pinjam_baris(baris: teks, no_b: angka, w: angka) hasil angka {
+    n := teks::panjang(baris)
+    ubah_himp := "|"
+    baca_himp := "|"
+    konflik := 0
+    i := 0
+    selama (i < n) {
+        i = lewati_spasi(baris, n, i)
+        kalau (i >= n) {
+            balik konflik
+        }
+        c := teks::byte_di(baris, i)
+        ok := ap_huruf(c)
+        kalau (ok == 1) {
+            ea := baca_kata(baris, n, i)
+            kw := teks::potong(baris, i, ea)
+            kalau (kw == "gadai") {
+                j := lewati_spasi(baris, n, ea)
+                ej := baca_kata(baris, n, j)
+                mode := teks::potong(baris, j, ej)
+                j2 := lewati_spasi(baris, n, ej)
+                ej2 := baca_kata(baris, n, j2)
+                vn := teks::potong(baris, j2, ej2)
+                vn_len := teks::panjang(vn)
+                kalau (vn_len > 0) {
+                    kalau (mode == "ubah") {
+                        sudah_u := ada_di_himp(ubah_himp, vn)
+                        sudah_b := ada_di_himp(baca_himp, vn)
+                        kalau (sudah_u == 1 atau sudah_b == 1) {
+                            det_u := "data '" + vn + "' dipinjam ubah bersamaan dengan pinjaman lain"
+                            cetak_eror(no_b, "MEM-01", "Konflik pinjam-gadai", det_u, w)
+                            konflik = konflik + 1
+                        }
+                        ubah_himp = ubah_himp + vn + "|"
+                    }
+                    kalau (mode == "baca") {
+                        sudah_u2 := ada_di_himp(ubah_himp, vn)
+                        kalau (sudah_u2 == 1) {
+                            det_b := "data '" + vn + "' dipinjam baca saat masih dipinjam ubah"
+                            cetak_eror(no_b, "MEM-01", "Konflik pinjam-gadai", det_b, w)
+                            konflik = konflik + 1
+                        }
+                        baca_himp = baca_himp + vn + "|"
+                    }
+                }
+                i = ej2
+            } kalau tidak {
+                i = ea
+            }
+        } kalau tidak {
+            i = i + 1
+        }
+    }
+    balik konflik
+}
+
+f cek_keseimbangan(isi: teks, n: angka) hasil angka {
+    i := 0
+    in_str := 0
+    in_kom := 0
+    esc := 0
+    d_kurung := 0
+    d_kurawal := 0
+    selama (i < n) {
+        c := teks::byte_di(isi, i)
+        kalau (in_kom == 1) {
+            kalau (c == 10) {
+                in_kom = 0
+            }
+        } kalau tidak {
+            kalau (in_str == 1) {
+                kalau (esc == 1) {
+                    esc = 0
+                } kalau tidak {
+                    kalau (c == 92) {
+                        esc = 1
+                    } kalau tidak {
+                        kalau (c == 34) {
+                            in_str = 0
+                        }
+                    }
+                }
+            } kalau tidak {
+                kalau (c == 47) {
+                    nxt := i + 1
+                    kalau (nxt < n) {
+                        c2 := teks::byte_di(isi, nxt)
+                        kalau (c2 == 47) {
+                            in_kom = 1
+                            i = i + 1
+                        }
+                    }
+                } kalau tidak {
+                    kalau (c == 34) {
+                        in_str = 1
+                        esc = 0
+                    } kalau tidak {
+                        kalau (c == 40) {
+                            d_kurung = d_kurung + 1
+                        }
+                        kalau (c == 41) {
+                            d_kurung = d_kurung - 1
+                        }
+                        kalau (c == 123) {
+                            d_kurawal = d_kurawal + 1
+                        }
+                        kalau (c == 125) {
+                            d_kurawal = d_kurawal - 1
+                        }
+                        kalau (d_kurung < 0) {
+                            balik 1
+                        }
+                        kalau (d_kurawal < 0) {
+                            balik 1
+                        }
+                    }
+                }
+            }
+        }
+        i = i + 1
+    }
+    kalau (in_str == 1) {
+        balik 1
+    }
+    kalau (d_kurung != 0) {
+        balik 1
+    }
+    kalau (d_kurawal != 0) {
+        balik 1
+    }
+    balik 0
+}
+
+f cek_pinjam_mandiri() hasil angka {
+    st_a := 1
+    pb_a := 0
+    pu_a := 0
+    er := 0
+    kalau (st_a == 1 atau st_a == 3) {
+        st_a = 3
+        pb_a = pb_a + 1
+    } kalau tidak {
+        er = er + 1
+    }
+    kalau (st_a == 1 atau st_a == 3) {
+        st_a = 3
+        pb_a = pb_a + 1
+    } kalau tidak {
+        er = er + 1
+    }
+    kalau (st_a == 1 dan pb_a == 0 dan pu_a == 0) {
+        er = er + 1
+    }
+    pb_a = 0
+    st_a = 1
+    kalau (st_a == 1 dan pb_a == 0 dan pu_a == 0) {
+        st_a = 4
+        pu_a = 1
+    } kalau tidak {
+        er = er + 1
+    }
+    kalau (st_a == 1 atau st_a == 3) {
+        er = er + 1
+    }
+    pu_a = 0
+    st_a = 2
+    kalau (st_a != 0 dan st_a != 2) {
+        er = er + 1
+    }
+    balik er
+}
+
+fu() hasil angka {
+    w := pakai_warna()
+    // Mode senyap: tanpa spanduk saat aman
+
+    er_pm := cek_pinjam_mandiri()
+    kalau (er_pm != 0) {
+        m_pm := wm("[eror] Uji mandiri pemeriksa pinjam-gadai gagal", w)
+        arus::baris(m_pm)
+        balik 2
+    }
+
+    ada := sistem::ada_berkas("sementara/perify_target.vu")
+    kalau (ada == 0) {
+        m_ada := wm("[eror] Berkas sementara/perify_target.vu belum ditemukan", w)
+        arus::baris(m_ada)
+        balik 2
+    }
+
+    isi := berkas::baca("sementara/perify_target.vu")
+    n := teks::panjang(isi)
+    sha := kripto::sha256(isi)
+
+    er_del := cek_keseimbangan(isi, n)
+    kalau (er_del > 0) {
+        cetak_eror(1, "SK-01", "Susunan kode rusak", "pembatas kurung atau kutip tidak seimbang", w)
+        m_sk := wm("[eror] Program ditolak: susunan kode tidak seimbang", w)
+        arus::baris(m_sk)
+        balik 1
+    }
+    // Susunan kode & aliran data sudah lolos secara senyap
+
+    kritis := 0
+    peringatan := 0
+
+    nl_p := teks::dari_byte(10)
+    peta_var := nl_p
+    himp_risiko := "|"
+    fungsi_bahaya := "|"
+    fungsi_aktif := "utama"
+    ada_fu := 0
+    pernah_sec06 := 0
+    baris_bahaya_lgs := 0
+    alasan_bahaya_lgs := ""
+
+    no_baris := 0
+    mulai := 0
+    idx := 0
+    selama (idx <= n) {
+        akhir := 0
+        kalau (idx == n) {
+            akhir = 1
+        } kalau tidak {
+            cb := teks::byte_di(isi, idx)
+            kalau (cb == 10) {
+                akhir = 1
+            }
+        }
+        kalau (akhir == 1) {
+            no_baris = no_baris + 1
+            mentah := teks::potong(isi, mulai, idx)
+            baris := buang_komentar(mentah)
+            bn := teks::panjang(baris)
+            k0 := lewati_spasi(baris, bn, 0)
+            kalau (k0 < bn) {
+                eb0 := baca_kata(baris, bn, k0)
+                kata0 := teks::potong(baris, k0, eb0)
+
+                kalau (kata0 == "f" atau kata0 == "fungsi") {
+                    jf := lewati_spasi(baris, bn, eb0)
+                    ejf := baca_kata(baris, bn, jf)
+                    nm_fn := teks::potong(baris, jf, ejf)
+                    fn_len := teks::panjang(nm_fn)
+                    kalau (fn_len > 0) {
+                        fungsi_aktif = nm_fn
+                        peta_var = nl_p
+                        himp_risiko = "|"
+                    }
+                }
+                kalau (kata0 == "fu") {
+                    fungsi_aktif = "fu"
+                    ada_fu = 1
+                    peta_var = nl_p
+                    himp_risiko = "|"
+                }
+
+                k_pg := cek_konflik_pinjam_baris(baris, no_baris, w)
+                kritis = kritis + k_pg
+
+                tanpa_sk := buang_string_komentar(baris)
+                kode_bersih := buang_spasi_sebelum_kurung(tanpa_sk)
+                ada_s1 := ada_pola(kode_bersih, "g++")
+                kalau (ada_s1 == 1) {
+                    cetak_eror(no_baris, "SEC-01", "Sisa alat kompilasi C++ terdeteksi", "ditemukan pemanggilan g++", w)
+                    kritis = kritis + 1
+                }
+                ada_s2 := ada_pola(kode_bersih, "vc_seed")
+                kalau (ada_s2 == 1) {
+                    cetak_eror(no_baris, "SEC-01", "Sisa perantara lama C++ terdeteksi", "ditemukan referensi vc_seed", w)
+                    kritis = kritis + 1
+                }
+                ada_s3 := ada_pola(kode_bersih, "popen(")
+                kalau (ada_s3 == 1) {
+                    cetak_eror(no_baris, "SEC-02", "Panggilan sistem tidak aman", "ditemukan popen(", w)
+                    kritis = kritis + 1
+                }
+                ada_k1 := ada_pola(kode_bersih, "md5(")
+                kalau (ada_k1 == 1) {
+                    cetak_eror(no_baris, "SEC-04", "Kripto lemah terdeteksi", "fungsi md5( dilarang", w)
+                    kritis = kritis + 1
+                }
+                ada_k2 := ada_pola(kode_bersih, "sha1(")
+                kalau (ada_k2 == 1) {
+                    cetak_eror(no_baris, "SEC-04", "Kripto lemah terdeteksi", "fungsi sha1( dilarang", w)
+                    kritis = kritis + 1
+                }
+                ada_k3 := ada_pola(kode_bersih, "rand(")
+                kalau (ada_k3 == 1) {
+                    cetak_eror(no_baris, "SEC-04", "Pengacak tidak aman terdeteksi", "fungsi rand( dilarang", w)
+                    kritis = kritis + 1
+                }
+
+                pos_def := lewati_spasi(baris, bn, eb0)
+                kalau (pos_def < bn) {
+                    c_eq := teks::byte_di(baris, pos_def)
+                    kanan := ""
+                    is_assign := 0
+                    kalau (c_eq == 58) {
+                        p_n := pos_def + 1
+                        kalau (p_n < bn) {
+                            c_n := teks::byte_di(baris, p_n)
+                            kalau (c_n == 61) {
+                                p_n1 := p_n + 1
+                                kanan = teks::potong(baris, p_n1, bn)
+                                is_assign = 1
+                            } kalau tidak {
+                                p_t := pos_def
+                                selama (p_t < bn) {
+                                    ct := teks::byte_di(baris, p_t)
+                                    kalau (ct == 61) {
+                                        p_t1 := p_t + 1
+                                        kanan = teks::potong(baris, p_t1, bn)
+                                        is_assign = 1
+                                        p_t = bn
+                                    } kalau tidak {
+                                        p_t = p_t + 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    kalau (is_assign == 0 dan c_eq == 61) {
+                        p_n2 := pos_def + 1
+                        c_n2 := 0
+                        kalau (p_n2 < bn) {
+                            c_n2 = teks::byte_di(baris, p_n2)
+                        }
+                        kalau (c_n2 != 61) {
+                            p_d1 := pos_def + 1
+                            kanan = teks::potong(baris, p_d1, bn)
+                            is_assign = 1
+                        }
+                    }
+
+                    kalau (is_assign == 1) {
+                        nilai_eks := evaluasi_teks_ekspresi(kanan, peta_var)
+                        nilai_bs := bersihkan_nilai(nilai_eks)
+                        vlen := teks::panjang(nilai_bs)
+                        kalau (vlen > 0) {
+                            peta_var = peta_var + kata0 + "=" + nilai_bs + nl_p
+                        }
+
+                        s_arg := ada_pola(kanan, "sistem::arg_ambil")
+                        s_bac := ada_pola(kanan, "berkas::baca")
+                        kalau (s_arg == 1 atau s_bac == 1) {
+                            himp_risiko = himp_risiko + kata0 + "|"
+                        }
+
+                        ada_gab := ada_pola(kanan, "+")
+                        al_rah := cek_rahasia_tertanam(nilai_bs)
+                        rlen := teks::panjang(al_rah)
+                        kalau (rlen > 0) {
+                            jdl_r := "Rahasia tertanam terdeteksi"
+                            kalau (ada_gab == 1) {
+                                jdl_r = "Rahasia terbentuk dari gabungan teks"
+                            }
+                            det_r := "variabel '" + kata0 + "' membentuk " + al_rah
+                            cetak_eror(no_baris, "SEC-03", jdl_r, det_r, w)
+                            kritis = kritis + 1
+                        }
+
+                        al_jal := ada_pola(nilai_bs, "../")
+                        kalau (al_jal == 1 dan ada_gab == 1) {
+                            det_j := "variabel '" + kata0 + "' membentuk penelusuran jalur (../)"
+                            cetak_eror(no_baris, "SEC-05", "Jalur berbahaya terbentuk dari gabungan teks", det_j, w)
+                            kritis = kritis + 1
+                        }
+                    }
+                }
+
+                baris_norm_sj := buang_spasi_sebelum_kurung(baris)
+                bn_sj := teks::panjang(baris_norm_sj)
+                ada_sj := ada_pola(baris_norm_sj, "sistem::jalankan(")
+                kalau (ada_sj == 1) {
+                    p_buka := 0
+                    p_s := 0
+                    selama (p_s < bn_sj) {
+                        kalau (p_s + 17 <= bn_sj dan teks::potong(baris_norm_sj, p_s, p_s + 17) == "sistem::jalankan(") {
+                            p_buka = p_s + 17
+                            p_s = bn_sj
+                        } kalau tidak {
+                            p_s = p_s + 1
+                        }
+                    }
+                    p_tutup := bn_sj
+                    p_t2 := bn_sj - 1
+                    selama (p_t2 >= p_buka) {
+                        ct2 := teks::byte_di(baris_norm_sj, p_t2)
+                        kalau (ct2 == 41) {
+                            p_tutup = p_t2
+                            p_t2 = -1
+                        } kalau tidak {
+                            p_t2 = p_t2 - 1
+                        }
+                    }
+                    arg_sj := teks::potong(baris_norm_sj, p_buka, p_tutup)
+                    kutip_ch := teks::dari_byte(34)
+                    ada_kutip_sj := ada_pola(arg_sj, kutip_ch)
+                    hasil_sj := evaluasi_teks_ekspresi(arg_sj, peta_var)
+                    al_bah := cek_teks_berbahaya(hasil_sj)
+                    blen := teks::panjang(al_bah)
+                    kalau (blen > 0) {
+                        fungsi_bahaya = fungsi_bahaya + fungsi_aktif + "|"
+                        kalau (ada_kutip_sj == 0) {
+                            det_p := "variabel " + arg_sj + " mengalir ke sistem::jalankan -> " + al_bah
+                            cetak_eror(no_baris, "SEC-02", "Perintah berbahaya melalui variabel", det_p, w)
+                            kritis = kritis + 1
+                        } kalau tidak {
+                            baris_bahaya_lgs = no_baris
+                            alasan_bahaya_lgs = al_bah
+                        }
+                    }
+                }
+
+                ada_fb := teks::panjang(fungsi_bahaya)
+                kalau (ada_fb > 1) {
+                    kalau (kata0 != "f" dan kata0 != "fungsi" dan kata0 != "fu" dan kata0 != "kalau" dan kata0 != "selama") {
+                        sudah_fb := ada_di_himp(fungsi_bahaya, kata0)
+                        kalau (sudah_fb == 1) {
+                            fungsi_bahaya = fungsi_bahaya + fungsi_aktif + "|"
+                            kalau (pernah_sec06 == 0) {
+                                det_f := "fungsi '" + fungsi_aktif + "()' memanggil '" + kata0 + "()' yang berujung ke perintah berbahaya"
+                                cetak_eror(no_baris, "SEC-06", "Pemanggilan fungsi berbahaya melalui perantara", det_f, w)
+                                kritis = kritis + 1
+                                pernah_sec06 = 1
+                            }
+                        }
+                    }
+                }
+
+                ada_bt := ada_pola(baris, "mac ==")
+                kalau (ada_bt == 1) {
+                    cetak_peringatan(no_baris, "KR-02", "Perbandingan == pada mac berisiko timing, pakai kripto::banding_aman", w)
+                    peringatan = peringatan + 1
+                }
+            }
+            mulai = idx + 1
+        }
+        idx = idx + 1
+    }
+
+    kalau (baris_bahaya_lgs > 0 dan pernah_sec06 == 0) {
+        cetak_eror(baris_bahaya_lgs, "SEC-02", "Perintah berbahaya langsung", alasan_bahaya_lgs, w)
+        kritis = kritis + 1
+    }
+
+    kalau (ada_fu == 0) {
+        cetak_peringatan(no_baris, "SK-02", "Titik masuk fu() tidak ditemukan (modul pustaka?)", w)
+        peringatan = peringatan + 1
+    }
+
+    kalau (kritis > 0) {
+        sk := angka_ke_teks(kritis)
+        msg_tol := "[eror] Program ditolak: " + sk + " temuan kritis"
+        m_tol := wm(msg_tol, w)
+        arus::baris(m_tol)
+        balik 1
+    }
+    kalau (peringatan > 0) {
+        sp := angka_ke_teks(peringatan)
+        msg_per := "[peringatan] Program lolos dengan " + sp + " peringatan (0 kritis)"
+        m_per := wk(msg_per, w)
+        arus::baris(m_per)
+        balik 0
+    }
+    balik 0
+}

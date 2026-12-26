@@ -1,0 +1,404 @@
+masukan <arus>
+masukan <berkas>
+masukan <larik>
+masukan <teks>
+
+f b_mutlak(a: angka) hasil angka {
+    kalau (a < 0) {
+        neg := 0 - a
+        balik neg
+    }
+    balik a
+}
+
+f b_maks(a: angka, b: angka) hasil angka {
+    kalau (a > b) {
+        balik a
+    }
+    balik b
+}
+
+f b_mini(a: angka, b: angka) hasil angka {
+    kalau (a < b) {
+        balik a
+    }
+    balik b
+}
+
+f b_klem(v: angka, lo: angka, hi: angka) hasil angka {
+    kalau (v < lo) {
+        balik lo
+    }
+    kalau (v > hi) {
+        balik hi
+    }
+    balik v
+}
+
+f b_akar(n: angka) hasil angka {
+    kalau (n < 2) {
+        balik n
+    }
+    x := n
+    i := 0
+    selama (i < 10) {
+        q := n / x
+        x = (x + q) / 2
+        i = i + 1
+    }
+    balik x
+}
+
+f b_sdf_kotak(px: angka, py: angka, sl: angka, st: angka, r: angka) hasil angka {
+    apx := b_mutlak(px)
+    apy := b_mutlak(py)
+    limx := sl - r
+    limy := st - r
+    qx := apx - limx
+    qy := apy - limy
+    ox := b_maks(qx, 0)
+    oy := b_maks(qy, 0)
+    o2 := ox * ox + oy * oy
+    luar := b_akar(o2)
+    mq := b_maks(qx, qy)
+    dalam := b_mini(mq, 0)
+    hsl := luar + dalam - r
+    balik hsl
+}
+
+f render_ada_kata(s: teks, k: teks) hasil angka {
+    ns := teks::panjang(s)
+    nk := teks::panjang(k)
+    kalau (nk == 0) {
+        balik 1
+    }
+    kalau (nk > ns) {
+        balik 0
+    }
+    batas := ns - nk
+    i := 0
+    selama (i <= batas) {
+        akhir_p := i + nk
+        pot := teks::potong(s, i, akhir_p)
+        kalau (pot == k) {
+            balik 1
+        }
+        i = i + 1
+    }
+    balik 0
+}
+
+f render_pasang(urutan: teks) hasil angka {
+    n := teks::panjang(urutan)
+    i := 0
+    mulai := 0
+    selama (i <= n) {
+        ujung := 0
+        kalau (i == n) {
+            ujung = 1
+        } kalau tidak {
+            c := teks::byte_di(urutan, i)
+            kalau (c == 62) {
+                ujung = 1
+            }
+        }
+        kalau (ujung == 1) {
+            seg := teks::potong(urutan, mulai, i)
+            ada_cpu := render_ada_kata(seg, "cpu")
+            kalau (ada_cpu == 1) {
+                balik 3
+            }
+            ada_gles := render_ada_kata(seg, "opengls")
+            kalau (ada_gles == 1) {
+                kalau (0 == 1) {
+                    balik 2
+                }
+            }
+            ada_vk := render_ada_kata(seg, "vulkan")
+            kalau (ada_vk == 1) {
+                kalau (0 == 1) {
+                    balik 1
+                }
+            }
+            mulai = i + 1
+        }
+        i = i + 1
+    }
+    balik 3
+}
+
+f latar_warna(x: angka, y: angka, w: angka, h: angka, ch: angka) hasil angka {
+    cx1 := 98
+    cy1 := 78
+    dx1 := x - cx1
+    dy1 := y - cy1
+    r2_1 := dx1 * dx1 + dy1 * dy1
+    d1 := b_akar(r2_1)
+    kalau (d1 < 64) {
+        kalau (ch == 0) {
+            balik 255
+        }
+        kalau (ch == 1) {
+            balik 92
+        }
+        balik 136
+    }
+    cx2 := 544
+    cy2 := 98
+    dx2 := x - cx2
+    dy2 := y - cy2
+    r2_2 := dx2 * dx2 + dy2 * dy2
+    d2 := b_akar(r2_2)
+    kalau (d2 < 78) {
+        kalau (ch == 0) {
+            balik 46
+        }
+        kalau (ch == 1) {
+            balik 230
+        }
+        balik 172
+    }
+    cx3 := 378
+    cy3 := 392
+    dx3 := x - cx3
+    dy3 := y - cy3
+    r2_3 := dx3 * dx3 + dy3 * dy3
+    d3 := b_akar(r2_3)
+    kalau (d3 < 96) {
+        kalau (ch == 0) {
+            balik 246
+        }
+        kalau (ch == 1) {
+            balik 205
+        }
+        balik 64
+    }
+    tx := x * 1000 / w
+    ty := y * 1000 / h
+    r := 28 + tx * 204 / 1000
+    g := 64 + ty * 90 / 1000 - tx * 10 / 1000
+    b := 188 - ty * 74 / 1000 - tx * 68 / 1000
+    d_sum := x + 2000 - y
+    diag := d_sum % 28
+    kalau (diag < 9) {
+        r = (r * 25 + 245 * 75) / 100
+        g = (g * 25 + 238 * 75) / 100
+        b = (b * 25 + 216 * 75) / 100
+    }
+    kalau (ch == 0) {
+        hr := b_klem(r, 0, 255)
+        balik hr
+    }
+    kalau (ch == 1) {
+        hg := b_klem(g, 0, 255)
+        balik hg
+    }
+    hb := b_klem(b, 0, 255)
+    balik hb
+}
+
+f latar_blur(x: angka, y: angka, w: angka, h: angka, ch: angka, rad: angka) hasil angka {
+    kalau (rad <= 0) {
+        h0 := latar_warna(x, y, w, h, ch)
+        balik h0
+    }
+    hr := rad / 2
+    xm := x - rad
+    xp := x + rad
+    xhm := x - hr
+    xhp := x + hr
+    ym := y - rad
+    yp := y + rad
+    yhm := y - hr
+    yhp := y + hr
+    c0 := latar_warna(x, y, w, h, ch)
+    c1 := latar_warna(xm, y, w, h, ch)
+    c2 := latar_warna(xp, y, w, h, ch)
+    c3 := latar_warna(x, ym, w, h, ch)
+    c4 := latar_warna(x, yp, w, h, ch)
+    c5 := latar_warna(xhm, yhm, w, h, ch)
+    c6 := latar_warna(xhp, yhm, w, h, ch)
+    c7 := latar_warna(xhm, yhp, w, h, ch)
+    c8 := latar_warna(xhp, yhp, w, h, ch)
+    s := c0 * 4 + c1 * 2 + c2 * 2 + c3 * 2 + c4 * 2 + c5 + c6 + c7 + c8
+    hsl := s / 16
+    balik hsl
+}
+
+f berry_kaca_px(x: angka, y: angka, panel_id: angka, ch: angka) hasil angka {
+    w := 640
+    h := 480
+    cx := 320
+    cy := 178
+    sl := 266
+    st := 112
+    rad := 48
+    bevel := 34
+    kuat := 28
+    kalau (panel_id == 2) {
+        cx = 126
+        cy = 392
+        sl = 46
+        st = 46
+        rad = 46
+        bevel = 22
+        kuat = 22
+    }
+    kalau (panel_id == 3) {
+        cx = 396
+        cy = 392
+        sl = 190
+        st = 42
+        rad = 42
+        bevel = 24
+        kuat = 22
+    }
+    px := x - cx
+    py := y - cy
+    sd := b_sdf_kotak(px, py, sl, st, rad)
+    kalau (sd > 0) {
+        py_sh := py - 8
+        sd_sh := b_sdf_kotak(px, py_sh, sl, st, rad)
+        bg := latar_warna(x, y, w, h, ch)
+        kalau (sd_sh < 24) {
+            sh_t := (24 - sd_sh) * 1000 / 24
+            sh_a := sh_t * sh_t / 1000 * 280 / 1000
+            inv_sh := 1000 - sh_a
+            out_sh := bg * inv_sh / 1000
+            balik out_sh
+        }
+        balik bg
+    }
+    pxp := px + 4
+    pxm := px - 4
+    pyp := py + 4
+    pym := py - 4
+    sx1 := b_sdf_kotak(pxp, py, sl, st, rad)
+    sx0 := b_sdf_kotak(pxm, py, sl, st, rad)
+    sy1 := b_sdf_kotak(px, pyp, sl, st, rad)
+    sy0 := b_sdf_kotak(px, pym, sl, st, rad)
+    gx := sx1 - sx0
+    gy := sy1 - sy0
+    g2 := gx * gx + gy * gy
+    glen := b_akar(g2)
+    kalau (glen < 1) {
+        glen = 1
+    }
+    nx := gx * 1000 / glen
+    ny := gy * 1000 / glen
+    t := 1000 + sd * 1000 / bevel
+    t = b_klem(t, 0, 1000)
+    t2 := t * t / 1000
+    g_base := kuat * t2 / 1000
+    disp := 1000
+    kalau (ch == 0) {
+        disp = 1080
+    }
+    kalau (ch == 2) {
+        disp = 920
+    }
+    g_ch := g_base * disp / 1000
+    src_x := x - nx * g_ch / 1000
+    src_y := y - ny * g_ch / 1000
+    blur_r := 3
+    cr := latar_blur(src_x, src_y, w, h, 0, blur_r)
+    cg := latar_blur(src_x, src_y, w, h, 1, blur_r)
+    cb := latar_blur(src_x, src_y, w, h, 2, blur_r)
+    lum := (2126 * cr + 7152 * cg + 722 * cb) / 10000
+    c_val := cr
+    kalau (ch == 1) {
+        c_val = cg
+    }
+    kalau (ch == 2) {
+        c_val = cb
+    }
+    c_sat := lum + (c_val - lum) * 1350 / 1000
+    c_val = b_klem(c_sat, 0, 255)
+    c_val = (c_val * 900 + 255 * 100) / 1000
+    lx := 0 - 550
+    ly := 0 - 835
+    dot_l := (nx * lx + ny * ly) / 1000
+    hadap := b_mutlak(dot_l)
+    hadap2 := hadap * hadap / 1000
+    hadap3 := hadap2 * hadap / 1000
+    garis := 0
+    sd_p1 := sd + 1
+    dsd := b_mutlak(sd_p1)
+    kalau (dsd < 3) {
+        garis = (3 - dsd) * 1000 / 3
+        garis = garis * (220 + 780 * hadap3 / 1000) / 1000
+    }
+    t4 := t2 * t2 / 1000
+    pendar := t4 * 160 / 1000 * hadap / 1000
+    sp_raw := garis * 900 / 1000 + pendar
+    spec := b_klem(sp_raw, 0, 1000)
+    inv_sp := 1000 - spec
+    c_val = (c_val * inv_sp + 255 * spec) / 1000
+    hsl := b_klem(c_val, 0, 255)
+    balik hsl
+}
+
+fu() hasil angka {
+    bk := render_pasang("vulkan > opengls > cpu")
+    arus::cetak("Backend aktif: ")
+    kalau (bk == 1) {
+        arus::baris("vulkan")
+    }
+    kalau (bk == 2) {
+        arus::baris("opengls")
+    }
+    kalau (bk == 3) {
+        arus::baris("cpu (fallback otomatis)")
+    }
+    w := 640
+    h := 480
+    nl := teks::dari_byte(10)
+    hdr := "P6" + nl + "640 480" + nl + "255" + nl
+    buf := hdr
+    y := 0
+    selama (y < h) {
+        baris_px := ""
+        x := 0
+        selama (x < w) {
+            r := latar_warna(x, y, w, h, 0)
+            g := latar_warna(x, y, w, h, 1)
+            b := latar_warna(x, y, w, h, 2)
+            p1x := x - 320
+            p1y := y - 178
+            sd1 := b_sdf_kotak(p1x, p1y, 266, 112, 48)
+            kalau (sd1 <= 28) {
+                r = berry_kaca_px(x, y, 1, 0)
+                g = berry_kaca_px(x, y, 1, 1)
+                b = berry_kaca_px(x, y, 1, 2)
+            }
+            p2x := x - 126
+            p2y := y - 392
+            sd2 := b_sdf_kotak(p2x, p2y, 46, 46, 46)
+            kalau (sd2 <= 28) {
+                r = berry_kaca_px(x, y, 2, 0)
+                g = berry_kaca_px(x, y, 2, 1)
+                b = berry_kaca_px(x, y, 2, 2)
+            }
+            p3x := x - 396
+            p3y := y - 392
+            sd3 := b_sdf_kotak(p3x, p3y, 190, 42, 42)
+            kalau (sd3 <= 28) {
+                r = berry_kaca_px(x, y, 3, 0)
+                g = berry_kaca_px(x, y, 3, 1)
+                b = berry_kaca_px(x, y, 3, 2)
+            }
+            sr := teks::dari_byte(r)
+            sg := teks::dari_byte(g)
+            sb := teks::dari_byte(b)
+            baris_px = baris_px + sr
+            baris_px = baris_px + sg
+            baris_px = baris_px + sb
+            x = x + 1
+        }
+        buf = buf + baris_px
+        y = y + 1
+    }
+    berkas::tulis("contoh/berry_demo/hasil/berry_liquid_glass.ppm", buf)
+    arus::baris("Render selesai: contoh/berry_demo/hasil/berry_liquid_glass.ppm")
+    balik 0
+}

@@ -1,0 +1,6 @@
+masukan "lapis/pesan.vu"
+masukan <arus>
+
+f sapa() hasil nol {
+    arus::baris(pesan())
+}

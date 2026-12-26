@@ -1,0 +1,249 @@
+masukan <arus>
+masukan <teks>
+masukan <berkas>
+
+bentuk KeadaanUrai {
+    indeks: angka,
+    masukan_count: angka,
+    bentuk_count: angka,
+    pilihan_count: angka,
+    fungsi_count: angka,
+    fu_count: angka,
+    deklarasi_count: angka,
+    balik_count: angka,
+    kalau_count: angka,
+    selama_count: angka,
+    galat: angka,
+}
+
+bentuk KeadaanTeksUrai {
+    indeks: angka,
+    keluar: logika,
+}
+
+bentuk KeadaanLewati {
+    indeks: angka,
+    lagi: logika,
+}
+
+f apakah_huruf(b: angka) hasil logika {
+    kecil := b >= 97 dan b <= 122
+    besar := b >= 65 dan b <= 90
+    bawah := b == 95
+    balik kecil atau besar atau bawah
+}
+
+f apakah_digit(b: angka) hasil logika {
+    balik b >= 48 dan b <= 57
+}
+
+f apakah_isi_nama(b: angka) hasil logika {
+    balik apakah_huruf(b + 0) atau apakah_digit(b + 0)
+}
+
+f apakah_spasi(b: angka) hasil logika {
+    s1 := b == 32
+    s2 := b == 9
+    s3 := b == 13
+    s4 := b == 10
+    balik s1 atau s2 atau s3 atau s4
+}
+
+f lewati_komentar(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan teks::byte_di(gadai baca sumber, i) != 10) {
+        i = i + 1
+    }
+    balik i
+}
+
+f langkah_lewati_satu(gadai ubah kl: KeadaanLewati, gadai baca sumber: teks, n: angka) hasil nol {
+    c := teks::byte_di(gadai baca sumber, kl.indeks)
+    b := teks::byte_di(gadai baca sumber, kl.indeks + 1)
+    kl.lagi = salah
+    kalau (apakah_spasi(c + 0)) {
+        kl.indeks = kl.indeks + 1
+        kl.lagi = benar
+    }
+    kalau (kl.lagi == salah dan c == 47 dan b == 47) {
+        kl.indeks = lewati_komentar(gadai baca sumber, n + 0, kl.indeks)
+        kl.lagi = benar
+    }
+}
+
+f lewati_spasi_dan_komentar(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    kl := KeadaanLewati { indeks: mulai, lagi: benar }
+    selama (kl.indeks < n dan kl.lagi) {
+        langkah_lewati_satu(gadai ubah kl, gadai baca sumber, n + 0)
+    }
+    balik kl.indeks
+}
+
+f baca_nama_akhir(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan apakah_isi_nama(teks::byte_di(gadai baca sumber, i))) {
+        i = i + 1
+    }
+    balik i
+}
+
+f baca_digit_akhir(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n dan apakah_digit(teks::byte_di(gadai baca sumber, i))) {
+        i = i + 1
+    }
+    balik i
+}
+
+f langkah_teks_satu(gadai ubah kt: KeadaanTeksUrai, gadai baca sumber: teks) hasil nol {
+    ch := teks::byte_di(gadai baca sumber, kt.indeks)
+    maju := salah
+    kalau (ch == 92) {
+        kt.indeks = kt.indeks + 2
+        maju = benar
+    }
+    kalau (maju == salah dan ch == 34) {
+        kt.keluar = benar
+        maju = benar
+    }
+    kalau (maju == salah) {
+        kt.indeks = kt.indeks + 1
+    }
+}
+
+f baca_teks_akhir(gadai baca sumber: teks, n: angka, mulai: angka) hasil angka {
+    kt := KeadaanTeksUrai { indeks: mulai, keluar: salah }
+    selama (kt.indeks < n dan kt.keluar == salah) {
+        langkah_teks_satu(gadai ubah kt, gadai baca sumber)
+    }
+    balik kt.indeks
+}
+
+f proses_kata(gadai ubah st: KeadaanUrai, gadai baca kata: teks) hasil nol {
+    sudah := salah
+    kalau (kata == "masukan") {
+        st.masukan_count = st.masukan_count + 1
+        arus::baris("AST:masukan")
+        sudah = benar
+    }
+    kalau (sudah == salah dan kata == "bentuk") {
+        st.bentuk_count = st.bentuk_count + 1
+        arus::baris("AST:bentuk")
+        sudah = benar
+    }
+    kalau (sudah == salah dan kata == "pilihan") {
+        st.pilihan_count = st.pilihan_count + 1
+        arus::baris("AST:pilihan")
+        sudah = benar
+    }
+    kalau (sudah == salah dan kata == "f") {
+        st.fungsi_count = st.fungsi_count + 1
+        arus::baris("AST:fungsi")
+        sudah = benar
+    }
+    kalau (sudah == salah dan kata == "fu") {
+        st.fu_count = st.fu_count + 1
+        arus::baris("AST:fu")
+        sudah = benar
+    }
+    kalau (sudah == salah dan kata == "balik") {
+        st.balik_count = st.balik_count + 1
+        sudah = benar
+    }
+    kalau (sudah == salah dan kata == "kalau") {
+        st.kalau_count = st.kalau_count + 1
+        sudah = benar
+    }
+    kalau (sudah == salah dan kata == "selama") {
+        st.selama_count = st.selama_count + 1
+        sudah = benar
+    }
+}
+
+f urai_nama(gadai ubah st: KeadaanUrai, gadai baca sumber: teks, n: angka) hasil nol {
+    awal := st.indeks
+    akhir := baca_nama_akhir(gadai baca sumber, n + 0, awal + 0)
+    kata := teks::potong(gadai baca sumber, awal, akhir)
+    proses_kata(gadai ubah st, gadai baca kata)
+    st.indeks = akhir
+}
+
+f urai_teks(gadai ubah st: KeadaanUrai, gadai baca sumber: teks, n: angka) hasil nol {
+    akhir := baca_teks_akhir(gadai baca sumber, n + 0, st.indeks + 1)
+    st.indeks = akhir
+    kalau (st.indeks < n) {
+        st.indeks = st.indeks + 1
+    }
+}
+
+f langkah_urai(gadai ubah st: KeadaanUrai, gadai baca sumber: teks, n: angka) hasil nol {
+    st.indeks = lewati_spasi_dan_komentar(gadai baca sumber, n + 0, st.indeks)
+    c := teks::byte_di(gadai baca sumber, st.indeks)
+    b := teks::byte_di(gadai baca sumber, st.indeks + 1)
+    sudah := salah
+
+    kalau (st.indeks >= n) {
+        sudah = benar
+    }
+
+    kalau (sudah == salah dan apakah_huruf(c + 0)) {
+        urai_nama(gadai ubah st, gadai baca sumber, n + 0)
+        sudah = benar
+    }
+
+    kalau (sudah == salah dan apakah_digit(c + 0)) {
+        st.indeks = baca_digit_akhir(gadai baca sumber, n + 0, st.indeks)
+        sudah = benar
+    }
+
+    kalau (sudah == salah dan c == 34) {
+        urai_teks(gadai ubah st, gadai baca sumber, n + 0)
+        sudah = benar
+    }
+
+    kalau (sudah == salah dan c == 58 dan b == 61) {
+        st.deklarasi_count = st.deklarasi_count + 1
+        st.indeks = st.indeks + 2
+        sudah = benar
+    }
+
+    kalau (sudah == salah) {
+        st.indeks = st.indeks + 1
+    }
+}
+
+f urai_sumber(gadai baca sumber: teks) hasil angka {
+    n := teks::panjang(gadai baca sumber)
+    st := KeadaanUrai {
+        indeks: 0,
+        masukan_count: 0,
+        bentuk_count: 0,
+        pilihan_count: 0,
+        fungsi_count: 0,
+        fu_count: 0,
+        deklarasi_count: 0,
+        balik_count: 0,
+        kalau_count: 0,
+        selama_count: 0,
+        galat: 0,
+    }
+    selama (st.indeks < n) {
+        langkah_urai(gadai ubah st, gadai baca sumber, n + 0)
+    }
+    arus::baris("RINGKAS:masukan=" + "ok")
+    total := st.masukan_count + st.bentuk_count + st.pilihan_count + st.fungsi_count + st.fu_count
+    arus::baris(st.masukan_count)
+    arus::baris(st.bentuk_count)
+    arus::baris(st.fungsi_count)
+    arus::baris(st.fu_count)
+    arus::baris(st.deklarasi_count)
+    arus::baris(st.balik_count)
+    arus::baris(total)
+    balik total
+}
+
+fu() hasil angka {
+    sumber := berkas::baca("arsitek-vu/lexer.vu")
+    _ := urai_sumber(gadai baca sumber)
+    balik 0
+}

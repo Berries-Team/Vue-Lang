@@ -1,0 +1,67 @@
+f token_bevel(varian: angka, tinggi: angka) hasil angka {
+    bv := 20
+    kalau (varian == 1) {
+        bv = 24
+    }
+    batas := tinggi / 3
+    kalau (bv > batas) {
+        balik batas
+    }
+    balik bv
+}
+
+f token_kuat_bias(varian: angka) hasil angka {
+    kalau (varian == 1) {
+        balik 22
+    }
+    balik 16
+}
+
+f token_buram(varian: angka) hasil angka {
+    kalau (varian == 1) {
+        balik 2
+    }
+    balik 8
+}
+
+f token_saturasi(varian: angka) hasil angka {
+    kalau (varian == 1) {
+        balik 1350
+    }
+    balik 1500
+}
+
+f token_tint_terang(varian: angka) hasil angka {
+    kalau (varian == 1) {
+        balik 80
+    }
+    balik 450
+}
+
+f token_tint_gelap(varian: angka) hasil angka {
+    kalau (varian == 1) {
+        balik 150
+    }
+    balik 350
+}
+
+f token_dispersi_r(varian: angka) hasil angka {
+    kalau (varian == 1) {
+        balik 1080
+    }
+    balik 1040
+}
+
+f token_dispersi_b(varian: angka) hasil angka {
+    kalau (varian == 1) {
+        balik 920
+    }
+    balik 960
+}
+
+f token_bayang_alpha(varian: angka) hasil angka {
+    kalau (varian == 1) {
+        balik 280
+    }
+    balik 180
+}

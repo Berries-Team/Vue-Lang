@@ -1,0 +1,6 @@
+// Vue-Lang Native: inti/penghubung
+// Antarmuka adaptor OS tipis (jendela, buffer layar, izin runtime).
+
+f native_penghubung_status() hasil angka {
+    balik 1
+}

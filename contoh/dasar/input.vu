@@ -1,0 +1,12 @@
+masukan <arus>
+
+fu() hasil angka {
+    kata := arus::baca()
+    sisa := arus::ambil_baris()
+    arus::cetak("Kata: ")
+    arus::baris(kata)
+    arus::baris(sisa)
+    arus::salah("input diterima")
+    arus::kuras()
+    balik 0
+}

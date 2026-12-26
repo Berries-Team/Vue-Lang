@@ -1,0 +1,11 @@
+masukan <arus>
+
+f salam() hasil teks {
+    balik "dari fungsi"
+}
+
+fu() hasil angka {
+    pesan := salam()
+    arus::baris(pesan)
+    balik 0
+}

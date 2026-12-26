@@ -1,0 +1,26 @@
+// Vue-Lang UI-Kit: inti/tema
+// Palet warna default gelap/terang untuk komponen vueui (format RGBA 0..255).
+
+f tema_latar_r() hasil angka { balik 15 }
+f tema_latar_g() hasil angka { balik 23 }
+f tema_latar_b() hasil angka { balik 42 }
+
+f tema_kartu_r() hasil angka { balik 30 }
+f tema_kartu_g() hasil angka { balik 41 }
+f tema_kartu_b() hasil angka { balik 59 }
+
+f tema_aksen_r() hasil angka { balik 56 }
+f tema_aksen_g() hasil angka { balik 189 }
+f tema_aksen_b() hasil angka { balik 248 }
+
+f tema_hijau_r() hasil angka { balik 74 }
+f tema_hijau_g() hasil angka { balik 222 }
+f tema_hijau_b() hasil angka { balik 128 }
+
+f tema_teks_r() hasil angka { balik 241 }
+f tema_teks_g() hasil angka { balik 245 }
+f tema_teks_b() hasil angka { balik 249 }
+
+f tema_redup_r() hasil angka { balik 148 }
+f tema_redup_g() hasil angka { balik 163 }
+f tema_redup_b() hasil angka { balik 184 }

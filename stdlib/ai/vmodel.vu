@@ -1,0 +1,85 @@
+f ai_vmodel_u32le(v: angka) hasil teks {
+    b0 := v % 256
+    t1 := v / 256
+    b1 := t1 % 256
+    t2 := t1 / 256
+    b2 := t2 % 256
+    t3 := t2 / 256
+    b3 := t3 % 256
+    c0 := teks::dari_byte(b0 + 0)
+    c1 := teks::dari_byte(b1 + 0)
+    c2 := teks::dari_byte(b2 + 0)
+    c3 := teks::dari_byte(b3 + 0)
+    out := ""
+    out = out + c0
+    out = out + c1
+    out = out + c2
+    out = out + c3
+    balik out
+}
+
+f ai_vmodel_baca_u32le(gadai baca buf: teks, off: angka) hasil angka {
+    b0 := teks::byte_di(gadai baca buf, off)
+    off1 := off + 1
+    off2 := off + 2
+    off3 := off + 3
+    b1 := teks::byte_di(gadai baca buf, off1)
+    b2 := teks::byte_di(gadai baca buf, off2)
+    b3 := teks::byte_di(gadai baca buf, off3)
+    res := b0 + b1 * 256 + b2 * 65536 + b3 * 16777216
+    balik res
+}
+
+f ai_vmodel_encode(arr: larik angka, n: angka) hasil teks {
+    out := ""
+    out = out + "VMDL"
+    ver_b := ai_vmodel_u32le(1)
+    n_b := ai_vmodel_u32le(n)
+    out = out + ver_b
+    out = out + n_b
+    bias := 2147483648
+    i := 0
+    selama (i < n) {
+        v := larik::ambil(arr, i)
+        u := v + bias
+        wb := ai_vmodel_u32le(u)
+        out = out + wb
+        i = i + 1
+    }
+    balik out
+}
+
+f ai_vmodel_decode(gadai baca buf: teks, arr: larik angka, max_n: angka) hasil angka {
+    blen := teks::panjang(gadai baca buf)
+    kalau (blen < 12) {
+        balik 0 - 1
+    }
+    m0 := teks::byte_di(gadai baca buf, 0)
+    m1 := teks::byte_di(gadai baca buf, 1)
+    m2 := teks::byte_di(gadai baca buf, 2)
+    m3 := teks::byte_di(gadai baca buf, 3)
+    kalau (m0 != 86 atau m1 != 77 atau m2 != 68 atau m3 != 76) {
+        balik 0 - 1
+    }
+    ver := ai_vmodel_baca_u32le(gadai baca buf, 4)
+    kalau (ver != 1) {
+        balik 0 - 1
+    }
+    n := ai_vmodel_baca_u32le(gadai baca buf, 8)
+    kalau (n > max_n) {
+        balik 0 - 1
+    }
+    butuh := 12 + n * 4
+    kalau (blen < butuh) {
+        balik 0 - 1
+    }
+    bias := 2147483648
+    i := 0
+    selama (i < n) {
+        off := 12 + i * 4
+        u := ai_vmodel_baca_u32le(gadai baca buf, off)
+        larik::ubah(arr, i, u - bias)
+        i = i + 1
+    }
+    balik n
+}

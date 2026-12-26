@@ -1,0 +1,147 @@
+f json_angka_teks(v: angka) hasil teks {
+    kalau (v == 0) {
+        balik "0"
+    }
+    neg := 0
+    x := v
+    kalau (x < 0) {
+        neg = 1
+        x = 0 - x
+    }
+    rev := ""
+    selama (x > 0) {
+        d := x % 10
+        ch := teks::dari_byte(48 + d)
+        rev = rev + ch
+        x = x / 10
+    }
+    out := ""
+    kalau (neg == 1) {
+        out = "-"
+    }
+    nrev := teks::panjang(gadai baca rev)
+    i := nrev - 1
+    selama (i >= 0) {
+        b := teks::byte_di(gadai baca rev, i)
+        ch2 := teks::dari_byte(b + 0)
+        out = out + ch2
+        i = i - 1
+    }
+    balik out
+}
+
+f json_escape(gadai baca s: teks) hasil teks {
+    q := teks::dari_byte(34 + 0)
+    bs := teks::dari_byte(92 + 0)
+    out := ""
+    n := teks::panjang(gadai baca s)
+    i := 0
+    selama (i < n) {
+        b := teks::byte_di(gadai baca s, i)
+        kalau (b == 34) {
+            out = out + bs
+            out = out + q
+        } kalau tidak {
+            kalau (b == 92) {
+                out = out + bs
+                out = out + bs
+            } kalau tidak {
+                kalau (b == 10) {
+                    out = out + bs
+                    out = out + "n"
+                } kalau tidak {
+                    kalau (b == 13) {
+                        out = out + bs
+                        out = out + "r"
+                    } kalau tidak {
+                        kalau (b == 9) {
+                            out = out + bs
+                            out = out + "t"
+                        } kalau tidak {
+                            kalau (b == 8) {
+                                out = out + bs
+                                out = out + "b"
+                            } kalau tidak {
+                                kalau (b == 12) {
+                                    out = out + bs
+                                    out = out + "f"
+                                } kalau tidak {
+                                    kalau (b < 32) {
+                                        hex := "0123456789abcdef"
+                                        hi := b / 16
+                                        lo := b % 16
+                                        hb := teks::byte_di(gadai baca hex, hi)
+                                        lb := teks::byte_di(gadai baca hex, lo)
+                                        hc := teks::dari_byte(hb + 0)
+                                        lc := teks::dari_byte(lb + 0)
+                                        out = out + bs
+                                        out = out + "u00"
+                                        out = out + hc
+                                        out = out + lc
+                                    } kalau tidak {
+                                        ch := teks::dari_byte(b + 0)
+                                        out = out + ch
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        i = i + 1
+    }
+    balik out
+}
+
+f json_quote(gadai baca s: teks) hasil teks {
+    q := teks::dari_byte(34 + 0)
+    esc := json_escape(gadai baca s)
+    out := ""
+    out = out + q
+    out = out + esc
+    out = out + q
+    balik out
+}
+
+f json_kv_teks(gadai baca k: teks, gadai baca v: teks) hasil teks {
+    qk := json_quote(gadai baca k)
+    qv := json_quote(gadai baca v)
+    out := ""
+    out = out + qk
+    out = out + ":"
+    out = out + qv
+    balik out
+}
+
+f json_kv_angka(gadai baca k: teks, v: angka) hasil teks {
+    qk := json_quote(gadai baca k)
+    vs := json_angka_teks(v)
+    out := ""
+    out = out + qk
+    out = out + ":"
+    out = out + vs
+    balik out
+}
+
+f json_objek_2(gadai baca kv1: teks, gadai baca kv2: teks) hasil teks {
+    out := ""
+    out = out + "{"
+    out = out + kv1
+    out = out + ","
+    out = out + kv2
+    out = out + "}"
+    balik out
+}
+
+f json_objek_3(gadai baca kv1: teks, gadai baca kv2: teks, gadai baca kv3: teks) hasil teks {
+    out := ""
+    out = out + "{"
+    out = out + kv1
+    out = out + ","
+    out = out + kv2
+    out = out + ","
+    out = out + kv3
+    out = out + "}"
+    balik out
+}

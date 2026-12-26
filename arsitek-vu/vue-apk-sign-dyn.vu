@@ -1,0 +1,877 @@
+masukan <arus>
+masukan <teks>
+masukan <berkas>
+masukan <sistem>
+
+f nib(b: angka) hasil angka {
+    kalau (b >= 48) {
+        kalau (b <= 57) {
+            balik b - 48
+        }
+    }
+    kalau (b >= 97) {
+        kalau (b <= 102) {
+            balik b - 87
+        }
+    }
+    kalau (b >= 65) {
+        kalau (b <= 70) {
+            balik b - 55
+        }
+    }
+    balik 0
+}
+
+f hex_bin(gadai baca h: teks) hasil teks {
+    out := ""
+    n := teks::panjang(gadai baca h)
+    i := 0
+    selama (i < n) {
+        i1 := i + 1
+        bh := teks::byte_di(gadai baca h, i)
+        bl := teks::byte_di(gadai baca h, i1)
+        hi := nib(bh)
+        lo := nib(bl)
+        v := hi * 16 + lo
+        ch := teks::dari_byte(v + 0)
+        out = out + ch
+        i = i + 2
+    }
+    balik out
+}
+
+f nol_banyak(n: angka) hasil teks {
+    out := ""
+    ch := teks::dari_byte(0 + 0)
+    i := 0
+    selama (i < n) {
+        out = out + ch
+        i = i + 1
+    }
+    balik out
+}
+
+f b_u32be(gadai baca buf: teks, off: angka) hasil angka {
+    o1 := off + 1
+    o2 := off + 2
+    o3 := off + 3
+    b0 := teks::byte_di(gadai baca buf, off)
+    b1 := teks::byte_di(gadai baca buf, o1)
+    b2 := teks::byte_di(gadai baca buf, o2)
+    b3 := teks::byte_di(gadai baca buf, o3)
+    res := b0 * 16777216
+    res = res + b1 * 65536
+    res = res + b2 * 256
+    res = res + b3
+    balik res
+}
+
+f b_u32le(gadai baca buf: teks, off: angka) hasil angka {
+    o1 := off + 1
+    o2 := off + 2
+    o3 := off + 3
+    b0 := teks::byte_di(gadai baca buf, off)
+    b1 := teks::byte_di(gadai baca buf, o1)
+    b2 := teks::byte_di(gadai baca buf, o2)
+    b3 := teks::byte_di(gadai baca buf, o3)
+    res := b0
+    res = res + b1 * 256
+    res = res + b2 * 65536
+    res = res + b3 * 16777216
+    balik res
+}
+
+f enc_u32be(v: angka) hasil teks {
+    b3 := v % 256
+    t1 := v / 256
+    b2 := t1 % 256
+    t2 := t1 / 256
+    b1 := t2 % 256
+    t3 := t2 / 256
+    b0 := t3 % 256
+    c0 := teks::dari_byte(b0 + 0)
+    c1 := teks::dari_byte(b1 + 0)
+    c2 := teks::dari_byte(b2 + 0)
+    c3 := teks::dari_byte(b3 + 0)
+    out := ""
+    out = out + c0
+    out = out + c1
+    out = out + c2
+    out = out + c3
+    balik out
+}
+
+f enc_u32le(v: angka) hasil teks {
+    b0 := v % 256
+    t1 := v / 256
+    b1 := t1 % 256
+    t2 := t1 / 256
+    b2 := t2 % 256
+    t3 := t2 / 256
+    b3 := t3 % 256
+    c0 := teks::dari_byte(b0 + 0)
+    c1 := teks::dari_byte(b1 + 0)
+    c2 := teks::dari_byte(b2 + 0)
+    c3 := teks::dari_byte(b3 + 0)
+    out := ""
+    out = out + c0
+    out = out + c1
+    out = out + c2
+    out = out + c3
+    balik out
+}
+
+f enc_u64le(v: angka) hasil teks {
+    lo := enc_u32le(v)
+    hi := enc_u32le(0)
+    out := ""
+    out = out + lo
+    out = out + hi
+    balik out
+}
+
+f lp_bin(gadai baca b: teks) hasil teks {
+    ln := teks::panjang(gadai baca b)
+    hdr := enc_u32le(ln)
+    out := ""
+    out = out + hdr
+    out = out + b
+    balik out
+}
+
+f xor32(a: angka, b: angka) hasil angka {
+    r := 0
+    p := 1
+    x := a % 4294967296
+    y := b % 4294967296
+    i := 0
+    selama (i < 32) {
+        ba := x % 2
+        bb := y % 2
+        kalau (ba != bb) {
+            r = r + p
+        }
+        x = x / 2
+        y = y / 2
+        p = p * 2
+        i = i + 1
+    }
+    balik r
+}
+
+f and32(a: angka, b: angka) hasil angka {
+    r := 0
+    p := 1
+    x := a % 4294967296
+    y := b % 4294967296
+    i := 0
+    selama (i < 32) {
+        ba := x % 2
+        bb := y % 2
+        kalau (ba == 1) {
+            kalau (bb == 1) {
+                r = r + p
+            }
+        }
+        x = x / 2
+        y = y / 2
+        p = p * 2
+        i = i + 1
+    }
+    balik r
+}
+
+f not32(a: angka) hasil angka {
+    x := a % 4294967296
+    balik 4294967295 - x
+}
+
+f rotr32(x: angka, p_lo: angka, p_hi: angka) hasil angka {
+    v := x % 4294967296
+    r := v / p_lo
+    l := v % p_lo
+    res := r + l * p_hi
+    balik res % 4294967296
+}
+
+f sha256_bin(gadai baca msg: teks) hasil teks {
+    kh0 := "428a2f9871374491b5c0fbcfe9b5dba53956c25b59f111f1923f82a4ab1c5ed5d807aa9812835b01243185be550c7dc372be5d7480deb1fe9bdc06a7c19bf174e49b69c1efbe47860fc19dc6240ca1cc2de92c6f4a7484aa5cb0a9dc76f988da983e5152a831c66db00327c8bf597fc7c6e00bf3d5a7914706ca635114292967"
+    kh1 := "27b70a852e1b21384d2c6dfc53380d13650a7354766a0abb81c2c92e92722c85a2bfe8a1a81a664bc24b8b70c76c51a3d192e819d6990624f40e3585106aa07019a4c1161e376c082748774c34b0bcb5391c0cb34ed8aa4a5b9cca4f682e6ff3748f82ee78a5636f84c878148cc7020890befffaa4506cebbef9a3f7c67178f2"
+    kb0 := hex_bin(gadai baca kh0)
+    kb1 := hex_bin(gadai baca kh1)
+    ktab := ""
+    ktab = ktab + kb0
+    ktab = ktab + kb1
+
+    mlen := teks::panjang(gadai baca msg)
+    bit_len := mlen * 8
+    padded := ""
+    padded = padded + msg
+    b80 := teks::dari_byte(128 + 0)
+    padded = padded + b80
+    cur := mlen + 1
+    rem := cur % 64
+    pad_n := 56 - rem
+    kalau (rem > 56) {
+        pad_n = 120 - rem
+    }
+    pz := nol_banyak(pad_n)
+    padded = padded + pz
+    len_hi := enc_u32be(0)
+    len_lo := enc_u32be(bit_len)
+    padded = padded + len_hi
+    padded = padded + len_lo
+
+    h0 := 1779033703
+    h1 := 3144134277
+    h2 := 1013904242
+    h3 := 2773480762
+    h4 := 1359893119
+    h5 := 2600822924
+    h6 := 528734635
+    h7 := 1541459225
+
+    plen := teks::panjang(gadai baca padded)
+    off := 0
+    selama (off < plen) {
+        off_end := off + 64
+        wbuf := teks::potong(gadai baca padded, off, off_end)
+        j := 16
+        selama (j < 64) {
+            o15 := (j - 15) * 4
+            o2 := (j - 2) * 4
+            o16 := (j - 16) * 4
+            o7 := (j - 7) * 4
+            w15 := b_u32be(gadai baca wbuf, o15)
+            w2 := b_u32be(gadai baca wbuf, o2)
+            w16 := b_u32be(gadai baca wbuf, o16)
+            w7 := b_u32be(gadai baca wbuf, o7)
+
+            r7 := rotr32(w15, 128, 33554432)
+            r18 := rotr32(w15, 262144, 16384)
+            sh3 := w15 / 8
+            s0 := xor32(r7, r18)
+            s0 = xor32(s0, sh3)
+
+            r17 := rotr32(w2, 131072, 32768)
+            r19 := rotr32(w2, 524288, 8192)
+            sh10 := w2 / 1024
+            s1 := xor32(r17, r19)
+            s1 = xor32(s1, sh10)
+
+            wv := w16 + s0
+            wv = wv + w7
+            wv = wv + s1
+            wv = wv % 4294967296
+            we := enc_u32be(wv)
+            wbuf = wbuf + we
+            j = j + 1
+        }
+
+        a := h0
+        b := h1
+        c := h2
+        d := h3
+        e := h4
+        ff := h5
+        g := h6
+        hh := h7
+
+        r := 0
+        selama (r < 64) {
+            ro := r * 4
+            kw := b_u32be(gadai baca ktab, ro)
+            ww := b_u32be(gadai baca wbuf, ro)
+
+            er6 := rotr32(e, 64, 67108864)
+            er11 := rotr32(e, 2048, 2097152)
+            er25 := rotr32(e, 33554432, 128)
+            S1 := xor32(er6, er11)
+            S1 = xor32(S1, er25)
+
+            ef := and32(e, ff)
+            ne := not32(e)
+            neg := and32(ne, g)
+            ch := xor32(ef, neg)
+
+            t1 := hh + S1
+            t1 = t1 + ch
+            t1 = t1 + kw
+            t1 = t1 + ww
+            t1 = t1 % 4294967296
+
+            ar2 := rotr32(a, 4, 1073741824)
+            ar13 := rotr32(a, 8192, 524288)
+            ar22 := rotr32(a, 4194304, 1024)
+            S0 := xor32(ar2, ar13)
+            S0 = xor32(S0, ar22)
+
+            ab := and32(a, b)
+            ac := and32(a, c)
+            bc := and32(b, c)
+            mj := xor32(ab, ac)
+            mj = xor32(mj, bc)
+
+            t2 := S0 + mj
+            t2 = t2 % 4294967296
+
+            hh = g
+            g = ff
+            ff = e
+            e = (d + t1) % 4294967296
+            d = c
+            c = b
+            b = a
+            a = (t1 + t2) % 4294967296
+            r = r + 1
+        }
+
+        h0 = (h0 + a) % 4294967296
+        h1 = (h1 + b) % 4294967296
+        h2 = (h2 + c) % 4294967296
+        h3 = (h3 + d) % 4294967296
+        h4 = (h4 + e) % 4294967296
+        h5 = (h5 + ff) % 4294967296
+        h6 = (h6 + g) % 4294967296
+        h7 = (h7 + hh) % 4294967296
+        off = off + 64
+    }
+
+    out := ""
+    e0 := enc_u32be(h0)
+    e1 := enc_u32be(h1)
+    e2 := enc_u32be(h2)
+    e3 := enc_u32be(h3)
+    e4 := enc_u32be(h4)
+    e5 := enc_u32be(h5)
+    e6 := enc_u32be(h6)
+    e7 := enc_u32be(h7)
+    out = out + e0
+    out = out + e1
+    out = out + e2
+    out = out + e3
+    out = out + e4
+    out = out + e5
+    out = out + e6
+    out = out + e7
+    balik out
+}
+
+f limbs_dari_bin_le(gadai baca b: teks) hasil larik angka {
+    out := larik::baru(64)
+    i := 0
+    selama (i < 64) {
+        o0 := i * 2
+        o1 := o0 + 1
+        lo := teks::byte_di(gadai baca b, o0)
+        hi := teks::byte_di(gadai baca b, o1)
+        v := lo + hi * 256
+        larik::ubah(out, i, v)
+        i = i + 1
+    }
+    balik out
+}
+
+f limbs_dari_be_slice(gadai baca b: teks, start: angka) hasil larik angka {
+    out := larik::baru(64)
+    i := 0
+    selama (i < 64) {
+        p_lo := start + 127 - i * 2
+        p_hi := p_lo - 1
+        lo := teks::byte_di(gadai baca b, p_lo)
+        hi := teks::byte_di(gadai baca b, p_hi)
+        v := lo + hi * 256
+        larik::ubah(out, i, v)
+        i = i + 1
+    }
+    balik out
+}
+
+f big_geq(a: larik angka, b: larik angka) hasil angka {
+    i := 63
+    selama (i >= 0) {
+        av := larik::ambil(a, i)
+        bv := larik::ambil(b, i)
+        kalau (av != bv) {
+            kalau (av > bv) {
+                balik 1
+            }
+            balik 0
+        }
+        i = i - 1
+    }
+    balik 1
+}
+
+f big_sub_inplace(dst: larik angka, b: larik angka) hasil angka {
+    brw := 0
+    i := 0
+    selama (i < 64) {
+        av := larik::ambil(dst, i)
+        bv := larik::ambil(b, i)
+        d := av - bv
+        d = d - brw
+        kalau (d < 0) {
+            d = d + 65536
+            brw = 1
+        } kalau tidak {
+            brw = 0
+        }
+        larik::ubah(dst, i, d)
+        i = i + 1
+    }
+    balik brw
+}
+
+f big_add_mod(a: larik angka, b: larik angka, mod: larik angka) hasil larik angka {
+    out := larik::baru(64)
+    c := 0
+    i := 0
+    selama (i < 64) {
+        av := larik::ambil(a, i)
+        bv := larik::ambil(b, i)
+        s := av + bv
+        s = s + c
+        sv_mod := s % 65536
+        larik::ubah(out, i, sv_mod)
+        c = s / 65536
+        i = i + 1
+    }
+    g := big_geq(out, mod)
+    kalau (c != 0) {
+        big_sub_inplace(out, mod)
+    } kalau tidak {
+        kalau (g == 1) {
+            big_sub_inplace(out, mod)
+        }
+    }
+    balik out
+}
+
+f mon_mul(a: larik angka, b: larik angka, mod: larik angka, n0inv: angka) hasil larik angka {
+    t := larik::baru(66)
+    i := 0
+    selama (i < 66) {
+        larik::ubah(t, i, 0)
+        i = i + 1
+    }
+    i = 0
+    selama (i < 64) {
+        c := 0
+        ai := larik::ambil(a, i)
+        j := 0
+        selama (j < 64) {
+            tj := larik::ambil(t, j)
+            bj := larik::ambil(b, j)
+            v := tj + ai * bj
+            v = v + c
+            vm := v % 65536
+            larik::ubah(t, j, vm)
+            c = v / 65536
+            j = j + 1
+        }
+        t64 := larik::ambil(t, 64)
+        v64 := t64 + c
+        v64m := v64 % 65536
+        v64d := v64 / 65536
+        larik::ubah(t, 64, v64m)
+        larik::ubah(t, 65, v64d)
+
+        t0 := larik::ambil(t, 0)
+        m := (t0 * n0inv) % 65536
+        m0 := larik::ambil(mod, 0)
+        vc := t0 + m * m0
+        c = vc / 65536
+        j = 1
+        selama (j < 64) {
+            tj2 := larik::ambil(t, j)
+            mj := larik::ambil(mod, j)
+            v2 := tj2 + m * mj
+            v2 = v2 + c
+            jm1 := j - 1
+            v2m := v2 % 65536
+            larik::ubah(t, jm1, v2m)
+            c = v2 / 65536
+            j = j + 1
+        }
+        t64b := larik::ambil(t, 64)
+        v64b := t64b + c
+        v64bm := v64b % 65536
+        larik::ubah(t, 63, v64bm)
+        t65b := larik::ambil(t, 65)
+        nv64 := t65b + v64b / 65536
+        larik::ubah(t, 64, nv64)
+        larik::ubah(t, 65, 0)
+        i = i + 1
+    }
+    res := larik::baru(64)
+    i = 0
+    selama (i < 64) {
+        tv := larik::ambil(t, i)
+        larik::ubah(res, i, tv)
+        i = i + 1
+    }
+    ov := larik::ambil(t, 64)
+    gg := big_geq(res, mod)
+    kalau (ov != 0) {
+        big_sub_inplace(res, mod)
+    } kalau tidak {
+        kalau (gg == 1) {
+            big_sub_inplace(res, mod)
+        }
+    }
+    balik res
+}
+
+f mon_pow_from_mon(base_m: larik angka, gadai baca exp_le: teks, mod: larik angka, n0inv: angka, r2: larik angka) hasil larik angka {
+    one := larik::baru(64)
+    i := 0
+    selama (i < 64) {
+        larik::ubah(one, i, 0)
+        i = i + 1
+    }
+    larik::ubah(one, 0, 1)
+    res := mon_mul(one, r2, mod, n0inv)
+
+    started := 0
+    bi := 127
+    selama (bi >= 0) {
+        ev := teks::byte_di(gadai baca exp_le, bi)
+        mask := 128
+        selama (mask >= 1) {
+            bit := (ev / mask) % 2
+            kalau (started == 1) {
+                res = mon_mul(res, res, mod, n0inv)
+                kalau (bit == 1) {
+                    res = mon_mul(res, base_m, mod, n0inv)
+                }
+            } kalau tidak {
+                kalau (bit == 1) {
+                    started = 1
+                    res = mon_mul(res, res, mod, n0inv)
+                    res = mon_mul(res, base_m, mod, n0inv)
+                }
+            }
+            mask = mask / 2
+        }
+        bi = bi - 1
+    }
+    out := mon_mul(res, one, mod, n0inv)
+    balik out
+}
+
+f rsa_sign_2048(gadai baca signed_hash: teks) hasil teks {
+    em_di_h := "3031300d060960864801650304020105000420"
+    em_di := hex_bin(gadai baca em_di_h)
+    em := ""
+    b00 := teks::dari_byte(0 + 0)
+    b01 := teks::dari_byte(1 + 0)
+    bff := teks::dari_byte(255 + 0)
+    em = em + b00
+    em = em + b01
+    pi := 0
+    selama (pi < 202) {
+        em = em + bff
+        pi = pi + 1
+    }
+    em = em + b00
+    em = em + em_di
+    em = em + signed_hash
+
+    m_hi := limbs_dari_be_slice(gadai baca em, 0)
+    m_lo := limbs_dari_be_slice(gadai baca em, 128)
+
+    // PERINGATAN KEAMANAN: Kunci RSA bawaan ini HANYA untuk pengembangan/demo lokal.
+    // Untuk rilis produksi, ganti dengan kunci privat eksternal di luar repositori.
+    p_le := ""
+    p_le_h0 := "4fa18a2a7bff12eaaadc5ad4a894f81a82f0de43f60852154221758f28ad1e3a0b5e2311867972698a191798f5589388d73cf62c3f02dc9db9cd60475bc81e8646f4d836c56bb5c70ad53b9f8edc29fb39baf8bc391a377f1a579c249ec7fa288ab9c4f42c7d51a54bc731a82b381a337df701c9c86a267085a10aa986bee3fe"
+    p_le_b0 := hex_bin(gadai baca p_le_h0)
+    p_le = p_le + p_le_b0
+    q_le := ""
+    q_le_h0 := "c9970ee6370a9321c3aabc9c130ac3a1b3ede670d74e52516af53c1b7bd563b5e10ced6b23edca5c0e068dcdca85a876c7954ab2ed5d86994165cfc0d23683c52b85285c43f3587f701a8f21c131796c586ed4bcbac0d1c59eb55b5167700da78b4e7176b71d5f7fa90d363a6011e693c20e8d9264f68994a4250ba1ab56b8d2"
+    q_le_b0 := hex_bin(gadai baca q_le_h0)
+    q_le = q_le + q_le_b0
+    dp_le := ""
+    dp_le_h0 := "4396d85b99e97db04e0013c5b37ba91e4de7a8573bd10c9189fbcd6b7458f5dea90acfcb714005412130ee3322d509dcde30c1b0ec98621f78edc18f36d3d6c4066de57eaa630dec6699869d7aed92b323b4ae4521a51f7f14c2e9a08bdd6d44c36e9168a116b1fa7e2d650c4145ef1e6b608e78d21b77cef98abb741c717276"
+    dp_le_b0 := hex_bin(gadai baca dp_le_h0)
+    dp_le = dp_le + dp_le_b0
+    dq_le := ""
+    dq_le_h0 := "79bd3461670526fda5084ce2c9a3053a5c53150d19b90bd8b3e34ac91c7edc0289223f129c545a4ac49dc74b1a46a8a64914c40f46c28fafcd89b406864ca6a4af1b56675da012fdb07e74028810aebc3556498bc31e88dbb02fe1f92c998a3bc58e3b403114e5e44fa8a3593fcaefd6ad34327b15f5c35906fa4b9097ac9550"
+    dq_le_b0 := hex_bin(gadai baca dq_le_h0)
+    dq_le = dq_le + dq_le_b0
+    r2p_le := ""
+    r2p_le_h0 := "7d31ba49bb70fdd45be9426e7f8fa135146aceadd184ef39f4aec81ef19f6e037499e49bb5869f43c00d2b24dd1da2bc0b65578039558ec68c3ea49ee7b3cca7b5de49ba277b45f83aad4867609ec5fa85b7723b97f82bb04ccc091dd36cbea6ce31760a4b78730b9516ae3ebd63a556ea1327289ea5b4ae087c88ff0137ae4d"
+    r2p_le_b0 := hex_bin(gadai baca r2p_le_h0)
+    r2p_le = r2p_le + r2p_le_b0
+    r3p_le := ""
+    r3p_le_h0 := "e6378da2a52abb257fb96b85c30e350361559bad54ec7f0e0c6d08fc40cd8b1244c93657b2bfe73ac89013f3bc87474d0f09a578339d44768531e4a37c058d22264ed82ad9ae2b19bcffb76a2227eb930d0f8acaab1b7f010e2773dd113d55dbb5e75a7b352ae1dd14ce9de1337ff867664832a9d24755ce363df12376bcfdc9"
+    r3p_le_b0 := hex_bin(gadai baca r3p_le_h0)
+    r3p_le = r3p_le + r3p_le_b0
+    r2q_le := ""
+    r2q_le_h0 := "dc34e5bc163b1248be4c29a8a29c7b103a2b58f99580b12c1a37ff1fda9917b8826fbde8c58a9383e1211c14518de8e92f9d63e925269667747a7534617bea4649e56fe3250339210436279586544b7abb0c64229f8eb50d11c906402a7fe0ffd3cb8091964d09e0f87fcb28e5b7d6162b7f474b3f0fc70d3a06ac21df1a2c36"
+    r2q_le_b0 := hex_bin(gadai baca r2q_le_h0)
+    r2q_le = r2q_le + r2q_le_b0
+    r3q_le := ""
+    r3q_le_h0 := "752f26b007cac2fc1859dca28273d3ccca7d820ecf35d1d7af86a8ab2345ef0e60d1712057a62c37febbe6a60a038725c2da8af71bc72e2f636a1c4ebe0e4fd7d7c93f48654ee5b27bf1dbee148a2fd2e25bad9ae3609eda4734df40ee341751cce1db40fc64585ba074dc0069597a35a2152f29ad28e0504c1030e1c971744e"
+    r3q_le_b0 := hex_bin(gadai baca r3q_le_h0)
+    r3q_le = r3q_le + r3q_le_b0
+    qinv_rp_le := ""
+    qinv_rp_le_h0 := "33ec2b23e41dab894535d8ec56e79c16004b8646e91142134573e4312161a79e514348ac26a4bcdeb59121195e81d5d876762d19624410b99fba7884d04e89885eeb61807f99f826e93b93ac5cf39c61dbbd23d0a1243dbddf6d093f9458d127bfed5e25edab5e64c7a00e2f03e4a62daf241f9f8ff173a7fbdb1bf9312a6cb3"
+    qinv_rp_le_b0 := hex_bin(gadai baca qinv_rp_le_h0)
+    qinv_rp_le = qinv_rp_le + qinv_rp_le_b0
+
+    p_m := limbs_dari_bin_le(gadai baca p_le)
+    q_m := limbs_dari_bin_le(gadai baca q_le)
+    r2p := limbs_dari_bin_le(gadai baca r2p_le)
+    r3p := limbs_dari_bin_le(gadai baca r3p_le)
+    r2q := limbs_dari_bin_le(gadai baca r2q_le)
+    r3q := limbs_dari_bin_le(gadai baca r3q_le)
+    qirp := limbs_dari_bin_le(gadai baca qinv_rp_le)
+
+    mp_hi := mon_mul(m_hi, r3p, p_m, 10833)
+    mp_lo := mon_mul(m_lo, r2p, p_m, 10833)
+    m_mon_p := big_add_mod(mp_hi, mp_lo, p_m)
+    s1 := mon_pow_from_mon(m_mon_p, gadai baca dp_le, p_m, 10833, r2p)
+
+    mq_hi := mon_mul(m_hi, r3q, q_m, 52615)
+    mq_lo := mon_mul(m_lo, r2q, q_m, 52615)
+    m_mon_q := big_add_mod(mq_hi, mq_lo, q_m)
+    s2 := mon_pow_from_mon(m_mon_q, gadai baca dq_le, q_m, 52615, r2q)
+
+    diff := larik::baru(64)
+    ii := 0
+    selama (ii < 64) {
+        s1v := larik::ambil(s1, ii)
+        larik::ubah(diff, ii, s1v)
+        ii = ii + 1
+    }
+    gs := big_geq(diff, s2)
+    kalau (gs == 1) {
+        big_sub_inplace(diff, s2)
+    } kalau tidak {
+        diff = big_add_mod(diff, p_m, p_m)
+        c_tmp := 0
+        k2 := 0
+        selama (k2 < 64) {
+            dv := larik::ambil(s1, k2)
+            pv := larik::ambil(p_m, k2)
+            sv := dv + pv
+            sv = sv + c_tmp
+            svm := sv % 65536
+            larik::ubah(diff, k2, svm)
+            c_tmp = sv / 65536
+            k2 = k2 + 1
+        }
+        big_sub_inplace(diff, s2)
+    }
+    h_crt := mon_mul(diff, qirp, p_m, 10833)
+
+    sig_l := larik::baru(128)
+    si := 0
+    selama (si < 64) {
+        s2v := larik::ambil(s2, si)
+        larik::ubah(sig_l, si, s2v)
+        si2 := si + 64
+        larik::ubah(sig_l, si2, 0)
+        si = si + 1
+    }
+    hi_i := 0
+    selama (hi_i < 64) {
+        hv := larik::ambil(h_crt, hi_i)
+        cry := 0
+        qj := 0
+        selama (qj < 64) {
+            idx_s := hi_i + qj
+            cur_s := larik::ambil(sig_l, idx_s)
+            qv := larik::ambil(q_m, qj)
+            prod := cur_s + hv * qv
+            prod = prod + cry
+            pm := prod % 65536
+            larik::ubah(sig_l, idx_s, pm)
+            cry = prod / 65536
+            qj = qj + 1
+        }
+        pos_c := hi_i + 64
+        selama (cry > 0) {
+            cv := larik::ambil(sig_l, pos_c)
+            nv := cv + cry
+            nvm := nv % 65536
+            larik::ubah(sig_l, pos_c, nvm)
+            cry = nv / 65536
+            pos_c = pos_c + 1
+        }
+        hi_i = hi_i + 1
+    }
+
+    sig_out := ""
+    oi := 127
+    selama (oi >= 0) {
+        lv := larik::ambil(sig_l, oi)
+        bh := lv / 256
+        bl := lv % 256
+        cbh := teks::dari_byte(bh + 0)
+        cbl := teks::dari_byte(bl + 0)
+        sig_out = sig_out + cbh
+        sig_out = sig_out + cbl
+        oi = oi - 1
+    }
+    balik sig_out
+}
+
+fu() hasil angka {
+    sistem::buat_dir("hasil")
+    apk := berkas::baca("hasil/vueapp-unsigned.apk")
+    total := teks::panjang(gadai baca apk)
+    eocd_off := total - 22
+    cd_pos := eocd_off + 16
+    cd_off := b_u32le(gadai baca apk, cd_pos)
+
+    sec1 := teks::potong(gadai baca apk, 0, cd_off)
+    sec2 := teks::potong(gadai baca apk, cd_off, eocd_off)
+    epre := teks::potong(gadai baca apk, eocd_off, cd_pos)
+    epost_p := cd_pos + 4
+    epost := teks::potong(gadai baca apk, epost_p, total)
+    cdo_le := enc_u32le(cd_off)
+    sec3 := ""
+    sec3 = sec3 + epre
+    sec3 = sec3 + cdo_le
+    sec3 = sec3 + epost
+
+    ba5 := teks::dari_byte(165 + 0)
+    b5a := teks::dari_byte(90 + 0)
+    l1 := teks::panjang(gadai baca sec1)
+    l1_le := enc_u32le(l1)
+    c1 := ""
+    c1 = c1 + ba5
+    c1 = c1 + l1_le
+    c1 = c1 + sec1
+    d1 := sha256_bin(gadai baca c1)
+
+    l2 := teks::panjang(gadai baca sec2)
+    l2_le := enc_u32le(l2)
+    c2 := ""
+    c2 = c2 + ba5
+    c2 = c2 + l2_le
+    c2 = c2 + sec2
+    d2 := sha256_bin(gadai baca c2)
+
+    l3 := teks::panjang(gadai baca sec3)
+    l3_le := enc_u32le(l3)
+    c3 := ""
+    c3 = c3 + ba5
+    c3 = c3 + l3_le
+    c3 = c3 + sec3
+    d3 := sha256_bin(gadai baca c3)
+
+    n3_le := enc_u32le(3)
+    top := ""
+    top = top + b5a
+    top = top + n3_le
+    top = top + d1
+    top = top + d2
+    top = top + d3
+    apk_digest := sha256_bin(gadai baca top)
+
+    cert_der := ""
+    cert_der_h0 := "308202fe308201e6a003020102021454758b6eb15c4adda8e12c30b8ca7060df037146300d06092a864886f70d01010b05003038310b300906035504061302494431153013060355040a0c0c5669616e612053747564696f3112301006035504030c095675652044656275673020170d3235303130313030303030305a180f32"
+    cert_der_b0 := hex_bin(gadai baca cert_der_h0)
+    cert_der = cert_der + cert_der_b0
+    cert_der_h1 := "303535303130313030303030305a3038310b300906035504061302494431153013060355040a0c0c5669616e612053747564696f3112301006035504030c0956756520446562756730820122300d06092a864886f70d01010105000382010f003082010a0282010100d1ce5c46cbee0cf6b2b2561ac2e95f7a87e638e6aff8c3"
+    cert_der_b1 := hex_bin(gadai baca cert_der_h1)
+    cert_der = cert_der + cert_der_b1
+    cert_der_h2 := "d6469be03a96ad44c212dd605e4ac3a4622acd4d187a1cd5f0fb5e08658328c4b38d4d9cfd76f3e07c3426a3339995ddccce98dd8c7c11da0d671946468aaf2f635fe67d8b8a053c463f9baef2cf0785ef872be138984b51cf8981dd10ef7b2390edc58b52ab2698fcaaa2d40a4c94396e3fcad950d7612104d1b06bfe698149"
+    cert_der_b2 := hex_bin(gadai baca cert_der_h2)
+    cert_der = cert_der + cert_der_b2
+    cert_der_h3 := "6331a99d70869f6b618fff1483dd200be5260f2e3345b8f8eeeb6a7fa3976839aad4b38cf39280adaca29805a6cab8243b73abbade26e5628eac0acf1c85bcbaca503fcfc970cf28fefb9e084d9b31be27e6caa25583e4ebc13e9aaac7a0264587fc03dc46f85040070203010001300d06092a864886f70d01010b0500038201"
+    cert_der_b3 := hex_bin(gadai baca cert_der_h3)
+    cert_der = cert_der + cert_der_b3
+    cert_der_h4 := "01008f8bf043d19e9f0c740f009e59483c5e0f2375dafba6d68d271218533a84bb6b8e6acf74680daac13e098adfe20c2df5a3865053ef60b09ae9d9926cc36258c47faf515a12a01b5fe19262139d567c756f5b43008ff09a24a2469429cb05eaa7048b47fee75dc4b865e47d6099b5b1f5a1add8a91d2536e2e8a4937151dc"
+    cert_der_b4 := hex_bin(gadai baca cert_der_h4)
+    cert_der = cert_der + cert_der_b4
+    cert_der_h5 := "5ef9c95b868a64a51467997fb5ef3675281e89a02a81fcc02f67cb511c13581fc6db91299ade686c0ec845df30aac9475c3eb852120bcd78ad87cd07c606387ee71306ac1fd15b0e0c31e6996c4264fe36368bd7d8cb7347b08ca782be5a14ae94bf8ece6d3aff0fa6d0151724688f4ce374164e1d0cf60dc33dcd2f5c56efc1"
+    cert_der_b5 := hex_bin(gadai baca cert_der_h5)
+    cert_der = cert_der + cert_der_b5
+    cert_der_h6 := "a724"
+    cert_der_b6 := hex_bin(gadai baca cert_der_h6)
+    cert_der = cert_der + cert_der_b6
+    spki_der := ""
+    spki_der_h0 := "30820122300d06092a864886f70d01010105000382010f003082010a0282010100d1ce5c46cbee0cf6b2b2561ac2e95f7a87e638e6aff8c3d6469be03a96ad44c212dd605e4ac3a4622acd4d187a1cd5f0fb5e08658328c4b38d4d9cfd76f3e07c3426a3339995ddccce98dd8c7c11da0d671946468aaf2f635fe67d8b8a053c"
+    spki_der_b0 := hex_bin(gadai baca spki_der_h0)
+    spki_der = spki_der + spki_der_b0
+    spki_der_h1 := "463f9baef2cf0785ef872be138984b51cf8981dd10ef7b2390edc58b52ab2698fcaaa2d40a4c94396e3fcad950d7612104d1b06bfe6981496331a99d70869f6b618fff1483dd200be5260f2e3345b8f8eeeb6a7fa3976839aad4b38cf39280adaca29805a6cab8243b73abbade26e5628eac0acf1c85bcbaca503fcfc970cf28"
+    spki_der_b1 := hex_bin(gadai baca spki_der_h1)
+    spki_der = spki_der + spki_der_b1
+    spki_der_h2 := "fefb9e084d9b31be27e6caa25583e4ebc13e9aaac7a0264587fc03dc46f85040070203010001"
+    spki_der_b2 := hex_bin(gadai baca spki_der_h2)
+    spki_der = spki_der + spki_der_b2
+
+    alg_le := enc_u32le(259)
+    d_lp := lp_bin(gadai baca apk_digest)
+    d_pair := ""
+    d_pair = d_pair + alg_le
+    d_pair = d_pair + d_lp
+    d_item := lp_bin(gadai baca d_pair)
+    d_seq := lp_bin(gadai baca d_item)
+
+    c_item := lp_bin(gadai baca cert_der)
+    c_seq := lp_bin(gadai baca c_item)
+    a_seq := enc_u32le(0)
+
+    sd := ""
+    sd = sd + d_seq
+    sd = sd + c_seq
+    sd = sd + a_seq
+
+    sd_hash := sha256_bin(gadai baca sd)
+    sig := rsa_sign_2048(gadai baca sd_hash)
+
+    s_lp := lp_bin(gadai baca sig)
+    s_pair := ""
+    s_pair = s_pair + alg_le
+    s_pair = s_pair + s_lp
+    s_item := lp_bin(gadai baca s_pair)
+    s_seq := lp_bin(gadai baca s_item)
+
+    sd_lp := lp_bin(gadai baca sd)
+    spki_lp := lp_bin(gadai baca spki_der)
+    signer := ""
+    signer = signer + sd_lp
+    signer = signer + s_seq
+    signer = signer + spki_lp
+
+    signers_lp := lp_bin(gadai baca signer)
+    v2_val := lp_bin(gadai baca signers_lp)
+    v2_len := teks::panjang(gadai baca v2_val)
+    pair_len := v2_len + 4
+    pl_le := enc_u64le(pair_len)
+    vid_le := enc_u32le(1896449818)
+    pair := ""
+    pair = pair + pl_le
+    pair = pair + vid_le
+    pair = pair + v2_val
+
+    sz_blk := pair_len + 8
+    sz_blk = sz_blk + 24
+    sz_le := enc_u64le(sz_blk)
+    magic := "APK Sig Block 42"
+    blk := ""
+    blk = blk + sz_le
+    blk = blk + pair
+    blk = blk + sz_le
+    blk = blk + magic
+
+    blk_len := teks::panjang(gadai baca blk)
+    new_cd_off := cd_off + blk_len
+    new_cd_le := enc_u32le(new_cd_off)
+
+    out := ""
+    out = out + sec1
+    out = out + blk
+    out = out + sec2
+    out = out + epre
+    out = out + new_cd_le
+    out = out + epost
+    berkas::tulis("hasil/vueapp-signed-dyn.apk", gadai baca out)
+    arus::baris("VUE_DYN_SIGN_OK")
+    balik 0
+}

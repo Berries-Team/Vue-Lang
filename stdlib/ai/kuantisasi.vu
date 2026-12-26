@@ -1,0 +1,70 @@
+f ai_q8_scale_mili(x: larik angka, n: angka) hasil angka {
+    kalau (n <= 0) {
+        balik 1
+    }
+    mx := 0
+    i := 0
+    selama (i < n) {
+        v := larik::ambil(x, i)
+        av := ai_abs(v)
+        kalau (av > mx) {
+            mx = av
+        }
+        i = i + 1
+    }
+    sc := mx / 127
+    kalau (sc < 1) {
+        balik 1
+    }
+    balik sc
+}
+
+f ai_q8_quantize(x: larik angka, q: larik angka, n: angka, scale: angka) hasil angka {
+    sc := scale
+    kalau (sc < 1) {
+        sc = 1
+    }
+    neg127 := 0 - 127
+    i := 0
+    selama (i < n) {
+        v := larik::ambil(x, i)
+        qv := v / sc
+        qv = ai_clamp(qv, neg127, 127)
+        larik::ubah(q, i, qv)
+        i = i + 1
+    }
+    balik n
+}
+
+f ai_q8_dequantize(q: larik angka, x: larik angka, n: angka, scale: angka) hasil angka {
+    i := 0
+    selama (i < n) {
+        qv := larik::ambil(q, i)
+        larik::ubah(x, i, qv * scale)
+        i = i + 1
+    }
+    balik n
+}
+
+f ai_q8_matmul_mili(qa: larik angka, qb: larik angka, out: larik angka, m: angka, k: angka, n: angka, sa: angka, sb: angka) hasil angka {
+    sc_prod := sa * sb
+    r := 0
+    selama (r < m) {
+        c := 0
+        selama (c < n) {
+            acc := 0
+            p := 0
+            selama (p < k) {
+                av := larik::ambil(qa, r * k + p)
+                bv := larik::ambil(qb, p * n + c)
+                acc = acc + av * bv
+                p = p + 1
+            }
+            val := (acc * sc_prod) / 1000
+            larik::ubah(out, r * n + c, val)
+            c = c + 1
+        }
+        r = r + 1
+    }
+    balik m * n
+}

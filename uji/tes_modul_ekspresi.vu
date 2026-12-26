@@ -1,0 +1,17 @@
+masukan <arus>
+masukan <waktu>
+masukan <matematika>
+fu() hasil angka {
+    arus::baris(matematika::abs(2 * 3 - 4 * 5))
+    arus::baris(matematika::abs(1 - 2 * 3 + 4))
+    arus::baris(matematika::abs(2 - 6 * 8))
+    arus::baris(matematika::abs((1 - 8) * 6))
+    arus::baris(matematika::min(50, 2 + 3 * 4))
+    arus::baris(matematika::max(1 + 2 * 3, 2 * 4 - 3))
+    arus::baris(matematika::klem(2 + 3 * 5, 1 + 1, 2 * 5))
+    arus::baris(matematika::pangkat(1 + 1, 2 * 5))
+    arus::baris(matematika::akar(100 + 44))
+    z := waktu::tidur_ms(5 + 5 * 2)
+    arus::baris(99)
+    balik 0
+}

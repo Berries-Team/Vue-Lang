@@ -1,0 +1,6 @@
+// Vue-Lang Native: inti/siklus_hidup
+// Status siklus hidup aplikasi: dibuat, jalan, jeda, lanjut, selesai.
+
+f native_siklus_hidup_status() hasil angka {
+    balik 1
+}

@@ -1,0 +1,73 @@
+f reg_angka_teks(v: angka) hasil teks {
+    kalau (v == 0) {
+        balik "0"
+    }
+    x := v
+    rev := ""
+    selama (x > 0) {
+        d := x % 10
+        ch := teks::dari_byte(48 + d)
+        rev = rev + ch
+        x = x / 10
+    }
+    out := ""
+    i := teks::panjang(gadai baca rev) - 1
+    selama (i >= 0) {
+        b := teks::byte_di(gadai baca rev, i)
+        ch2 := teks::dari_byte(b + 0)
+        out = out + ch2
+        i = i - 1
+    }
+    balik out
+}
+
+fu() hasil angka {
+    gagal := 0
+    s := "241"
+    l1 := teks::panjang(gadai baca s) - 1
+    l2 := teks::panjang(gadai baca s) + 2
+    b0 := teks::byte_di(gadai baca s, 0) - 48
+    sm := 1
+    kalau (s == s) {
+        sm = 6
+    }
+    kalau (l1 == 2 dan l2 == 5 dan b0 == 2 dan sm == 6) {
+        arus::baris("[OK] 1. teks::panjang/byte_di/sama trailing op")
+    } kalau tidak {
+        arus::baris("[GAGAL] 1. teks trailing op")
+        arus::baris(l1)
+        arus::baris(l2)
+        arus::baris(b0)
+        arus::baris(sm)
+        gagal = gagal + 1
+    }
+
+    arr := larik::baru(3)
+    larik::ubah(arr, 0, 10)
+    larik::ubah(arr, 1, 20)
+    larik::ubah(arr, 2, 30)
+    lp := larik::panjang(arr) - 1
+    lv := larik::ambil(arr, lp) + 12
+    kalau (lp == 2 dan lv == 42) {
+        arus::baris("[OK] 2. larik::panjang/ambil trailing op")
+    } kalau tidak {
+        arus::baris("[GAGAL] 2. larik trailing op")
+        arus::baris(lp)
+        arus::baris(lv)
+        gagal = gagal + 1
+    }
+
+    num_s := reg_angka_teks(142)
+    nlen := teks::panjang(gadai baca num_s)
+    nb0 := teks::byte_di(gadai baca num_s, 0)
+    kalau (nlen == 3 dan nb0 == 49) {
+        arus::baris("[OK] 3. angka_teks(142) tanpa NUL byte")
+    } kalau tidak {
+        arus::baris("[GAGAL] 3. angka_teks(142)")
+        arus::baris(nlen)
+        arus::baris(nb0)
+        gagal = gagal + 1
+    }
+
+    balik gagal
+}

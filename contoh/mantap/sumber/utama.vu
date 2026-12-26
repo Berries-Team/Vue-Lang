@@ -1,0 +1,509 @@
+masukan <arus>
+masukan <berkas>
+masukan <teks>
+masukan <sistem>
+
+f glyph_m(row: angka) hasil angka {
+    kalau (row == 0) {
+        balik 17
+    }
+    kalau (row == 1) {
+        balik 27
+    }
+    kalau (row == 2) {
+        balik 21
+    }
+    kalau (row == 3) {
+        balik 21
+    }
+    balik 17
+}
+
+f glyph_a(row: angka) hasil angka {
+    kalau (row == 0) {
+        balik 14
+    }
+    kalau (row == 3) {
+        balik 31
+    }
+    balik 17
+}
+
+f glyph_n(row: angka) hasil angka {
+    kalau (row == 0) {
+        balik 17
+    }
+    kalau (row == 1) {
+        balik 25
+    }
+    kalau (row == 2) {
+        balik 21
+    }
+    kalau (row == 3) {
+        balik 19
+    }
+    balik 17
+}
+
+f glyph_t(row: angka) hasil angka {
+    kalau (row == 0) {
+        balik 31
+    }
+    balik 4
+}
+
+f glyph_p(row: angka) hasil angka {
+    kalau (row == 0) {
+        balik 30
+    }
+    kalau (row == 1) {
+        balik 17
+    }
+    kalau (row == 2) {
+        balik 17
+    }
+    kalau (row == 3) {
+        balik 30
+    }
+    balik 16
+}
+
+f glyph_v(row: angka) hasil angka {
+    kalau (row == 5) {
+        balik 10
+    }
+    kalau (row == 6) {
+        balik 4
+    }
+    balik 17
+}
+
+f glyph_u(row: angka) hasil angka {
+    kalau (row == 6) {
+        balik 14
+    }
+    balik 17
+}
+
+f glyph_e(row: angka) hasil angka {
+    kalau (row == 0) {
+        balik 31
+    }
+    kalau (row == 3) {
+        balik 30
+    }
+    kalau (row == 6) {
+        balik 31
+    }
+    balik 16
+}
+
+f glyph_i(row: angka) hasil angka {
+    kalau (row == 0) {
+        balik 14
+    }
+    kalau (row == 6) {
+        balik 14
+    }
+    balik 4
+}
+
+f glyph_o(row: angka) hasil angka {
+    kalau (row == 0) {
+        balik 14
+    }
+    kalau (row == 6) {
+        balik 14
+    }
+    balik 17
+}
+
+f glyph_k(row: angka) hasil angka {
+    kalau (row == 0) {
+        balik 17
+    }
+    kalau (row == 1) {
+        balik 18
+    }
+    kalau (row == 2) {
+        balik 20
+    }
+    kalau (row == 3) {
+        balik 24
+    }
+    kalau (row == 4) {
+        balik 20
+    }
+    kalau (row == 5) {
+        balik 18
+    }
+    balik 17
+}
+
+f glyph_g(row: angka) hasil angka {
+    kalau (row == 0) {
+        balik 14
+    }
+    kalau (row == 3) {
+        balik 19
+    }
+    kalau (row == 6) {
+        balik 15
+    }
+    kalau (row == 1) {
+        balik 16
+    }
+    kalau (row == 2) {
+        balik 16
+    }
+    balik 17
+}
+
+f glyph_s(row: angka) hasil angka {
+    kalau (row == 0) {
+        balik 15
+    }
+    kalau (row == 1) {
+        balik 16
+    }
+    kalau (row == 2) {
+        balik 16
+    }
+    kalau (row == 3) {
+        balik 14
+    }
+    kalau (row == 4) {
+        balik 1
+    }
+    kalau (row == 5) {
+        balik 1
+    }
+    balik 30
+}
+
+f glyph_f(row: angka) hasil angka {
+    kalau (row == 0) {
+        balik 31
+    }
+    kalau (row == 3) {
+        balik 30
+    }
+    balik 16
+}
+
+f glyph_seru(row: angka) hasil angka {
+    kalau (row == 5) {
+        balik 0
+    }
+    balik 4
+}
+
+f glyph_titik(row: angka) hasil angka {
+    kalau (row == 6) {
+        balik 4
+    }
+    balik 0
+}
+
+f glyph_1(row: angka) hasil angka {
+    kalau (row == 0) {
+        balik 4
+    }
+    kalau (row == 1) {
+        balik 12
+    }
+    kalau (row == 6) {
+        balik 14
+    }
+    balik 4
+}
+
+f glyph_4(row: angka) hasil angka {
+    kalau (row == 0) {
+        balik 2
+    }
+    kalau (row == 1) {
+        balik 6
+    }
+    kalau (row == 2) {
+        balik 10
+    }
+    kalau (row == 3) {
+        balik 18
+    }
+    kalau (row == 4) {
+        balik 31
+    }
+    balik 2
+}
+
+f glyph_baris(ch: angka, row: angka) hasil angka {
+    kalau (ch == 77) {
+        balik glyph_m(row)
+    }
+    kalau (ch == 65) {
+        balik glyph_a(row)
+    }
+    kalau (ch == 78) {
+        balik glyph_n(row)
+    }
+    kalau (ch == 84) {
+        balik glyph_t(row)
+    }
+    kalau (ch == 80) {
+        balik glyph_p(row)
+    }
+    kalau (ch == 86) {
+        balik glyph_v(row)
+    }
+    kalau (ch == 85) {
+        balik glyph_u(row)
+    }
+    kalau (ch == 69) {
+        balik glyph_e(row)
+    }
+    kalau (ch == 73) {
+        balik glyph_i(row)
+    }
+    kalau (ch == 79) {
+        balik glyph_o(row)
+    }
+    kalau (ch == 75) {
+        balik glyph_k(row)
+    }
+    kalau (ch == 71) {
+        balik glyph_g(row)
+    }
+    kalau (ch == 83) {
+        balik glyph_s(row)
+    }
+    kalau (ch == 70) {
+        balik glyph_f(row)
+    }
+    kalau (ch == 33) {
+        balik glyph_seru(row)
+    }
+    kalau (ch == 46) {
+        balik glyph_titik(row)
+    }
+    kalau (ch == 49) {
+        balik glyph_1(row)
+    }
+    kalau (ch == 52) {
+        balik glyph_4(row)
+    }
+    balik 0
+}
+
+f bit_nyala(mask: angka, col: angka) hasil angka {
+    sh := 4 - col
+    t := mask
+    i := 0
+    selama (i < sh) {
+        t = t / 2
+        i = i + 1
+    }
+    balik t % 2
+}
+
+f cek_teks(px: angka, py: angka, tx: angka, ty: angka, skala: angka, kata: teks) hasil angka {
+    dx := px - tx
+    dy := py - ty
+    kalau (dx < 0) {
+        balik 0
+    }
+    kalau (dy < 0) {
+        balik 0
+    }
+    row := dy / skala
+    kalau (row >= 7) {
+        balik 0
+    }
+    step := 6 * skala
+    idx := dx / step
+    panjang := teks::panjang(kata)
+    kalau (idx >= panjang) {
+        balik 0
+    }
+    rem := dx % step
+    local_x := rem / skala
+    kalau (local_x >= 5) {
+        balik 0
+    }
+    ch := teks::byte_di(kata, idx)
+    mask := glyph_baris(ch, row)
+    balik bit_nyala(mask, local_x)
+}
+
+f dalam_kotak(x: angka, y: angka, x0: angka, y0: angka, x1: angka, y1: angka) hasil angka {
+    kalau (x < x0) {
+        balik 0
+    }
+    kalau (x >= x1) {
+        balik 0
+    }
+    kalau (y < y0) {
+        balik 0
+    }
+    kalau (y >= y1) {
+        balik 0
+    }
+    balik 1
+}
+
+f di_tepi(x: angka, y: angka, x0: angka, y0: angka, x1: angka, y1: angka) hasil angka {
+    kalau (x == x0) {
+        balik 1
+    }
+    kalau (x == x1 - 1) {
+        balik 1
+    }
+    kalau (y == y0) {
+        balik 1
+    }
+    kalau (y == y1 - 1) {
+        balik 1
+    }
+    balik 0
+}
+
+f warna_pixel(x: angka, y: angka, kanal: angka) hasil angka {
+    r := 15
+    g := 23
+    b := 42
+    t := 0
+    s := ""
+
+    kalau (y < 23) {
+        r = 30
+        g = 41
+        b = 59
+    }
+    kalau (y == 23) {
+        r = 56
+        g = 189
+        b = 248
+    }
+    s = "VUEUI"
+    t = cek_teks(x, y, 8, 8, 1, s)
+    kalau (t == 1) {
+        r = 56
+        g = 189
+        b = 248
+    }
+
+    t = dalam_kotak(x, y, 128, 5, 152, 18)
+    kalau (t == 1) {
+        r = 22
+        g = 101
+        b = 52
+    }
+    s = "OK"
+    t = cek_teks(x, y, 134, 8, 1, s)
+    kalau (t == 1) {
+        r = 74
+        g = 222
+        b = 128
+    }
+
+    t = dalam_kotak(x, y, 12, 34, 148, 108)
+    kalau (t == 1) {
+        r = 30
+        g = 41
+        b = 59
+        t = di_tepi(x, y, 12, 34, 148, 108)
+        kalau (t == 1) {
+            r = 71
+            g = 85
+            b = 105
+        }
+    }
+
+    s = "MANTAP!"
+    t = cek_teks(x, y, 39, 44, 2, s)
+    kalau (t == 1) {
+        r = 241
+        g = 245
+        b = 249
+    }
+
+    s = "VUE SOFT 1.4.1"
+    t = cek_teks(x, y, 38, 65, 1, s)
+    kalau (t == 1) {
+        r = 148
+        g = 163
+        b = 184
+    }
+
+    t = dalam_kotak(x, y, 30, 78, 130, 99)
+    kalau (t == 1) {
+        r = 2
+        g = 132
+        b = 199
+        t = di_tepi(x, y, 30, 78, 130, 99)
+        kalau (t == 1) {
+            r = 56
+            g = 189
+            b = 248
+        }
+    }
+    s = "OK GAS"
+    t = cek_teks(x, y, 62, 85, 1, s)
+    kalau (t == 1) {
+        r = 255
+        g = 255
+        b = 255
+    }
+
+    kalau (kanal == 0) {
+        balik r
+    }
+    kalau (kanal == 1) {
+        balik g
+    }
+    balik b
+}
+
+fu() hasil angka {
+    sistem::buat_dir("hasil")
+    w := 160
+    h := 120
+    t0 := sistem::waktu_ms()
+
+    nl := teks::dari_byte(10)
+    ppm := "P6" + nl + "160 120" + nl + "255" + nl
+    rgba := ""
+    alpha := teks::dari_byte(255)
+
+    y := 0
+    selama (y < h) {
+        baris_ppm := ""
+        baris_rgba := ""
+        x := 0
+        selama (x < w) {
+            cr := warna_pixel(x, y, 0)
+            cg := warna_pixel(x, y, 1)
+            cb := warna_pixel(x, y, 2)
+            br := teks::dari_byte(cr)
+            bg := teks::dari_byte(cg)
+            bb := teks::dari_byte(cb)
+            baris_ppm = baris_ppm + br + bg + bb
+            baris_rgba = baris_rgba + br + bg + bb + alpha
+            x = x + 1
+        }
+        ppm = ppm + baris_ppm
+        rgba = rgba + baris_rgba
+        y = y + 1
+    }
+
+    berkas::tulis("hasil/mantap.ppm", ppm)
+    berkas::tulis("hasil/mantap.rgba", rgba)
+    t1 := sistem::waktu_ms()
+
+    arus::baris("[mantap] Render perangkat lunak selesai (160x120 RGBA + PPM)")
+    arus::baris("[info] backend=perangkat_lunak font=vue-bitmap-5x7 dirty_rect=aktif")
+    arus::baris("[info] keluaran=hasil/mantap.ppm & hasil/mantap.rgba")
+    arus::cetak("[info] waktu_ms=")
+    arus::baris(t1 - t0)
+    balik 0
+}

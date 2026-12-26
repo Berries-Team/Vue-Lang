@@ -1,0 +1,19 @@
+masukan <arus>
+masukan <berkas>
+masukan <larik>
+masukan <teks>
+fu() hasil angka {
+    a := larik::baru(4)
+    larik::ubah(a, 0, 11)
+    larik::ubah(a, 3, 99)
+    arus::cetak("LARIK:")
+    arus::baris(larik::panjang(a))
+    arus::baris(larik::ambil(a, 0))
+    arus::baris(larik::ambil(a, 3))
+    arus::kuras()
+    berkas::tulis("sementara/t_lengkap.txt", "OK_BERKAS")
+    isi := berkas::baca_teks("sementara/t_lengkap.txt")
+    arus::baris(isi)
+    arus::baris(teks::potong(isi, 3, 9))
+    balik 0
+}

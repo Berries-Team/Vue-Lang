@@ -1,0 +1,6 @@
+// Vue-Lang Native: inti/pengelola_tampilan
+// Pengelola antrean dirty-rect dan sinkronisasi frame event-driven.
+
+f native_pengelola_tampilan_status() hasil angka {
+    balik 1
+}

@@ -1,0 +1,292 @@
+masukan <arus>
+masukan <berkas>
+masukan <teks>
+
+f bv_mutlak(a: angka) hasil angka {
+    kalau (a < 0) {
+        neg := 0 - a
+        balik neg
+    }
+    balik a
+}
+
+f bv_maks(a: angka, b: angka) hasil angka {
+    kalau (a > b) {
+        balik a
+    }
+    balik b
+}
+
+f bv_mini(a: angka, b: angka) hasil angka {
+    kalau (a < b) {
+        balik a
+    }
+    balik b
+}
+
+f bv_klem(v: angka, lo: angka, hi: angka) hasil angka {
+    kalau (v < lo) {
+        balik lo
+    }
+    kalau (v > hi) {
+        balik hi
+    }
+    balik v
+}
+
+f bv_akar(n: angka) hasil angka {
+    kalau (n < 2) {
+        balik n
+    }
+    x := n
+    i := 0
+    selama (i < 10) {
+        q := n / x
+        x = (x + q) / 2
+        i = i + 1
+    }
+    balik x
+}
+
+f bv_sdf_kotak(px: angka, py: angka, sl: angka, st: angka, r: angka) hasil angka {
+    apx := bv_mutlak(px)
+    apy := bv_mutlak(py)
+    limx := sl - r
+    limy := st - r
+    qx := apx - limx
+    qy := apy - limy
+    ox := bv_maks(qx, 0)
+    oy := bv_maks(qy, 0)
+    o2 := ox * ox + oy * oy
+    luar := bv_akar(o2)
+    mq := bv_maks(qx, qy)
+    dalam := bv_mini(mq, 0)
+    hsl := luar + dalam - r
+    balik hsl
+}
+
+f bv_smin(a: angka, b: angka, k: angka) hasil angka {
+    kalau (k < 1) {
+        m := bv_mini(a, b)
+        balik m
+    }
+    raw := 500 + (b - a) * 500 / k
+    h := bv_klem(raw, 0, 1000)
+    inv := 1000 - h
+    mix := (b * inv + a * h) / 1000
+    sub := k * h / 1000 * inv / 1000
+    hsl := mix - sub
+    balik hsl
+}
+
+f bv_token_biasa(id: angka) hasil angka {
+    kalau (id == 1) {
+        balik 20
+    }
+    kalau (id == 2) {
+        balik 16
+    }
+    kalau (id == 3) {
+        balik 8
+    }
+    kalau (id == 4) {
+        balik 1500
+    }
+    kalau (id == 5) {
+        balik 450
+    }
+    kalau (id == 6) {
+        balik 350
+    }
+    kalau (id == 7) {
+        balik 1040
+    }
+    kalau (id == 8) {
+        balik 960
+    }
+    kalau (id == 9) {
+        balik 180
+    }
+    balik 0
+}
+
+f bv_token_bening(id: angka) hasil angka {
+    kalau (id == 1) {
+        balik 24
+    }
+    kalau (id == 2) {
+        balik 22
+    }
+    kalau (id == 3) {
+        balik 2
+    }
+    kalau (id == 4) {
+        balik 1350
+    }
+    kalau (id == 5) {
+        balik 80
+    }
+    kalau (id == 6) {
+        balik 150
+    }
+    kalau (id == 7) {
+        balik 1080
+    }
+    kalau (id == 8) {
+        balik 920
+    }
+    kalau (id == 9) {
+        balik 280
+    }
+    balik 0
+}
+
+f bv_bevel_aman(bevel: angka, tinggi: angka) hasil angka {
+    batas := tinggi / 3
+    hsl := bv_mini(bevel, batas)
+    kalau (hsl < 4) {
+        balik 4
+    }
+    balik hsl
+}
+
+f bv_luma(r: angka, g: angka, b: angka) hasil angka {
+    num := 2126 * r + 7152 * g + 722 * b
+    hsl := num / 10000
+    balik hsl
+}
+
+f bv_teks_gelap(lum255: angka, sekarang: angka) hasil angka {
+    lum := lum255 * 1000 / 255
+    kalau (lum > 620) {
+        balik 1
+    }
+    kalau (lum < 450) {
+        balik 0
+    }
+    balik sekarang
+}
+
+f bv_campur(a: angka, b: angka, t1000: angka) hasil angka {
+    inv := 1000 - t1000
+    num := a * inv + b * t1000
+    hsl := num / 1000
+    balik hsl
+}
+
+f bv_akses_tint(base_tint: angka, kejernihan: angka, kurangi: angka) hasil angka {
+    kalau (kurangi == 1) {
+        balik 900
+    }
+    k := bv_klem(kejernihan, 0, 100)
+    delta := (900 - base_tint) * k / 100
+    hsl := base_tint + delta
+    balik hsl
+}
+
+f bv_pegas_kaku(preset: angka) hasil angka {
+    kalau (preset == 1) {
+        balik 220
+    }
+    kalau (preset == 2) {
+        balik 140
+    }
+    kalau (preset == 3) {
+        balik 180
+    }
+    balik 180
+}
+
+f bv_pegas_redam(preset: angka) hasil angka {
+    kalau (preset == 1) {
+        balik 700
+    }
+    kalau (preset == 2) {
+        balik 760
+    }
+    kalau (preset == 3) {
+        balik 780
+    }
+    balik 760
+}
+
+f bv_pegas_vel(pos: angka, target: angka, vel: angka, kaku: angka, redam: angka) hasil angka {
+    gaya := (target - pos) * kaku / 1000
+    v1 := vel + gaya
+    v2 := v1 * redam / 1000
+    balik v2
+}
+
+f bv_render_ada_kata(s: teks, k: teks) hasil angka {
+    ns := teks::panjang(s)
+    nk := teks::panjang(k)
+    kalau (nk == 0) {
+        balik 1
+    }
+    kalau (nk > ns) {
+        balik 0
+    }
+    batas := ns - nk
+    i := 0
+    selama (i <= batas) {
+        akhir_p := i + nk
+        pot := teks::potong(s, i, akhir_p)
+        kalau (pot == k) {
+            balik 1
+        }
+        i = i + 1
+    }
+    balik 0
+}
+
+f bv_render_pasang(urutan: teks) hasil angka {
+    n := teks::panjang(urutan)
+    i := 0
+    mulai := 0
+    selama (i <= n) {
+        ujung := 0
+        kalau (i == n) {
+            ujung = 1
+        } kalau tidak {
+            c := teks::byte_di(urutan, i)
+            kalau (c == 62) {
+                ujung = 1
+            }
+        }
+        kalau (ujung == 1) {
+            seg := teks::potong(urutan, mulai, i)
+            ada_cpu := bv_render_ada_kata(seg, "cpu")
+            kalau (ada_cpu == 1) {
+                balik 3
+            }
+            ada_gles := bv_render_ada_kata(seg, "opengls")
+            kalau (ada_gles == 1) {
+                kalau (0 == 1) {
+                    balik 2
+                }
+            }
+            ada_vk := bv_render_ada_kata(seg, "vulkan")
+            kalau (ada_vk == 1) {
+                kalau (0 == 1) {
+                    balik 1
+                }
+            }
+            mulai = i + 1
+        }
+        i = i + 1
+    }
+    balik 3
+}
+
+f bv_render_lapor(bk: angka) hasil angka {
+    kalau (bk == 1) {
+        arus::baris("Berry Vue Backend aktif: vulkan")
+        balik 1
+    }
+    kalau (bk == 2) {
+        arus::baris("Berry Vue Backend aktif: opengls")
+        balik 2
+    }
+    arus::baris("Berry Vue Backend aktif: cpu (fallback otomatis)")
+    balik 3
+}

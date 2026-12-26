@@ -1,0 +1,6 @@
+// Vue-Lang UI-Kit: komponen/tombol
+// Komponen tombol interaktif vueui (label, warna aksen, hit-test sentuhan).
+
+f komponen_tombol_siap() hasil angka {
+    balik 1
+}

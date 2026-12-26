@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="24" viewBox="0 0 200 24" role="img" aria-label="INTI: 100% VUE! / 0% C++">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="24" rx="5" fill="#18122B"/>
+  <rect x="56" width="144" height="24" rx="5" fill="#6D28D9"/>
+  <rect x="56" width="6" height="24" fill="#6D28D9"/>
+  <rect width="200" height="24" rx="5" fill="url(#g)"/>
+  <rect x="0.5" y="0.5" width="199" height="23" rx="4.5" fill="none" stroke="#DDD6FE" stroke-opacity="0.45"/>
+  <text x="28.0" y="15.5" fill="#E9D5FF" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.4">INTI</text>
+  <text x="128.0" y="15.5" fill="#FFFFFF" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.3">100% VUE! / 0% C++</text>
+</svg>

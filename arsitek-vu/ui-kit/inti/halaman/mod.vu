@@ -1,0 +1,10 @@
+// Vue-Lang UI-Kit: inti/halaman
+// Representasi dasar satu layar / halaman dengan area kotor (dirty-rect).
+
+f halaman_lebar_default() hasil angka {
+    balik 320
+}
+
+f halaman_tinggi_default() hasil angka {
+    balik 240
+}

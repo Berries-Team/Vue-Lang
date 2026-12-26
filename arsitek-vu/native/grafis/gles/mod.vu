@@ -1,0 +1,15 @@
+// Vue-Lang Native Grafis: gles (OpenGL ES 2.0/3.0 + EGL)
+// Kerangka backend GPU kompatibel luas untuk HP Android lama hingga baru.
+// Membutuhkan resolusi simbol dinamis ET_DYN ke libEGL.so & libGLESv2.so/libGLESv3.so.
+
+f gles_nama_pustaka_egl() hasil teks {
+    balik "libEGL.so"
+}
+
+f gles_nama_pustaka_gl() hasil teks {
+    balik "libGLESv2.so"
+}
+
+f gles_versi_target() hasil teks {
+    balik "OpenGL ES 3.0 (fallback 2.0)"
+}

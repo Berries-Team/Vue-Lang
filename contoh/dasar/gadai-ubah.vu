@@ -1,0 +1,11 @@
+masukan <arus>
+
+f tunjuk(gadai ubah pesan: teks) hasil nol {
+    arus::baris(pesan)
+}
+
+fu() hasil angka {
+    salam := "gadai ubah sudah dikenali"
+    tunjuk(gadai ubah salam)
+    balik 0
+}

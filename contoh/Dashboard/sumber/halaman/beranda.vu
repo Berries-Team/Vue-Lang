@@ -1,0 +1,18 @@
+masukan "../komponen/kartu_ringkas.vu"
+masukan "../logika/status.vu"
+masukan "../aset/palet.vu"
+masukan "../../modul/vueui/mod.vu"
+
+f tampil_beranda() hasil nol {
+    persen := hitung_persen_siap(5, 5)
+    arus::baris("=== Dashboard (VueUI Native) ===")
+    arus::cetak("UI Engine : ")
+    arus::baris(vueui_nama())
+    arus::cetak("Backend   : ")
+    arus::baris(vueui_backend_default())
+    arus::cetak("Tema      : ")
+    arus::baris(palet_latar())
+    cetak_kartu("Modul Siap (%)", persen)
+    cetak_kartu("Skema APK v2", 2)
+    cetak_kartu("Target SDK", 34)
+}

@@ -1,0 +1,276 @@
+masukan <arus>
+masukan <teks>
+masukan <berkas>
+masukan <kripto>
+
+f hex_nilai(c: angka) hasil angka {
+    kalau (c >= 48 dan c <= 57) {
+        balik c - 48
+    }
+    kalau (c >= 97 dan c <= 102) {
+        t := c - 97
+        balik t + 10
+    }
+    kalau (c >= 65 dan c <= 70) {
+        t := c - 65
+        balik t + 10
+    }
+    balik 99
+}
+
+f hex_decode(h: teks) hasil teks {
+    n := teks::panjang(h)
+    kalau (n % 2 != 0) {
+        balik ""
+    }
+    out := ""
+    i := 0
+    selama (i + 1 < n) {
+        c0 := teks::byte_di(h, i)
+        c1 := teks::byte_di(h, i + 1)
+        hi := hex_nilai(c0)
+        lo := hex_nilai(c1)
+        kalau (hi == 99 atau lo == 99) {
+            balik ""
+        }
+        bval := hi * 16
+        bval = bval + lo
+        out = out + teks::dari_byte(bval)
+        i = i + 2
+    }
+    balik out
+}
+
+f ulang_byte(b: angka, n: angka) hasil teks {
+    out := ""
+    ch := teks::dari_byte(b)
+    i := 0
+    selama (i < n) {
+        out = out + ch
+        i = i + 1
+    }
+    balik out
+}
+
+f xor_byte(a: angka, b: angka) hasil angka {
+    out := 0
+    bit := 1
+    i := 0
+    selama (i < 8) {
+        qa := a / bit
+        ba := qa % 2
+        qb := b / bit
+        bb := qb % 2
+        kalau (ba != bb) {
+            out = out + bit
+        }
+        bit = bit * 2
+        i = i + 1
+    }
+    balik out
+}
+
+f xor_blok(a: teks, b: teks, n: angka) hasil teks {
+    out := ""
+    i := 0
+    selama (i < n) {
+        va := 0
+        kalau (i < teks::panjang(a)) {
+            va = teks::byte_di(a, i)
+        }
+        vb := 0
+        kalau (i < teks::panjang(b)) {
+            vb = teks::byte_di(b, i)
+        }
+        out = out + teks::dari_byte(xor_byte(va, vb))
+        i = i + 1
+    }
+    balik out
+}
+
+f hmac_sha256_raw(kunci: teks, pesan: teks) hasil teks {
+    k := kunci
+    kalau (teks::panjang(k) > 64) {
+        kh := kripto::sha256(k)
+        k = hex_decode(kh)
+    }
+    kpad := k + ulang_byte(0, 64 - teks::panjang(k))
+    ipad := ulang_byte(54, 64)
+    opad := ulang_byte(92, 64)
+    k_in := xor_blok(kpad, ipad, 64)
+    k_out := xor_blok(kpad, opad, 64)
+    d_in := k_in + pesan
+    d_h := kripto::sha256(d_in)
+    dalam := hex_decode(d_h)
+    o_in := k_out + dalam
+    o_h := kripto::sha256(o_in)
+    balik hex_decode(o_h)
+}
+
+f hmac_sha256(kunci: teks, pesan: teks) hasil teks {
+    balik kripto::hex_encode(hmac_sha256_raw(kunci, pesan))
+}
+
+f hmac_verifikasi(kunci: teks, pesan: teks, tag_hex: teks) hasil angka {
+    hitung := hmac_sha256(kunci, pesan)
+    balik kripto::banding_aman(hitung, tag_hex)
+}
+
+f hkdf_extract(salt: teks, ikm: teks) hasil teks {
+    s := salt
+    kalau (teks::panjang(s) == 0) {
+        s = ulang_byte(0, 32)
+    }
+    balik hmac_sha256_raw(s, ikm)
+}
+
+f hkdf_expand(prk: teks, info: teks, panjang: angka) hasil teks {
+    kalau (panjang <= 0) {
+        balik ""
+    }
+    kalau (panjang > 8160) {
+        balik ""
+    }
+    okm := ""
+    t := ""
+    counter := 1
+    selama (teks::panjang(okm) < panjang) {
+        t = hmac_sha256_raw(prk, t + info + teks::dari_byte(counter))
+        okm = okm + t
+        counter = counter + 1
+    }
+    balik teks::potong(okm, 0, panjang)
+}
+
+f b64_enc_tbl(s: teks, tbl: teks, pakai_pad: angka) hasil teks {
+    n := teks::panjang(s)
+    out := ""
+    i := 0
+    selama (i < n) {
+        b0 := teks::byte_di(s, i)
+        ada1 := 0
+        b1 := 0
+        kalau (i + 1 < n) {
+            b1 = teks::byte_di(s, i + 1)
+            ada1 = 1
+        }
+        ada2 := 0
+        b2 := 0
+        kalau (i + 2 < n) {
+            b2 = teks::byte_di(s, i + 2)
+            ada2 = 1
+        }
+        tri := (b0 * 65536) + (b1 * 256) + b2
+        out = out + teks::potong(tbl, (tri / 262144) % 64, ((tri / 262144) % 64) + 1)
+        out = out + teks::potong(tbl, (tri / 4096) % 64, ((tri / 4096) % 64) + 1)
+        kalau (ada1 == 1) {
+            out = out + teks::potong(tbl, (tri / 64) % 64, ((tri / 64) % 64) + 1)
+        } kalau tidak {
+            kalau (pakai_pad == 1) {
+                out = out + "="
+            }
+        }
+        kalau (ada2 == 1) {
+            out = out + teks::potong(tbl, tri % 64, (tri % 64) + 1)
+        } kalau tidak {
+            kalau (pakai_pad == 1) {
+                out = out + "="
+            }
+        }
+        i = i + 3
+    }
+    balik out
+}
+
+f base64_encode(s: teks) hasil teks {
+    tbl := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    balik b64_enc_tbl(s, tbl, 1)
+}
+
+f base64url_encode(s: teks) hasil teks {
+    tbl := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+    balik b64_enc_tbl(s, tbl, 0)
+}
+
+f biner_encode(s: teks) hasil teks {
+    n := teks::panjang(s)
+    out := ""
+    i := 0
+    selama (i < n) {
+        v := teks::byte_di(s, i)
+        bit := 128
+        selama (bit > 0) {
+            q := v / bit
+            m := q % 2
+            kalau (m == 1) {
+                out = out + "1"
+            } kalau tidak {
+                out = out + "0"
+            }
+            bit = bit / 2
+        }
+        i = i + 1
+    }
+    balik out
+}
+
+f uji_kesehatan_entropi(sampel: teks, batas_ulang: angka) hasil angka {
+    n := teks::panjang(sampel)
+    kalau (n < 2) {
+        balik 0
+    }
+    sebelum := teks::byte_di(sampel, 0)
+    hitung := 1
+    i := 1
+    selama (i < n) {
+        skrg := teks::byte_di(sampel, i)
+        kalau (skrg == sebelum) {
+            hitung = hitung + 1
+            kalau (hitung >= batas_ulang) {
+                balik 0
+            }
+        } kalau tidak {
+            sebelum = skrg
+            hitung = 1
+        }
+        i = i + 1
+    }
+    kalau (n >= 8) {
+        b0 := teks::byte_di(sampel, 0)
+        b1 := teks::byte_di(sampel, 1)
+        alt_sama := 1
+        j := 2
+        selama (j < n) {
+            bj := teks::byte_di(sampel, j)
+            kalau (j % 2 == 0) {
+                kalau (bj != b0) {
+                    alt_sama = 0
+                }
+            } kalau tidak {
+                kalau (bj != b1) {
+                    alt_sama = 0
+                }
+            }
+            j = j + 1
+        }
+        kalau (alt_sama == 1) {
+            balik 0
+        }
+    }
+    balik 1
+}
+
+f merkle_daun(data: teks) hasil teks {
+    p0 := teks::dari_byte(0)
+    g := p0 + data
+    h := kripto::sha256(g)
+    balik hex_decode(h)
+}
+
+f merkle_simpul(kiri: teks, kanan: teks) hasil teks {
+    p1 := teks::dari_byte(1)
+    g := p1 + kiri + kanan
+    h := kripto::sha256(g)
+    balik hex_decode(h)
+}
+

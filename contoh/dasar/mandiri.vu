@@ -1,0 +1,12 @@
+masukan <arus>
+
+f sapa(gadai baca pesan: teks) hasil nol {
+    arus::baris(pesan)
+}
+
+fu() hasil angka {
+    salam := "Selamat datang di Vue!"
+    arus::baris("Memulai sistem Arsitek...")
+    sapa(gadai baca salam)
+    balik 0
+}

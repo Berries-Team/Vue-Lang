@@ -1,0 +1,14 @@
+// Vue-Lang Native Grafis: perangkat_lunak (Software Renderer RGBA + Font Bitmap Vue 5x7)
+// 100% murni kode Vue-Lang, nol C/C++, nol libc, nol GPU — jalan di x86-64 & ARM64 Termux.
+// Cocok untuk fallback universal, embedded framebuffer, dan verifikasi headless otomatis.
+
+f pl_versi() hasil teks {
+    balik "vue-soft-rgba-1.0"
+}
+
+f pl_kode_huruf_valid(c: angka) hasil angka {
+    kalau (c >= 32 dan c <= 126) {
+        balik 1
+    }
+    balik 0
+}

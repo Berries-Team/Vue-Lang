@@ -1,0 +1,1757 @@
+masukan <arus>
+masukan <teks>
+masukan <berkas>
+masukan <kripto>
+masukan <sistem>
+
+f baca_tema() hasil teks {
+    q := teks::dari_byte(34)
+    cmd_t := "if test " + q + "x$NO_COLOR" + q + " != x; then exit 5; fi; tf=" + q + "${HOME:-.}/.berries_tema" + q + "; [ -f " + q + "$tf" + q + " ] || tf=.berries_tema; [ -f " + q + "$tf" + q + " ] || exit 0; read -r v <" + q + "$tf" + q + " || exit 0; case $v in biru) exit 1;; ungu) exit 2;; hijau) exit 3;; kuning) exit 4;; mati) exit 5;; *) exit 0;; esac"
+    rc := sistem::jalankan(cmd_t)
+    kalau (rc == 1) {
+        balik "biru"
+    }
+    kalau (rc == 2) {
+        balik "ungu"
+    }
+    kalau (rc == 3) {
+        balik "hijau"
+    }
+    kalau (rc == 4) {
+        balik "kuning"
+    }
+    kalau (rc == 5) {
+        balik "mati"
+    }
+    balik "pink"
+}
+
+f kode_warna(tema: teks, peran: angka) hasil teks {
+    kalau (tema == "biru") {
+        kalau (peran == 1) {
+            balik "75"
+        }
+        kalau (peran == 2) {
+            balik "39"
+        }
+        kalau (peran == 3) {
+            balik "117"
+        }
+        kalau (peran == 4) {
+            balik "245"
+        }
+        balik "204"
+    }
+    kalau (tema == "ungu") {
+        kalau (peran == 1) {
+            balik "141"
+        }
+        kalau (peran == 2) {
+            balik "135"
+        }
+        kalau (peran == 3) {
+            balik "183"
+        }
+        kalau (peran == 4) {
+            balik "245"
+        }
+        balik "204"
+    }
+    kalau (tema == "hijau") {
+        kalau (peran == 1) {
+            balik "78"
+        }
+        kalau (peran == 2) {
+            balik "42"
+        }
+        kalau (peran == 3) {
+            balik "121"
+        }
+        kalau (peran == 4) {
+            balik "245"
+        }
+        balik "204"
+    }
+    kalau (tema == "kuning") {
+        kalau (peran == 1) {
+            balik "221"
+        }
+        kalau (peran == 2) {
+            balik "214"
+        }
+        kalau (peran == 3) {
+            balik "229"
+        }
+        kalau (peran == 4) {
+            balik "245"
+        }
+        balik "204"
+    }
+    kalau (peran == 1) {
+        balik "212"
+    }
+    kalau (peran == 2) {
+        balik "205"
+    }
+    kalau (peran == 3) {
+        balik "218"
+    }
+    kalau (peran == 4) {
+        balik "245"
+    }
+    balik "204"
+}
+
+f bungkus_warna(t: teks, tema: teks, peran: angka) hasil teks {
+    kalau (tema == "mati") {
+        balik t
+    }
+    esc := teks::dari_byte(27)
+    kw := kode_warna(tema, peran)
+    kalau (peran == 2) {
+        balik esc + "[1;38;5;" + kw + "m" + t + esc + "[0m"
+    }
+    balik esc + "[38;5;" + kw + "m" + t + esc + "[0m"
+}
+
+f warna_hijau(t: teks, tema: teks) hasil teks {
+    kalau (tema == "mati") {
+        balik t
+    }
+    esc := teks::dari_byte(27)
+    balik esc + "[1;38;5;78m" + t + esc + "[0m"
+}
+
+f wp(t: teks) hasil teks {
+    tm := baca_tema()
+    balik bungkus_warna(t, tm, 1)
+}
+
+f wb(t: teks) hasil teks {
+    tm := baca_tema()
+    balik bungkus_warna(t, tm, 2)
+}
+
+f ws(t: teks) hasil teks {
+    tm := baca_tema()
+    balik bungkus_warna(t, tm, 3)
+}
+
+f wd(t: teks) hasil teks {
+    tm := baca_tema()
+    balik bungkus_warna(t, tm, 4)
+}
+
+f wm(t: teks) hasil teks {
+    tm := baca_tema()
+    balik bungkus_warna(t, tm, 5)
+}
+
+f angka_ke_teks(n: angka) hasil teks {
+    kalau (n == 0) {
+        balik "0"
+    }
+    x := n
+    neg := 0
+    kalau (x < 0) {
+        neg = 1
+        x = 0 - x
+    }
+    hasil := ""
+    selama (x > 0) {
+        d := x % 10
+        dig := teks::dari_byte(48 + d)
+        hasil = dig + hasil
+        x = x / 10
+    }
+    kalau (neg == 1) {
+        balik "-" + hasil
+    }
+    balik hasil
+}
+
+f teks_ke_angka(s: teks) hasil angka {
+    n := teks::panjang(s)
+    i := 0
+    v := 0
+    ada := 0
+    selama (i < n) {
+        c := teks::byte_di(s, i)
+        kalau (c >= 48) {
+            kalau (c <= 57) {
+                v = (v * 10) + (c - 48)
+                ada = 1
+            } kalau tidak {
+                kalau (ada == 1) {
+                    balik v
+                }
+            }
+        } kalau tidak {
+            kalau (ada == 1) {
+                balik v
+            }
+        }
+        i = i + 1
+    }
+    balik v
+}
+
+f ulang_teks(pola: teks, jumlah: angka) hasil teks {
+    out := ""
+    i := 0
+    selama (i < jumlah) {
+        out = out + pola
+        i = i + 1
+    }
+    balik out
+}
+
+f apakah_tty() hasil angka {
+    sistem::buat_dir("sementara")
+    rc := sistem::jalankan("sh -c 'test -t 1'")
+    kalau (rc == 0) {
+        balik 1
+    }
+    balik 0
+}
+
+f ambil_baris_term() hasil angka {
+    sistem::buat_dir("sementara")
+    sistem::jalankan("sz=$(stty size </dev/tty 2>/dev/null); echo ${sz:-24 60} > sementara/.br_term")
+    kalau (sistem::ada_berkas("sementara/.br_term") == 0) {
+        balik 24
+    }
+    isi := berkas::baca("sementara/.br_term")
+    b := teks_ke_angka(isi)
+    kalau (b < 4) {
+        balik 24
+    }
+    balik b
+}
+
+f ambil_kolom_term() hasil angka {
+    kalau (sistem::ada_berkas("sementara/.br_term") == 0) {
+        balik 60
+    }
+    isi := berkas::baca("sementara/.br_term")
+    n := teks::panjang(isi)
+    i := 0
+    lewat_spasi := 0
+    k := 0
+    ada_k := 0
+    selama (i < n) {
+        c := teks::byte_di(isi, i)
+        kalau (lewat_spasi == 0) {
+            kalau (c == 32) {
+                lewat_spasi = 1
+            }
+            kalau (c == 9) {
+                lewat_spasi = 1
+            }
+        } kalau tidak {
+            kalau (c >= 48) {
+                kalau (c <= 57) {
+                    k = (k * 10) + (c - 48)
+                    ada_k = 1
+                }
+            }
+        }
+        i = i + 1
+    }
+    kalau (ada_k == 0) {
+        balik 60
+    }
+    kalau (k < 20) {
+        balik 60
+    }
+    balik k
+}
+
+f hapus_berkas_temp() hasil angka {
+    sistem::jalankan("rm -f sementara/.br_term sementara/.br_tema sementara/.br_bangun.log sementara/.br_diag sementara/.br_uji.log sementara/v5_masukan.vu sementara/v5_keluaran.elf sementara/perify_target.vu sementara/br_gabung.vu sementara/.br_res.log sementara/.br_res.sh sementara/.br_done sementara/.br_stack sementara/.br_stack.tmp")
+    balik 0
+}
+
+f tampil_bar(label: teks, persen: angka, baris: angka, kolom: angka, tty: angka) hasil angka {
+    kalau (tty == 0) {
+        balik 0
+    }
+    esc := teks::dari_byte(27)
+    p_lbl := teks::panjang(label)
+    ruang := kolom - p_lbl - 10
+    kalau (ruang > 44) {
+        ruang = 44
+    }
+    kalau (ruang < 6) {
+        ruang = 6
+    }
+
+    p := persen
+    kalau (p < 0) {
+        p = 0
+    }
+    kalau (p > 100) {
+        p = 100
+    }
+
+    isi_bar := (p * ruang) / 100
+    sisa_bar := ruang - isi_bar
+
+    raw_isi := ulang_teks("▰", isi_bar)
+    raw_sisa := ulang_teks("▱", sisa_bar)
+    b_isi := wb(raw_isi)
+    b_sisa := wd(raw_sisa)
+    batang := b_isi + b_sisa
+
+    str_p := angka_ke_teks(p)
+    teks_p := str_p + "%"
+    str_baris := angka_ke_teks(baris)
+
+    sym := wp("✿")
+    lbl_p := ws(label)
+    persen_p := wp(teks_p)
+    garis := " " + sym + " " + lbl_p + " " + batang + " " + persen_p
+
+    clr := esc + "[1G" + esc + "[2K"
+    kalau (p == 15 atau p == 32) {
+        arus::baris(clr + garis)
+    } kalau tidak {
+        up := esc + "[1A"
+        arus::baris(up + clr + garis)
+    }
+    balik 0
+}
+
+f hapus_bar(baris: angka, tty: angka) hasil angka {
+    kalau (tty == 0) {
+        balik 0
+    }
+    esc := teks::dari_byte(27)
+    str_baris := angka_ke_teks(baris)
+    arus::baris(esc + "[1A" + esc + "[1G" + esc + "[2K" + esc + "[1A")
+    balik 0
+}
+
+f cetak_eror_bersih(isi: teks) hasil angka {
+    n := teks::panjang(isi)
+    i := 0
+    mulai := 0
+    tampil := 0
+    pipa := wd("│")
+    selama (i <= n) {
+        akhir := 0
+        kalau (i == n) {
+            akhir = 1
+        } kalau tidak {
+            cb := teks::byte_di(isi, i)
+            kalau (cb == 10) {
+                akhir = 1
+            }
+        }
+        kalau (akhir == 1) {
+            kalau (i > mulai) {
+                baris := teks::potong(isi, mulai, i)
+                pj := teks::panjang(baris)
+                lewat := 0
+                kalau (pj >= 4) {
+                    awal4 := teks::potong(baris, 0, 4)
+                    kalau (awal4 == "[ok]") {
+                        lewat = 1
+                    }
+                }
+                kalau (pj >= 5) {
+                    awal5 := teks::potong(baris, 0, 5)
+                    kalau (awal5 == "[OK] ") {
+                        lewat = 1
+                    }
+                }
+                kalau (lewat == 0) {
+                    kalau (tampil < 14) {
+                        arus::baris("  " + pipa + " " + baris)
+                        tampil = tampil + 1
+                    }
+                }
+            }
+            mulai = i + 1
+        }
+        i = i + 1
+    }
+    balik 0
+}
+
+f format_ukuran_rapi(b: angka) hasil teks {
+    kalau (b < 1024) {
+        sb := angka_ke_teks(b)
+        balik sb + " B"
+    }
+    kb := b / 1024
+    sisa := ((b % 1024) * 10) / 1024
+    skb := angka_ke_teks(kb)
+    ss := angka_ke_teks(sisa)
+    balik skb + "." + ss + " KB"
+}
+
+f cetak_bantuan() hasil angka {
+    tm := baca_tema()
+    jdl := bungkus_warna("✿ Berries 1.4.2", tm, 2)
+    arus::baris("  " + jdl)
+    arus::baris("")
+    arus::baris(bungkus_warna("Pemakaian:", tm, 2))
+    arus::baris("  " + bungkus_warna("br", tm, 1) + " " + bungkus_warna("<perintah> [pilihan]", tm, 3))
+    arus::baris("")
+    arus::baris(bungkus_warna("Perintah inti:", tm, 2))
+    arus::baris("  " + bungkus_warna("bantuan", tm, 1) + "           " + bungkus_warna("Info cepat semua perintah", tm, 3))
+    arus::baris("  " + bungkus_warna("versi", tm, 1) + "             " + bungkus_warna("Cek versi & tema aktif", tm, 3))
+    arus::baris("  " + bungkus_warna("warna [tema]", tm, 1) + "      " + bungkus_warna("Atur warna (pink/biru/ungu/hijau/kuning/mati)", tm, 3))
+    arus::baris("  " + bungkus_warna("diagnosa", tm, 1) + "          " + bungkus_warna("Cek arsitektur, compiler & kripto", tm, 3))
+    arus::baris("  " + bungkus_warna("mulai <nama>", tm, 1) + "      " + bungkus_warna("Bikin proyek Vue! baru", tm, 3))
+    arus::baris("  " + bungkus_warna("cek", tm, 1) + "               " + bungkus_warna("Cek berries.vue & sidik SHA-256", tm, 3))
+    arus::baris("  " + bungkus_warna("kunci", tm, 1) + "             " + bungkus_warna("Kunci berries.kunci v2 (Merkle root)", tm, 3))
+    arus::baris("  " + bungkus_warna("periksa-kunci", tm, 1) + "     " + bungkus_warna("Cek integritas berries.kunci", tm, 3))
+    arus::baris("  " + bungkus_warna("sha256 <berkas>", tm, 1) + "   " + bungkus_warna("Hitung hash SHA-256 berkas", tm, 3))
+    arus::baris("  " + bungkus_warna("bangun", tm, 1) + "            " + bungkus_warna("Susun ke binary native (output bersih)", tm, 3))
+    arus::baris("  " + bungkus_warna("bangun --vdk", tm, 1) + "      " + bungkus_warna("Rakit & tanda tangani APK via VDK", tm, 3))
+    arus::baris("  " + bungkus_warna("vdk <opsi>", tm, 1) + "        " + bungkus_warna("Vue Development Kit (--version/--tandatangan/--periksa)", tm, 3))
+    arus::baris("  " + bungkus_warna("ai --mode", tm, 1) + "         " + bungkus_warna("Masuk ruang kerja Berries AI terisolasi", tm, 3))
+    arus::baris("  " + bungkus_warna("jalan", tm, 1) + "             " + bungkus_warna("Susun (bila berubah) & jalankan", tm, 3))
+    arus::baris("  " + bungkus_warna("audit", tm, 1) + "             " + bungkus_warna("Audit keamanan ketat", tm, 3))
+    arus::baris("  " + bungkus_warna("uji", tm, 1) + "               " + bungkus_warna("Jalankan tes di folder uji/", tm, 3))
+    arus::baris("  " + bungkus_warna("daftar", tm, 1) + "            " + bungkus_warna("Lihat isi & status proyek", tm, 3))
+    arus::baris("  " + bungkus_warna("bersih", tm, 1) + "            " + bungkus_warna("Sapu bersih hasil/ & sementara/", tm, 3))
+    balik 0
+}
+
+f jalankan_warna(argc: angka) hasil angka {
+    aktif := baca_tema()
+    kalau (argc < 3) {
+        t_akt := "(aktif: " + aktif + ")"
+        arus::baris(wb("✿ Tema warna Berries") + " " + wd(t_akt))
+        arus::baris("  " + bungkus_warna("● pink", "pink", 2) + "    Sakura default")
+        arus::baris("  " + bungkus_warna("● biru", "biru", 2) + "    Biru laut")
+        arus::baris("  " + bungkus_warna("● ungu", "ungu", 2) + "    Lavender")
+        arus::baris("  " + bungkus_warna("● hijau", "hijau", 2) + "   Mint segar")
+        arus::baris("  " + bungkus_warna("● kuning", "kuning", 2) + "  Kuning madu")
+        arus::baris("  " + wd("○ mati") + "    Tanpa warna ANSI (atau set NO_COLOR=1)")
+        arus::baris("")
+        arus::baris("  " + wp("pakai:") + " " + ws("br warna <pink|biru|ungu|hijau|kuning|mati>"))
+        balik 0
+    }
+    pil := sistem::arg_ambil(2)
+    valid := 0
+    kalau (pil == "pink") {
+        valid = 1
+    }
+    kalau (pil == "biru") {
+        valid = 1
+    }
+    kalau (pil == "ungu") {
+        valid = 1
+    }
+    kalau (pil == "hijau") {
+        valid = 1
+    }
+    kalau (pil == "kuning") {
+        valid = 1
+    }
+    kalau (pil == "mati") {
+        valid = 1
+    }
+    kalau (valid == 0) {
+        arus::baris(wm("✗") + " eror: warna belum dikenal: " + pil)
+        arus::baris("  " + wp("pilihan:") + " pink, biru, ungu, hijau, kuning, mati")
+        balik 2
+    }
+    cmd_w := "echo " + pil + " > ${HOME:-.}/.berries_tema 2>/dev/null || echo " + pil + " > .berries_tema"
+    sistem::jalankan(cmd_w)
+    arus::baris(bungkus_warna("✿", pil, 1) + " tema warna sekarang: " + bungkus_warna(pil, pil, 2))
+    balik 0
+}
+
+f jalankan_diagnosa() hasil angka {
+    sistem::buat_dir("sementara")
+    self_dir := sistem::arg_ambil(0)
+    cmd_d := "arch=$(uname -m); cand=vue-elf64-arm64; pcand=perify-arm64; case $arch in x86_64|amd64) cand=vue-elf64-x86_64; pcand=perify-x86_64;; esac; sdir=$(dirname '" + self_dir + "'); comp=tidak_ada; mode=fallback; if command -v $cand >/dev/null 2>&1; then comp=$(command -v $cand); mode=native_0pct_cpp; elif [ -x $sdir/$cand ]; then comp=$sdir/$cand; mode=native_0pct_cpp; elif [ -x ./bin/$cand ]; then comp=./bin/$cand; mode=native_0pct_cpp; elif [ -x /data/data/com.termux/files/usr/bin/$cand ]; then comp=/data/data/com.termux/files/usr/bin/$cand; mode=native_0pct_cpp; fi; pf=belum; if command -v perify >/dev/null 2>&1; then pf=$(command -v perify); elif [ -x $sdir/$pcand ]; then pf=$sdir/$pcand; elif [ -x ./bin/$pcand ]; then pf=./bin/$pcand; elif [ -x /data/data/com.termux/files/usr/bin/perify ]; then pf=/data/data/com.termux/files/usr/bin/perify; fi; sym=belum; if command -v br >/dev/null 2>&1 || [ -x /data/data/com.termux/files/usr/bin/br ]; then sym=ok; fi; echo arch=$arch > sementara/.br_diag; echo compiler=$comp >> sementara/.br_diag; echo mode=$mode >> sementara/.br_diag; echo symlink_br=$sym >> sementara/.br_diag"
+    sistem::jalankan(cmd_d)
+    tm := baca_tema()
+    arus::baris(bungkus_warna("✿ Diagnosa Berries 1.4.2", tm, 2))
+    kalau (sistem::ada_berkas("sementara/.br_diag") != 0) {
+        isi := berkas::baca("sementara/.br_diag")
+        arus::baris(bungkus_warna(isi, tm, 3))
+    }
+    arus::baris(bungkus_warna("tema=", tm, 4) + bungkus_warna(tm, tm, 1))
+    arus::baris(bungkus_warna("kripto_sha256=", tm, 4) + bungkus_warna("aktif (native)", tm, 1))
+    hapus_berkas_temp()
+    balik 0
+}
+
+f jalankan_uji() hasil angka {
+    sistem::buat_dir("sementara")
+    self_dir := sistem::arg_ambil(0)
+    t0 := sistem::waktu_ms()
+    q := teks::dari_byte(34)
+    tm_u := baca_tema()
+    sq := teks::dari_byte(39)
+    ok_lbl := "OK"
+    err_lbl := "GAGAL"
+    kalau (tm_u != "mati") {
+        ok_lbl = warna_hijau("OK", tm_u)
+        err_lbl = teks::dari_byte(27) + "[1;38;5;203mGAGAL" + teks::dari_byte(27) + "[0m"
+    }
+    cmd_u := "mkdir -p sementara; if [ -n " + q + "$NO_COLOR" + q + " ]; then OKT=OK; ERT=GAGAL; else OKT=" + sq + ok_lbl + sq + "; ERT=" + sq + err_lbl + sq + "; fi; sdir=$(dirname '" + self_dir + "'); arch=$(uname -m); cand=vue-elf64-arm64; case $arch in x86_64|amd64) cand=vue-elf64-x86_64;; esac; cc=; if command -v $cand >/dev/null 2>&1; then cc=$cand; elif [ -x $sdir/$cand ]; then cc=$sdir/$cand; elif [ -x ./bin/$cand ]; then cc=./bin/$cand; elif [ -x /data/data/com.termux/files/usr/bin/$cand ]; then cc=/data/data/com.termux/files/usr/bin/$cand; else echo compiler_uji_native_tidak_tersedia >sementara/.br_uji.log; exit 127; fi; pass=0; fail=0; found=0; for f in uji/*.vu; do [ -f $f ] || continue; found=1; cp $f sementara/v5_masukan.vu; rm -f sementara/v5_keluaran.elf sementara/.br_out; need_tj=0; case $f in *tes_modul_json.vu) if [ ! -f sementara/t.json ]; then printf '{" + q + "nama" + q + ":" + q + "Budi" + q + "," + q + "umur" + q + ":21," + q + "skor" + q + ":-15," + q + "kota" + q + ":" + q + "Pemalang" + q + "}' >sementara/t.json; need_tj=1; fi;; esac; if $cc >sementara/.br_uji.log 2>&1 && chmod +x sementara/v5_keluaran.elf && ./sementara/v5_keluaran.elf >sementara/.br_out 2>&1; then exp=${f%.vu}.expected; if [ -f $exp ]; then if diff -u sementara/.br_out $exp >/dev/null 2>&1; then echo " + q + "$OKT" + q + ":$f; pass=$((pass+1)); else echo " + q + "$ERT" + q + ":$f; fail=$((fail+1)); fi; else echo " + q + "$OKT" + q + ":$f; pass=$((pass+1)); fi; else echo " + q + "$ERT" + q + ":$f; fail=$((fail+1)); fi; if [ $need_tj -eq 1 ]; then rm -f sementara/t.json; fi; done; rm -f sementara/.br_out; if [ $found -eq 0 ]; then echo folder_uji_kosong; exit 2; fi; echo ringkas:$pass:$fail; [ $fail -eq 0 ]"
+    rc := sistem::jalankan(cmd_u)
+    t1 := sistem::waktu_ms()
+    dur := angka_ke_teks(t1 - t0)
+    kalau (rc == 0) {
+        t_dur := "· " + dur + " ms"
+        arus::baris(warna_hijau("[mantap]", tm_u) + " " + warna_hijau("semua pengujian di uji/ lolos", tm_u) + " " + bungkus_warna(t_dur, tm_u, 4))
+        hapus_berkas_temp()
+        balik 0
+    }
+    t_durg := "(" + dur + " ms)"
+    arus::baris(wm("✗") + " eror: ada pengujian gagal di uji/ " + wd(t_durg))
+    hapus_berkas_temp()
+    balik 1
+}
+
+f nama_proyek_aman(nama: teks) hasil angka {
+    n := teks::panjang(nama)
+    kalau (n == 0) {
+        balik 0
+    }
+    i := 0
+    prev_dot := 0
+    selama (i < n) {
+        c := teks::byte_di(nama, i)
+        ok := 0
+        kalau (c >= 48) {
+            kalau (c <= 57) {
+                ok = 1
+            }
+        }
+        kalau (c >= 65) {
+            kalau (c <= 90) {
+                ok = 1
+            }
+        }
+        kalau (c >= 97) {
+            kalau (c <= 122) {
+                ok = 1
+            }
+        }
+        kalau (c == 95) {
+            ok = 1
+        }
+        kalau (c == 45) {
+            ok = 1
+        }
+        kalau (c == 47) {
+            ok = 1
+        }
+        kalau (c == 46) {
+            kalau (prev_dot == 1) {
+                balik 0
+            }
+            ok = 1
+            prev_dot = 1
+        } kalau tidak {
+            prev_dot = 0
+        }
+        kalau (ok == 0) {
+            balik 0
+        }
+        i = i + 1
+    }
+    balik 1
+}
+
+f buat_proyek(nama: teks) hasil angka {
+    aman := nama_proyek_aman(nama)
+    kalau (aman == 0) {
+        arus::baris(wm("✗") + " eror: nama proyek mengandung karakter tidak aman: " + nama)
+        balik 2
+    }
+    jalur_m := nama + "/berries.vue"
+    ada_m := sistem::ada_berkas(jalur_m)
+    kalau (ada_m != 0) {
+        arus::baris(wm("✗") + " eror: proyek sudah ada: " + nama)
+        balik 2
+    }
+    sistem::buat_dir(nama)
+    sistem::buat_dir(nama + "/sumber")
+    sistem::buat_dir(nama + "/hasil")
+
+    q := teks::dari_byte(34)
+    nl := teks::dari_byte(10)
+    manifest := "// Proyek Vue! dibuat oleh br (Berries 1.4.2)" + nl + "#identitas" + nl + "    nama " + q + nama + q + nl + "    versi " + q + "0.1.0" + q + nl + "    jenis " + q + "biner" + q + nl + nl + "#pembangunan" + nl + "    sumber " + q + "sumber/utama.vu" + q + nl + "    backend " + q + "elf64" + q + nl + "    hasil " + q + "hasil" + q + nl
+    kode := "masukan <arus>" + nl + nl + "
+fu() hasil angka {" + nl + "    arus::baris(" + q + "Halo dari " + nama + "!" + q + ")" + nl + "    balik 0" + nl + "}" + nl
+    berkas::tulis(nama + "/berries.vue", manifest)
+    berkas::tulis(nama + "/sumber/utama.vu", kode)
+
+    arus::baris(wp("✿") + " Proyek baru siap: " + ws(nama))
+    arus::baris("  " + wd("▸") + " " + nama + "/berries.vue")
+    arus::baris("  " + wd("▸") + " " + nama + "/sumber/utama.vu")
+    balik 0
+}
+
+f siapkan_masukan() hasil angka {
+    kalau (sistem::ada_berkas("sumber/utama.vu") == 0) {
+        arus::baris(wm("✗") + " eror: sumber/utama.vu belum ditemukan.")
+        balik 2
+    }
+    sistem::buat_dir("sementara")
+    q := teks::dari_byte(34)
+    sq := teks::dari_byte(39)
+    bs := teks::dari_byte(92)
+    nl := teks::dari_byte(10)
+    sk := ""
+    sk = sk + "rm -f sementara/br_gabung.vu sementara/.br_res.log sementara/.br_done sementara/.br_stack sementara/.br_stack.tmp" + nl
+    sk = sk + ": > sementara/br_gabung.vu" + nl
+    sk = sk + ": > sementara/.br_done" + nl
+    sk = sk + ": > sementara/.br_stack" + nl
+    sk = sk + "ROOT_ABS=$(pwd -P)" + nl
+    sk = sk + nl
+    sk = sk + "norm_jalur() {" + nl
+    sk = sk + "  local raw d b rp" + nl
+    sk = sk + "  raw=" + q + "$1" + q + nl
+    sk = sk + "  d=$(dirname -- " + q + "$raw" + q + ")" + nl
+    sk = sk + "  b=$(basename -- " + q + "$raw" + q + ")" + nl
+    sk = sk + "  if command -v realpath >/dev/null 2>&1; then" + nl
+    sk = sk + "    rp=$(realpath " + q + "$raw" + q + " 2>/dev/null) || return 1" + nl
+    sk = sk + "  else" + nl
+    sk = sk + "    rp=$(CDPATH= cd -- " + q + "$d" + q + " 2>/dev/null && printf " + sq + "%s/%s" + sq + " " + q + "$(pwd -P)" + q + " " + q + "$b" + q + ") || return 1" + nl
+    sk = sk + "  fi" + nl
+    sk = sk + "  case " + q + "$rp" + q + " in" + nl
+    sk = sk + "    " + q + "$ROOT_ABS" + q + "/*)" + nl
+    sk = sk + "      printf " + sq + "%s" + sq + " " + q + "$rp" + q + nl
+    sk = sk + "      return 0" + nl
+    sk = sk + "      ;;" + nl
+    sk = sk + "    *)" + nl
+    sk = sk + "      echo " + q + "eror: jalur di luar direktori proyek: $raw" + q + " > sementara/.br_res.log" + nl
+    sk = sk + "      return 2" + nl
+    sk = sk + "      ;;" + nl
+    sk = sk + "  esac" + nl
+    sk = sk + "}" + nl
+    sk = sk + nl
+    sk = sk + "cari_jalur() {" + nl
+    sk = sk + "  local nm jenis from_dir p rp rc" + nl
+    sk = sk + "  nm=" + q + "$1" + q + nl
+    sk = sk + "  jenis=" + q + "$2" + q + nl
+    sk = sk + "  from_dir=" + q + "$3" + q + nl
+    sk = sk + "  if [ " + q + "$jenis" + q + " = " + q + "b" + q + " ]; then" + nl
+    sk = sk + "    for p in " + q + "$from_dir/$nm" + q + " " + q + "sumber/$nm" + q + " " + q + "blueprint/$nm" + q + " " + q + "cetak_biru/$nm" + q + " " + q + "$nm" + q + "; do" + nl
+    sk = sk + "      if [ -f " + q + "$p" + q + " ]; then" + nl
+    sk = sk + "        rp=$(norm_jalur " + q + "$p" + q + "); rc=$?" + nl
+    sk = sk + "        if [ $rc -eq 0 ]; then printf " + sq + "%s" + sq + " " + q + "$rp" + q + "; return 0; fi" + nl
+    sk = sk + "        if [ $rc -eq 2 ]; then return 2; fi" + nl
+    sk = sk + "      fi" + nl
+    sk = sk + "    done" + nl
+    sk = sk + "  else" + nl
+    sk = sk + "    for p in " + q + "$from_dir/$nm" + q + " " + q + "$from_dir/$nm.vu" + q + " " + q + "sumber/$nm" + q + " " + q + "sumber/$nm.vu" + q + " " + q + "$nm" + q + " " + q + "$nm.vu" + q + "; do" + nl
+    sk = sk + "      if [ -f " + q + "$p" + q + " ]; then" + nl
+    sk = sk + "        rp=$(norm_jalur " + q + "$p" + q + "); rc=$?" + nl
+    sk = sk + "        if [ $rc -eq 0 ]; then printf " + sq + "%s" + sq + " " + q + "$rp" + q + "; return 0; fi" + nl
+    sk = sk + "        if [ $rc -eq 2 ]; then return 2; fi" + nl
+    sk = sk + "      fi" + nl
+    sk = sk + "    done" + nl
+    sk = sk + "  fi" + nl
+    sk = sk + "  return 1" + nl
+    sk = sk + "}" + nl
+    sk = sk + nl
+    sk = sk + "proses_berkas() {" + nl
+    sk = sk + "  local cur cur_dir ln t rest nm cand rc" + nl
+    sk = sk + "  cur=$(norm_jalur " + q + "$1" + q + ") || return 1" + nl
+    sk = sk + "  cur_dir=$(dirname -- " + q + "$cur" + q + ")" + nl
+    sk = sk + "  if grep -qxF " + q + "$cur" + q + " sementara/.br_stack 2>/dev/null; then" + nl
+    sk = sk + "    echo " + q + "eror: ketergantungan melingkar terdeteksi: $cur" + q + " > sementara/.br_res.log" + nl
+    sk = sk + "    return 1" + nl
+    sk = sk + "  fi" + nl
+    sk = sk + "  if grep -qxF " + q + "$cur" + q + " sementara/.br_done 2>/dev/null; then" + nl
+    sk = sk + "    return 0" + nl
+    sk = sk + "  fi" + nl
+    sk = sk + "  printf " + sq + "%s" + bs + "n" + sq + " " + q + "$cur" + q + " >> sementara/.br_stack" + nl
+    sk = sk + "  while IFS= read -r ln || [ -n " + q + "$ln" + q + " ]; do" + nl
+    sk = sk + "    t=$(printf " + sq + "%s" + sq + " " + q + "$ln" + q + " | sed " + sq + "s/^[[:space:]]*//" + sq + ")" + nl
+    sk = sk + "    case " + q + "$t" + q + " in" + nl
+    sk = sk + "      masukan" + bs + " *)" + nl
+    sk = sk + "        rest=$(printf " + sq + "%s" + sq + " " + q + "${t#masukan }" + q + " | sed " + sq + "s|//.*$||;s/[[:space:]]*$//" + sq + ")" + nl
+    sk = sk + "        case " + q + "$rest" + q + " in" + nl
+    sk = sk + "          " + sq + "<" + sq + "*.b" + sq + ">" + sq + ")" + nl
+    sk = sk + "            nm=${rest#<}; nm=${nm%>}" + nl
+    sk = sk + "            cand=$(cari_jalur " + q + "$nm" + q + " b " + q + "$cur_dir" + q + "); rc=$?" + nl
+    sk = sk + "            if [ $rc -eq 2 ]; then return 1; fi" + nl
+    sk = sk + "            if [ $rc -ne 0 ]; then echo " + q + "eror: blueprint tidak ditemukan: $nm" + q + " > sementara/.br_res.log; return 1; fi" + nl
+    sk = sk + "            proses_berkas " + q + "$cand" + q + " || return 1" + nl
+    sk = sk + "            ;;" + nl
+    sk = sk + "          " + sq + "<" + sq + "*.vu" + sq + ">" + sq + ")" + nl
+    sk = sk + "            nm=${rest#<}; nm=${nm%>}" + nl
+    sk = sk + "            cand=$(cari_jalur " + q + "$nm" + q + " vu " + q + "$cur_dir" + q + "); rc=$?" + nl
+    sk = sk + "            if [ $rc -eq 2 ]; then return 1; fi" + nl
+    sk = sk + "            if [ $rc -ne 0 ]; then echo " + q + "eror: berkas tidak ditemukan: $nm" + q + " > sementara/.br_res.log; return 1; fi" + nl
+    sk = sk + "            proses_berkas " + q + "$cand" + q + " || return 1" + nl
+    sk = sk + "            ;;" + nl
+    sk = sk + "          " + sq + "<" + sq + "*" + sq + ">" + sq + ")" + nl
+    sk = sk + "            printf " + sq + "%s" + bs + "n" + sq + " " + q + "$ln" + q + " >> sementara/br_gabung.vu" + nl
+    sk = sk + "            ;;" + nl
+    sk = sk + "          " + sq + q + sq + "*)" + nl
+    sk = sk + "            nm=$(printf " + sq + "%s" + sq + " " + q + "$rest" + q + " | tr -d " + sq + q + sq + ")" + nl
+    sk = sk + "            cand=$(cari_jalur " + q + "$nm" + q + " vu " + q + "$cur_dir" + q + "); rc=$?" + nl
+    sk = sk + "            if [ $rc -eq 2 ]; then return 1; fi" + nl
+    sk = sk + "            if [ $rc -ne 0 ]; then echo " + q + "eror: berkas masukan tidak ditemukan: $nm" + q + " > sementara/.br_res.log; return 1; fi" + nl
+    sk = sk + "            proses_berkas " + q + "$cand" + q + " || return 1" + nl
+    sk = sk + "            ;;" + nl
+    sk = sk + "          *)" + nl
+    sk = sk + "            printf " + sq + "%s" + bs + "n" + sq + " " + q + "$ln" + q + " >> sementara/br_gabung.vu" + nl
+    sk = sk + "            ;;" + nl
+    sk = sk + "        esac" + nl
+    sk = sk + "        ;;" + nl
+    sk = sk + "      *)" + nl
+    sk = sk + "        printf " + sq + "%s" + bs + "n" + sq + " " + q + "$ln" + q + " >> sementara/br_gabung.vu" + nl
+    sk = sk + "        ;;" + nl
+    sk = sk + "    esac" + nl
+    sk = sk + "  done < " + q + "$cur" + q + nl
+    sk = sk + "  printf " + sq + bs + "n" + sq + " >> sementara/br_gabung.vu" + nl
+    sk = sk + "  grep -vxF " + q + "$cur" + q + " sementara/.br_stack > sementara/.br_stack.tmp 2>/dev/null || : > sementara/.br_stack.tmp" + nl
+    sk = sk + "  mv sementara/.br_stack.tmp sementara/.br_stack" + nl
+    sk = sk + "  printf " + sq + "%s" + bs + "n" + sq + " " + q + "$cur" + q + " >> sementara/.br_done" + nl
+    sk = sk + "  return 0" + nl
+    sk = sk + "}" + nl
+    sk = sk + nl
+    sk = sk + "proses_berkas " + q + "sumber/utama.vu" + q + " || exit 1" + nl
+    sk = sk + nl
+    sk = sk + "dup_fn=$(grep -E " + sq + "^[[:space:]]*(f|fungsi)[[:space:]]+[a-zA-Z0-9_]+[[:space:]]*" + bs + "(" + sq + " sementara/br_gabung.vu | sed -E " + sq + "s/^[[:space:]]*(f|fungsi)[[:space:]]+([a-zA-Z0-9_]+).*/" + bs + "2/" + sq + " | sort | uniq -d | head -n 1)" + nl
+    sk = sk + "if [ -n " + q + "$dup_fn" + q + " ]; then" + nl
+    sk = sk + "  echo " + q + "eror: nama fungsi ganda terdeteksi: $dup_fn" + q + " > sementara/.br_res.log" + nl
+    sk = sk + "  exit 1" + nl
+    sk = sk + "fi" + nl
+    sk = sk + "exit 0" + nl
+    berkas::tulis("sementara/.br_res.sh", sk)
+    rc_res := sistem::jalankan("sh sementara/.br_res.sh")
+    kalau (rc_res != 0) {
+        arus::baris(wm("✗") + " eror: gagal memuat modul / blueprint")
+        kalau (sistem::ada_berkas("sementara/.br_res.log") != 0) {
+            isi_r := berkas::baca("sementara/.br_res.log")
+            arus::baris("  " + isi_r)
+        }
+        balik 1
+    }
+    balik 0
+}
+
+f pf_ap_huruf(b: angka) hasil angka {
+    kalau (b >= 97 dan b <= 122) {
+        balik 1
+    }
+    kalau (b >= 65 dan b <= 90) {
+        balik 1
+    }
+    kalau (b == 95) {
+        balik 1
+    }
+    balik 0
+}
+
+f pf_ap_nama(b: angka) hasil angka {
+    h := pf_ap_huruf(b)
+    kalau (h == 1) {
+        balik 1
+    }
+    kalau (b >= 48 dan b <= 57) {
+        balik 1
+    }
+    balik 0
+}
+
+f pf_lewati_spasi(s: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n) {
+        c := teks::byte_di(s, i)
+        kalau (c == 32 atau c == 9) {
+            i = i + 1
+        } kalau tidak {
+            balik i
+        }
+    }
+    balik i
+}
+
+f pf_baca_kata(s: teks, n: angka, mulai: angka) hasil angka {
+    i := mulai
+    selama (i < n) {
+        c := teks::byte_di(s, i)
+        ok := pf_ap_nama(c)
+        kalau (ok == 1) {
+            i = i + 1
+        } kalau tidak {
+            balik i
+        }
+    }
+    balik i
+}
+
+f pf_buang_komentar(baris: teks) hasil teks {
+    n := teks::panjang(baris)
+    dalam_str := 0
+    i := 0
+    selama (i < n) {
+        c := teks::byte_di(baris, i)
+        kalau (dalam_str == 1) {
+            kalau (c == 34) {
+                dalam_str = 0
+            }
+            i = i + 1
+        } kalau tidak {
+            kalau (c == 34) {
+                dalam_str = 1
+                i = i + 1
+            } kalau tidak {
+                c1 := 0
+                i1 := i + 1
+                kalau (i1 < n) {
+                    c1 = teks::byte_di(baris, i1)
+                }
+                kalau (c == 47 dan c1 == 47) {
+                    pot := teks::potong(baris, 0, i)
+                    balik pot
+                }
+                i = i + 1
+            }
+        }
+    }
+    balik baris
+}
+
+f pf_ada_substr(s: teks, pola: teks) hasil angka {
+    n := teks::panjang(s)
+    pn := teks::panjang(pola)
+    kalau (pn <= 0 atau n < pn) {
+        balik 0
+    }
+    batas := n - pn
+    c0 := teks::byte_di(pola, 0)
+    i := 0
+    selama (i <= batas) {
+        ci := teks::byte_di(s, i)
+        kalau (ci == c0) {
+            uj := i + pn
+            pot := teks::potong(s, i, uj)
+            kalau (pot == pola) {
+                balik 1
+            }
+        }
+        i = i + 1
+    }
+    balik 0
+}
+
+f pf_ada_kata(s: teks, pola: teks, cek_kanan: angka) hasil angka {
+    n := teks::panjang(s)
+    pn := teks::panjang(pola)
+    kalau (pn <= 0 atau n < pn) {
+        balik 0
+    }
+    batas := n - pn
+    c0 := teks::byte_di(pola, 0)
+    i := 0
+    selama (i <= batas) {
+        ci := teks::byte_di(s, i)
+        kalau (ci == c0) {
+            kiri_ok := 1
+            kalau (i > 0) {
+                pi := i - 1
+                cp := teks::byte_di(s, pi)
+                ok_p := pf_ap_nama(cp)
+                kalau (ok_p == 1) {
+                    kiri_ok = 0
+                }
+            }
+            kalau (kiri_ok == 1) {
+                uj := i + pn
+                pot := teks::potong(s, i, uj)
+                kalau (pot == pola) {
+                    kanan_ok := 1
+                    kalau (cek_kanan == 1 dan uj < n) {
+                        cn := teks::byte_di(s, uj)
+                        ok_n := pf_ap_nama(cn)
+                        kalau (ok_n == 1) {
+                            kanan_ok = 0
+                        }
+                    }
+                    kalau (kanan_ok == 1) {
+                        balik 1
+                    }
+                }
+            }
+        }
+        i = i + 1
+    }
+    balik 0
+}
+
+f pf_ada_himp(himp: teks, nama: teks) hasil angka {
+    cari := "|" + nama + "|"
+    res := pf_ada_substr(himp, cari)
+    balik res
+}
+
+f pf_cek_pinjam(baris: teks) hasil angka {
+    n := teks::panjang(baris)
+    ubah_himp := "|"
+    baca_himp := "|"
+    konflik := 0
+    i := 0
+    selama (i < n) {
+        i = pf_lewati_spasi(baris, n, i)
+        kalau (i >= n) {
+            balik konflik
+        }
+        c := teks::byte_di(baris, i)
+        ok_h := pf_ap_huruf(c)
+        kalau (ok_h == 1) {
+            ea := pf_baca_kata(baris, n, i)
+            kw := teks::potong(baris, i, ea)
+            kalau (kw == "gadai") {
+                j := pf_lewati_spasi(baris, n, ea)
+                ej := pf_baca_kata(baris, n, j)
+                mode := teks::potong(baris, j, ej)
+                j2 := pf_lewati_spasi(baris, n, ej)
+                ej2 := pf_baca_kata(baris, n, j2)
+                vn := teks::potong(baris, j2, ej2)
+                vn_len := teks::panjang(vn)
+                kalau (vn_len > 0) {
+                    kalau (mode == "ubah") {
+                        sudah_u := pf_ada_himp(ubah_himp, vn)
+                        sudah_b := pf_ada_himp(baca_himp, vn)
+                        kalau (sudah_u == 1 atau sudah_b == 1) {
+                            konflik = konflik + 1
+                        }
+                        ubah_himp = ubah_himp + vn + "|"
+                    }
+                    kalau (mode == "baca") {
+                        sudah_u2 := pf_ada_himp(ubah_himp, vn)
+                        kalau (sudah_u2 == 1) {
+                            konflik = konflik + 1
+                        }
+                        baca_himp = baca_himp + vn + "|"
+                    }
+                }
+                i = ej2
+            } kalau tidak {
+                i = ea
+            }
+        } kalau tidak {
+            i = i + 1
+        }
+    }
+    balik konflik
+}
+
+f pf_ambil_nama_fn(baris: teks) hasil teks {
+    n := teks::panjang(baris)
+    i := pf_lewati_spasi(baris, n, 0)
+    kalau (i >= n) {
+        balik ""
+    }
+    ea := pf_baca_kata(baris, n, i)
+    kw := teks::potong(baris, i, ea)
+    kalau (kw == "fu") {
+        j := pf_lewati_spasi(baris, n, ea)
+        kalau (j < n) {
+            c := teks::byte_di(baris, j)
+            kalau (c == 40) {
+                balik "fu"
+            }
+        }
+        balik ""
+    }
+    kalau (kw == "f" atau kw == "fungsi") {
+        j := pf_lewati_spasi(baris, n, ea)
+        ej := pf_baca_kata(baris, n, j)
+        nm := teks::potong(baris, j, ej)
+        balik nm
+    }
+    balik ""
+}
+
+f pf_cek_jalankan_berbahaya(baris: teks) hasil angka {
+    ada_sj := pf_ada_substr(baris, "sistem::jalankan(")
+    kalau (ada_sj == 0) {
+        balik 0
+    }
+    d1 := pf_ada_substr(baris, "rm -rf")
+    d2 := pf_ada_substr(baris, "mkfs")
+    d3 := pf_ada_substr(baris, "dd if=")
+    d4 := pf_ada_substr(baris, "chmod 777")
+    d5 := pf_ada_substr(baris, "| sh")
+    d6 := pf_ada_substr(baris, "| bash")
+    kalau (d1 == 1 atau d2 == 1 atau d3 == 1 atau d4 == 1 atau d5 == 1 atau d6 == 1) {
+        balik 1
+    }
+    balik 0
+}
+
+f pf_cek_jalankan_injeksi(baris: teks) hasil angka {
+    ada_sj := pf_ada_substr(baris, "sistem::jalankan(")
+    kalau (ada_sj == 0) {
+        balik 0
+    }
+    n := teks::panjang(baris)
+    i := 0
+    ketemu := 0
+    selama (i + 16 < n) {
+        uj17 := i + 17
+        pot := teks::potong(baris, i, uj17)
+        kalau (pot == "sistem::jalankan(") {
+            ketemu = 1
+            j := pf_lewati_spasi(baris, n, uj17)
+            kalau (j < n) {
+                cj := teks::byte_di(baris, j)
+                kalau (cj != 34) {
+                    balik 1
+                }
+            }
+            i = i + 17
+        } kalau tidak {
+            i = i + 1
+        }
+    }
+    kalau (ketemu == 1) {
+        ada_plus := pf_ada_substr(baris, " + ")
+        kalau (ada_plus == 1) {
+            balik 1
+        }
+    }
+    balik 0
+}
+
+f pf_panggil_himp(baris: teks, himp: teks) hasil teks {
+    hn := teks::panjang(himp)
+    kalau (hn <= 1) {
+        balik ""
+    }
+    mulai := 1
+    i := 1
+    selama (i < hn) {
+        c := teks::byte_di(himp, i)
+        kalau (c == 124) {
+            kalau (i > mulai) {
+                nm := teks::potong(himp, mulai, i)
+                pola := nm + "("
+                ada := pf_ada_kata(baris, pola, 0)
+                kalau (ada == 1) {
+                    balik nm
+                }
+            }
+            mulai = i + 1
+        }
+        i = i + 1
+    }
+    balik ""
+}
+
+f perify_in_process(isi: teks) hasil angka {
+    n := teks::panjang(isi)
+    kur_b := 0
+    kur_t := 0
+    dalam_str := 0
+    kritis := 0
+    kena_sec01 := 0
+    kena_sec02 := 0
+    kena_sec03 := 0
+    kena_sec04 := 0
+    kena_sec05 := 0
+    kena_sec06 := 0
+    kena_mem01 := 0
+    cur_fn := ""
+    bad_fns := "|"
+    eror_lbl := wm("[eror]")
+
+    mulai := 0
+    idx := 0
+    selama (idx <= n) {
+        akhir := 0
+        kalau (idx == n) {
+            akhir = 1
+        } kalau tidak {
+            cb := teks::byte_di(isi, idx)
+            kalau (cb == 10) {
+                akhir = 1
+            }
+        }
+        kalau (akhir == 1) {
+            mentah := teks::potong(isi, mulai, idx)
+            baris := pf_buang_komentar(mentah)
+            bn := teks::panjang(baris)
+
+            fn_baru := pf_ambil_nama_fn(baris)
+            fn_len := teks::panjang(fn_baru)
+            kalau (fn_len > 0) {
+                cur_fn = fn_baru
+            }
+
+            bi := 0
+            selama (bi < bn) {
+                bc := teks::byte_di(baris, bi)
+                kalau (dalam_str == 1) {
+                    kalau (bc == 34) {
+                        dalam_str = 0
+                    }
+                } kalau tidak {
+                    kalau (bc == 34) {
+                        dalam_str = 1
+                    } kalau tidak {
+                        kalau (bc == 123) {
+                            kur_b = kur_b + 1
+                        }
+                        kalau (bc == 125) {
+                            kur_t = kur_t + 1
+                        }
+                    }
+                }
+                bi = bi + 1
+            }
+
+            kalau (kena_sec01 == 0) {
+                s1a := pf_ada_kata(baris, "g++", 1)
+                s1b := pf_ada_kata(baris, "vc_seed", 1)
+                kalau (s1a == 1 atau s1b == 1) {
+                    msg1 := eror_lbl + " SEC-01: sisa alat kompilasi lama terdeteksi (g++/vc_seed)"
+                    arus::baris(msg1)
+                    kena_sec01 = 1
+                    kritis = kritis + 1
+                }
+            }
+            kalau (kena_sec02 == 0) {
+                s2 := pf_ada_substr(baris, "popen(")
+                kalau (s2 == 1) {
+                    msg2 := eror_lbl + " SEC-02: panggilan sistem tidak aman popen("
+                    arus::baris(msg2)
+                    kena_sec02 = 1
+                    kritis = kritis + 1
+                }
+            }
+            s3 := pf_cek_jalankan_berbahaya(baris)
+            kalau (s3 == 1) {
+                clen3 := teks::panjang(cur_fn)
+                kalau (clen3 > 0) {
+                    sudah_bad := pf_ada_himp(bad_fns, cur_fn)
+                    kalau (sudah_bad == 0) {
+                        bad_fns = bad_fns + cur_fn + "|"
+                    }
+                }
+                kalau (kena_sec03 == 0) {
+                    msg3 := eror_lbl + " SEC-03: perintah sistem berbahaya terdeteksi"
+                    arus::baris(msg3)
+                    kena_sec03 = 1
+                    kritis = kritis + 1
+                }
+            }
+            kalau (kena_sec04 == 0) {
+                s4a := pf_ada_kata(baris, "md5(", 0)
+                s4b := pf_ada_kata(baris, "sha1(", 0)
+                s4c := pf_ada_kata(baris, "rand(", 0)
+                kalau (s4a == 1 atau s4b == 1 atau s4c == 1) {
+                    msg4 := eror_lbl + " SEC-04: fungsi kripto/pengacak lemah terdeteksi (md5/sha1/rand)"
+                    arus::baris(msg4)
+                    kena_sec04 = 1
+                    kritis = kritis + 1
+                }
+            }
+            s5 := pf_cek_jalankan_injeksi(baris)
+            kalau (s5 == 1) {
+                clen5 := teks::panjang(cur_fn)
+                kalau (clen5 > 0) {
+                    sudah_bad5 := pf_ada_himp(bad_fns, cur_fn)
+                    kalau (sudah_bad5 == 0) {
+                        bad_fns = bad_fns + cur_fn + "|"
+                    }
+                }
+                kalau (kena_sec05 == 0) {
+                    msg5 := eror_lbl + " SEC-05: potensi injeksi perintah pada sistem::jalankan("
+                    arus::baris(msg5)
+                    kena_sec05 = 1
+                    kritis = kritis + 1
+                }
+            }
+            kalau (kena_mem01 == 0) {
+                km := pf_cek_pinjam(baris)
+                kalau (km > 0) {
+                    msgm := eror_lbl + " MEM-01: konflik pinjam-gadai terdeteksi"
+                    arus::baris(msgm)
+                    kena_mem01 = 1
+                    kritis = kritis + 1
+                }
+            }
+
+            mulai = idx + 1
+        }
+        idx = idx + 1
+    }
+
+    bad_len := teks::panjang(bad_fns)
+    kalau (bad_len > 1) {
+        putaran := 0
+        berubah := 1
+        selama (putaran < 8) {
+            kalau (berubah == 1) {
+                berubah = 0
+                cur_fn2 := ""
+                mulai2 := 0
+                idx2 := 0
+                selama (idx2 <= n) {
+                    akhir2 := 0
+                    kalau (idx2 == n) {
+                        akhir2 = 1
+                    } kalau tidak {
+                        cb2 := teks::byte_di(isi, idx2)
+                        kalau (cb2 == 10) {
+                            akhir2 = 1
+                        }
+                    }
+                    kalau (akhir2 == 1) {
+                        mentah2 := teks::potong(isi, mulai2, idx2)
+                        baris2 := pf_buang_komentar(mentah2)
+                        fn2 := pf_ambil_nama_fn(baris2)
+                        fn2_len := teks::panjang(fn2)
+                        kalau (fn2_len > 0) {
+                            cur_fn2 = fn2
+                        }
+                        cf2_len := teks::panjang(cur_fn2)
+                        in_bad := pf_ada_himp(bad_fns, cur_fn2)
+                        kalau (fn2_len == 0 dan cf2_len > 0 dan in_bad == 0) {
+                            hit := pf_panggil_himp(baris2, bad_fns)
+                            hit_len := teks::panjang(hit)
+                            kalau (hit_len > 0) {
+                                bad_fns = bad_fns + cur_fn2 + "|"
+                                berubah = 1
+                                kalau (kena_sec06 == 0) {
+                                    msg6 := eror_lbl + " SEC-06: pemanggilan fungsi berbahaya melalui perantara (" + cur_fn2 + " -> " + hit + ")"
+                                    arus::baris(msg6)
+                                    kena_sec06 = 1
+                                    kritis = kritis + 1
+                                }
+                            }
+                        }
+                        mulai2 = idx2 + 1
+                    }
+                    idx2 = idx2 + 1
+                }
+            }
+            putaran = putaran + 1
+        }
+    }
+
+    kalau (kur_b != kur_t) {
+        msgs := eror_lbl + " SK-01: susunan kurung kurawal tidak seimbang"
+        arus::baris(msgs)
+        kritis = kritis + 1
+    }
+    kalau (kritis > 0) {
+        balik 1
+    }
+    balik 0
+}
+
+f jalankan_perify() hasil angka {
+    kalau (sistem::ada_berkas("sumber/utama.vu") == 0) {
+        arus::baris(wm("✗") + " eror: sumber/utama.vu belum ditemukan.")
+        balik 2
+    }
+    rc_sm := siapkan_masukan()
+    kalau (rc_sm != 0) {
+        balik rc_sm
+    }
+    kalau (sistem::ada_berkas("sementara/br_gabung.vu") == 0) {
+        arus::baris(wm("[eror]") + " Berkas sumber gabungan belum ditemukan")
+        balik 2
+    }
+    isi := berkas::baca("sementara/br_gabung.vu")
+    tm := baca_tema()
+    rc_pf := perify_in_process(isi)
+
+    balik rc_pf
+}
+
+f jalankan_bangun() hasil angka {
+    kalau (sistem::ada_berkas("sumber/utama.vu") == 0) {
+        arus::baris(wm("✗") + " eror: sumber/utama.vu belum ditemukan.")
+        arus::baris("  " + wp("saran:") + " jalankan " + ws("br mulai <nama>"))
+        balik 2
+    }
+
+    sistem::buat_dir("hasil")
+    sistem::buat_dir("sementara")
+    sistem::jalankan("rm -f hasil/app hasil/x86_64-linux/app hasil/arm64-android/app hasil/arm64-linux/app")
+
+    tty := apakah_tty()
+    tm := baca_tema()
+    kalau (tm == "mati") {
+        tty = 0
+    }
+    baris := 24
+    kolom := 60
+    kalau (tty == 1) {
+        baris = ambil_baris_term()
+        kolom = ambil_kolom_term()
+    }
+
+    t0 := sistem::waktu_ms()
+    tampil_bar("keamanan", 15, baris, kolom, tty)
+    hapus_bar(baris, tty)
+    rc_pf := jalankan_perify()
+    kalau (rc_pf != 0) {
+        arus::baris(wm("✗") + " eror: pembangunan dibatalkan oleh pemeriksaan keamanan")
+        hapus_berkas_temp()
+        balik 1
+    }
+    tampil_bar("menyiapkan", 32, baris, kolom, tty)
+
+    self_dir := sistem::arg_ambil(0)
+    cmd_build := "mkdir -p sementara hasil && cp sementara/br_gabung.vu sementara/v5_masukan.vu && rm -f sementara/v5_keluaran.elf sementara/.br_bangun.log && arch=$(uname -m) && case $arch in x86_64|amd64) cand=vue-elf64-x86_64; tgt=x86_64-linux;; aarch64|arm64) cand=vue-elf64-arm64; if [ -d /data/data/com.termux/files/usr/bin ]; then tgt=arm64-android; else tgt=arm64-linux; fi;; *) echo arsitektur_tidak_didukung >sementara/.br_bangun.log; exit 2;; esac && sdir=$(dirname '" + self_dir + "') && if command -v $cand >/dev/null 2>&1; then cc=$cand; elif [ -x $sdir/$cand ]; then cc=$sdir/$cand; elif [ -x ./bin/$cand ]; then cc=./bin/$cand; elif [ -x /data/data/com.termux/files/usr/bin/$cand ]; then cc=/data/data/com.termux/files/usr/bin/$cand; else echo compiler_tidak_ditemukan >sementara/.br_bangun.log; exit 127; fi && $cc >sementara/.br_bangun.log 2>&1 && chmod +x sementara/v5_keluaran.elf && mkdir -p hasil/$tgt && cp -f sementara/v5_keluaran.elf hasil/$tgt/app && chmod +x hasil/$tgt/app && mv -f sementara/v5_keluaran.elf hasil/app && chmod +x hasil/app"
+
+    tampil_bar("meracik", 58, baris, kolom, tty)
+    rc := sistem::jalankan(cmd_build)
+    t1 := sistem::waktu_ms()
+
+    kalau (rc != 0) {
+        hapus_bar(baris, tty)
+        arus::baris(wm("✗") + " eror: gagal menyusun " + ws("sumber/utama.vu"))
+        kalau (sistem::ada_berkas("sementara/.br_bangun.log") != 0) {
+            isi_b := berkas::baca("sementara/.br_bangun.log")
+            cetak_eror_bersih(isi_b)
+        }
+        hapus_berkas_temp()
+        balik 1
+    }
+
+    kalau (sistem::ada_berkas("hasil/app") == 0) {
+        hapus_bar(baris, tty)
+        arus::baris(wm("✗") + " eror: hasil/app tidak terbentuk")
+        hapus_berkas_temp()
+        balik 1
+    }
+
+    tampil_bar("menyegel", 92, baris, kolom, tty)
+    sz := sistem::ukuran_berkas("hasil/app")
+    tampil_bar("rampung", 100, baris, kolom, tty)
+    hapus_bar(baris, tty)
+    hapus_berkas_temp()
+
+    durasi := t1 - t0
+    uk := format_ukuran_rapi(sz)
+    dr_t := angka_ke_teks(durasi)
+    arus::baris(wp("✿") + " hasil/app " + wd("·") + " " + ws(uk) + " " + wd("·") + " " + dr_t + " ms")
+    balik 0
+}
+
+f jalankan_vdk(opsi: teks, target: teks) hasil angka {
+    tm := baca_tema()
+    q := teks::dari_byte(34)
+    sq := teks::dari_byte(39)
+    nl := teks::dari_byte(10)
+    self_dir := sistem::arg_ambil(0)
+
+    is_hlp := 0
+    kalau (opsi == "") {
+        is_hlp = 1
+    }
+    kalau (opsi == "--bantuan") {
+        is_hlp = 1
+    }
+    kalau (opsi == "-h") {
+        is_hlp = 1
+    }
+    kalau (opsi == "--help") {
+        is_hlp = 1
+    }
+    kalau (is_hlp == 1) {
+        arus::baris("  " + bungkus_warna("✿ VDK (Vue Development Kit) 1.0.0", tm, 2))
+        arus::baris("")
+        arus::baris(bungkus_warna("Pemakaian:", tm, 2))
+        arus::baris("  " + bungkus_warna("br bangun --vdk [nama]", tm, 1) + "         " + bungkus_warna("Rakit & tanda tangani APK native", tm, 3))
+        arus::baris("  " + bungkus_warna("br vdk --tandatangan <nama>", tm, 1) + "    " + bungkus_warna("Tanda tangani APK skema v2", tm, 3))
+        arus::baris("  " + bungkus_warna("br vdk --periksa <nama>", tm, 1) + "        " + bungkus_warna("Periksa ZIP, .so & APK Sig Block v2", tm, 3))
+        arus::baris("  " + bungkus_warna("br vdk --version", tm, 1) + "               " + bungkus_warna("Cek versi VDK & backend grafis", tm, 3))
+        balik 0
+    }
+
+    is_ver := 0
+    kalau (opsi == "--version") {
+        is_ver = 1
+    }
+    kalau (opsi == "--versi") {
+        is_ver = 1
+    }
+    kalau (opsi == "-v") {
+        is_ver = 1
+    }
+    kalau (is_ver == 1) {
+        arus::baris(bungkus_warna("✿ VDK (Vue Development Kit) 1.0.0", tm, 2))
+        arus::baris(bungkus_warna("berries=", tm, 4) + bungkus_warna("1.4.2", tm, 2))
+        arus::baris(bungkus_warna("grafis=", tm, 4) + bungkus_warna("perangkat_lunak,gles,vulkan", tm, 2))
+        arus::baris(bungkus_warna("signer=", tm, 4) + bungkus_warna("apk-v2-native (0% Java / 0% Gradle)", tm, 2))
+        sistem::jalankan("printf arch=; uname -m")
+        balik 0
+    }
+
+    sistem::buat_dir("sementara")
+    sistem::buat_dir("hasil")
+
+    kalau (opsi == "--bangun") {
+        nm := target
+        kalau (nm == "") {
+            nm = "vueapp"
+        }
+        sk := "#!/bin/sh" + nl
+        sk = sk + "set -u" + nl
+        sk = sk + "sdir=$(dirname " + q + self_dir + q + ")" + nl
+        sk = sk + "arch=$(uname -m)" + nl
+        sk = sk + "cand=vue-elf64-arm64" + nl
+        sk = sk + "case $arch in x86_64|amd64) cand=vue-elf64-x86_64;; esac" + nl
+        sk = sk + "cc=" + nl
+        sk = sk + "if [ -x " + q + "./bin/$cand" + q + " ]; then cc=" + q + "./bin/$cand" + q + "; elif [ -x " + q + "$sdir/$cand" + q + " ]; then cc=" + q + "$sdir/$cand" + q + "; elif command -v " + q + "$cand" + q + " >/dev/null 2>&1; then cc=" + q + "$cand" + q + "; else echo eror_compiler_tidak_ditemukan; exit 127; fi" + nl
+        sk = sk + "vroot=." + nl
+        sk = sk + "if [ ! -d " + q + "$vroot/arsitek-vu" + q + " ] && [ -d " + q + "$sdir/../arsitek-vu" + q + " ]; then vroot=" + q + "$sdir/.." + q + "; fi" + nl
+        sk = sk + "if [ ! -d " + q + "$vroot/arsitek-vu" + q + " ]; then echo eror_arsitek_vu_tidak_ditemukan; exit 2; fi" + nl
+        sk = sk + "mkdir -p sementara hasil" + nl
+        sk = sk + "for alat in vue-axml-dyn vue-so vue-apk-pack vue-apk-sign-dyn; do" + nl
+        sk = sk + "  cp " + q + "$vroot/arsitek-vu/$alat.vu" + q + " sementara/v5_masukan.vu || exit 1" + nl
+        sk = sk + "  rm -f sementara/v5_keluaran.elf" + nl
+        sk = sk + "  " + q + "$cc" + q + " >/dev/null 2>&1 || exit 1" + nl
+        sk = sk + "  chmod +x sementara/v5_keluaran.elf" + nl
+        sk = sk + "  ./sementara/v5_keluaran.elf >/dev/null 2>&1 || exit 1" + nl
+        sk = sk + "done" + nl
+        sk = sk + "nm=" + q + nm + q + nl
+        sk = sk + "if [ " + q + "$nm" + q + " != " + q + "vueapp" + q + " ]; then" + nl
+        sk = sk + "  cp -f hasil/vueapp-unsigned.apk " + q + "hasil/$nm-unsigned.apk" + q + nl
+        sk = sk + "  cp -f hasil/vueapp-signed-dyn.apk " + q + "hasil/$nm-signed.apk" + q + nl
+        sk = sk + "else" + nl
+        sk = sk + "  cp -f hasil/vueapp-signed-dyn.apk hasil/vueapp-signed.apk" + nl
+        sk = sk + "fi" + nl
+        sk = sk + "exit 0" + nl
+        berkas::tulis("sementara/.vdk_run.sh", sk)
+        rc_b := sistem::jalankan("chmod +x sementara/.vdk_run.sh && sh sementara/.vdk_run.sh")
+        kalau (rc_b == 0) {
+            lbl_b := "hasil/" + nm + "-signed.apk"
+            arus::baris(warna_hijau("[mantap]", tm) + " " + warna_hijau("VDK selesai merakit & menandatangani APK:", tm) + " " + bungkus_warna(lbl_b, tm, 3))
+            sistem::jalankan("rm -f sementara/.vdk_run.sh sementara/v5_masukan.vu sementara/v5_keluaran.elf")
+            balik 0
+        }
+        arus::baris(wm("✗") + " eror: VDK gagal merakit APK")
+        balik 1
+    }
+
+    kalau (opsi == "--tandatangan") {
+        kalau (target == "") {
+            arus::baris(wm("✗") + " eror: nama APK wajib diisi. contoh: br vdk --tandatangan mantap")
+            balik 2
+        }
+        sk := "#!/bin/sh" + nl
+        sk = sk + "set -u" + nl
+        sk = sk + "sdir=$(dirname " + q + self_dir + q + ")" + nl
+        sk = sk + "arch=$(uname -m)" + nl
+        sk = sk + "cand=vue-elf64-arm64" + nl
+        sk = sk + "case $arch in x86_64|amd64) cand=vue-elf64-x86_64;; esac" + nl
+        sk = sk + "cc=" + nl
+        sk = sk + "if [ -x " + q + "./bin/$cand" + q + " ]; then cc=" + q + "./bin/$cand" + q + "; elif [ -x " + q + "$sdir/$cand" + q + " ]; then cc=" + q + "$sdir/$cand" + q + "; elif command -v " + q + "$cand" + q + " >/dev/null 2>&1; then cc=" + q + "$cand" + q + "; else exit 127; fi" + nl
+        sk = sk + "vroot=." + nl
+        sk = sk + "if [ ! -d " + q + "$vroot/arsitek-vu" + q + " ] && [ -d " + q + "$sdir/../arsitek-vu" + q + " ]; then vroot=" + q + "$sdir/.." + q + "; fi" + nl
+        sk = sk + "nm=" + q + target + q + nl
+        sk = sk + "src=" + nl
+        sk = sk + "if [ -f " + q + "$nm" + q + " ]; then src=" + q + "$nm" + q + "; elif [ -f " + q + "hasil/$nm-unsigned.apk" + q + " ]; then src=" + q + "hasil/$nm-unsigned.apk" + q + "; elif [ -f " + q + "hasil/$nm.apk" + q + " ]; then src=" + q + "hasil/$nm.apk" + q + "; elif [ -f " + q + "hasil/$nm" + q + " ]; then src=" + q + "hasil/$nm" + q + "; else exit 2; fi" + nl
+        sk = sk + "mkdir -p sementara hasil" + nl
+        sk = sk + "cp -f " + q + "$src" + q + " hasil/vueapp-unsigned.apk" + nl
+        sk = sk + "cp " + q + "$vroot/arsitek-vu/vue-apk-sign-dyn.vu" + q + " sementara/v5_masukan.vu || exit 1" + nl
+        sk = sk + "rm -f sementara/v5_keluaran.elf" + nl
+        sk = sk + "" + q + "$cc" + q + " >/dev/null 2>&1 || exit 1" + nl
+        sk = sk + "chmod +x sementara/v5_keluaran.elf" + nl
+        sk = sk + "./sementara/v5_keluaran.elf >/dev/null 2>&1 || exit 1" + nl
+        sk = sk + "base=${nm%.apk}; base=${base%-unsigned}; base=$(basename " + q + "$base" + q + ")" + nl
+        sk = sk + "cp -f hasil/vueapp-signed-dyn.apk " + q + "hasil/$base-signed.apk" + q + nl
+        sk = sk + "exit 0" + nl
+        berkas::tulis("sementara/.vdk_sign.sh", sk)
+        rc_s := sistem::jalankan("chmod +x sementara/.vdk_sign.sh && sh sementara/.vdk_sign.sh")
+        kalau (rc_s == 0) {
+            lbl_s := "hasil/" + target + "-signed.apk"
+            arus::baris(warna_hijau("[mantap]", tm) + " " + warna_hijau("APK berhasil ditandatangani (v2):", tm) + " " + bungkus_warna(lbl_s, tm, 3))
+            sistem::jalankan("rm -f sementara/.vdk_sign.sh sementara/v5_masukan.vu sementara/v5_keluaran.elf")
+            balik 0
+        }
+        kalau (rc_s == 2) {
+            arus::baris(wm("✗") + " eror: berkas APK tidak ditemukan untuk: " + target)
+            balik 2
+        }
+        arus::baris(wm("✗") + " eror: gagal menandatangani APK")
+        balik 1
+    }
+
+    kalau (opsi == "--periksa") {
+        kalau (target == "") {
+            arus::baris(wm("✗") + " eror: nama APK wajib diisi. contoh: br vdk --periksa mantap")
+            balik 2
+        }
+        sk := "#!/bin/sh" + nl
+        sk = sk + "set -u" + nl
+        hj := ""
+        mr := ""
+        br_c := ""
+        rs := ""
+        kalau (tm != "mati") {
+            esc_p := teks::dari_byte(27)
+            hj = esc_p + "[1;38;5;78m"
+            mr = esc_p + "[1;38;5;203m"
+            br_c = esc_p + "[1;38;5;39m"
+            rs = esc_p + "[0m"
+        }
+        sk = sk + "HJ=" + sq + hj + sq + "; MR=" + sq + mr + sq + "; BR=" + sq + br_c + sq + "; RS=" + sq + rs + sq + nl
+        sk = sk + "nm=" + q + target + q + nl
+        sk = sk + "apk=" + nl
+        sk = sk + "if [ -f " + q + "$nm" + q + " ]; then apk=" + q + "$nm" + q + "; elif [ -f " + q + "hasil/$nm-signed.apk" + q + " ]; then apk=" + q + "hasil/$nm-signed.apk" + q + "; elif [ -f " + q + "hasil/$nm.apk" + q + " ]; then apk=" + q + "hasil/$nm.apk" + q + "; elif [ -f " + q + "hasil/$nm" + q + " ]; then apk=" + q + "hasil/$nm" + q + "; else echo " + q + "${MR}[eror]${RS} berkas APK tidak ditemukan: $nm" + q + "; exit 2; fi" + nl
+        sk = sk + "sz=$(wc -c < " + q + "$apk" + q + ")" + nl
+        sk = sk + "echo " + q + "${BR}[info]${RS} memeriksa: $apk ($sz B)" + q + nl
+        sk = sk + "ok=1" + nl
+        sk = sk + "if grep -a -q " + sq + "APK Sig Block 42" + sq + " " + q + "$apk" + q + "; then echo " + q + "${HJ}[mantap] LOLOS:${RS} APK Sig Block 42 ditemukan" + q + "; else echo " + q + "${MR}[eror] GAGAL:${RS} APK Sig Block 42 tidak ada" + q + "; ok=0; fi" + nl
+        sk = sk + "if grep -a -q " + sq + "AndroidManifest.xml" + sq + " " + q + "$apk" + q + "; then echo " + q + "${HJ}[mantap] LOLOS:${RS} AndroidManifest.xml ada" + q + "; else echo " + q + "${MR}[eror] GAGAL:${RS} AndroidManifest.xml hilang" + q + "; ok=0; fi" + nl
+        sk = sk + "if grep -a -q " + sq + "lib/arm64-v8a/libvueapp.so" + sq + " " + q + "$apk" + q + "; then echo " + q + "${HJ}[mantap] LOLOS:${RS} lib/arm64-v8a/libvueapp.so ada" + q + "; else echo " + q + "${MR}[eror] GAGAL:${RS} libvueapp.so arm64 hilang" + q + "; ok=0; fi" + nl
+        sk = sk + "if grep -a -q " + sq + "lib/x86_64/libvueapp.so" + sq + " " + q + "$apk" + q + "; then echo " + q + "${HJ}[mantap] LOLOS:${RS} lib/x86_64/libvueapp.so ada" + q + "; else echo " + q + "${MR}[eror] GAGAL:${RS} libvueapp.so x86_64 hilang" + q + "; ok=0; fi" + nl
+        sk = sk + "if [ " + q + "$ok" + q + " -eq 1 ]; then echo " + q + "${HJ}[mantap] LOLOS:${RS} struktur APK VDK valid" + q + "; exit 0; fi" + nl
+        sk = sk + "exit 1" + nl
+        berkas::tulis("sementara/.vdk_periksa.sh", sk)
+        rc_p := sistem::jalankan("chmod +x sementara/.vdk_periksa.sh && sh sementara/.vdk_periksa.sh")
+        sistem::jalankan("rm -f sementara/.vdk_periksa.sh")
+        balik rc_p
+    }
+
+    arus::baris(wm("✗") + " eror: opsi vdk tidak dikenal: " + opsi)
+    arus::baris("  " + bungkus_warna("saran:", tm, 2) + " jalankan " + bungkus_warna("br vdk --bantuan", tm, 2))
+    balik 2
+}
+
+fu() hasil angka {
+    argc := sistem::arg_jumlah()
+    kalau (argc < 2) {
+        balik cetak_bantuan()
+    }
+
+    cmd := sistem::arg_ambil(1)
+
+    kalau (cmd == "versi" atau cmd == "--versi" atau cmd == "-v") {
+        tm := baca_tema()
+        arus::baris(wb("✿ Berries 1.4.2"))
+        balik 0
+    }
+
+    kalau (cmd == "bantuan" atau cmd == "--bantuan" atau cmd == "-h" atau cmd == "--help") {
+        balik cetak_bantuan()
+    }
+
+    kalau (cmd == "warna") {
+        balik jalankan_warna(argc)
+    }
+
+    kalau (cmd == "diagnosa") {
+        balik jalankan_diagnosa()
+    }
+
+    kalau (cmd == "audit") {
+        rc_au := jalankan_perify()
+        kalau (rc_au == 0) {
+            balik 0
+        }
+        balik rc_au
+    }
+
+    kalau (cmd == "uji" atau cmd == "tes") {
+        balik jalankan_uji()
+    }
+
+    kalau (cmd == "ai") {
+        arus::baris(wp("✿ Berries AI"))
+        arus::baris("  pakai: br ai --mode   (jalankan lewat peluncur bin/br)")
+        balik 0
+    }
+
+    kalau (cmd == "mulai") {
+        kalau (argc < 3) {
+            arus::baris(wm("✗") + " eror: pakai " + ws("br mulai <nama_proyek>"))
+            balik 2
+        }
+        nama := sistem::arg_ambil(2)
+        balik buat_proyek(nama)
+    }
+
+    kalau (cmd == "sha256") {
+        kalau (argc < 3) {
+            arus::baris(wm("✗") + " eror: pakai " + ws("br sha256 <berkas>"))
+            balik 2
+        }
+        jalur := sistem::arg_ambil(2)
+        kalau (sistem::ada_berkas(jalur) == 0) {
+            arus::baris(wm("✗") + " eror: berkas tidak ditemukan: " + jalur)
+            balik 2
+        }
+        isi := berkas::baca(jalur)
+        h := kripto::sha256(isi)
+        arus::baris(wp(h) + "  " + jalur)
+        balik 0
+    }
+
+    kalau (cmd == "cek") {
+        kalau (sistem::ada_berkas("berries.vue") == 0) {
+            arus::baris(wm("✗") + " eror: berries.vue belum ada di folder ini.")
+            arus::baris("  " + wp("saran:") + " jalankan " + ws("br mulai <nama>"))
+            balik 2
+        }
+        isi := berkas::baca("berries.vue")
+        h := kripto::sha256(isi)
+        arus::baris(wp("✿") + " berries.vue valid")
+        arus::baris("  " + wd("sha256:") + " " + h)
+        kalau (sistem::ada_berkas("sumber/utama.vu") == 0) {
+            arus::baris("  " + wm("!") + " sumber/utama.vu belum ditemukan")
+            balik 0
+        }
+        rc_cek := jalankan_perify()
+        balik rc_cek
+    }
+
+    kalau (cmd == "kunci") {
+        kalau (sistem::ada_berkas("berries.vue") == 0) {
+            arus::baris(wm("✗") + " eror: berries.vue tidak ditemukan.")
+            balik 2
+        }
+        isi_m := berkas::baca("berries.vue")
+        hm := kripto::sha256(isi_m)
+        hs := "kosong"
+        kalau (sistem::ada_berkas("sumber/utama.vu") != 0) {
+            rc_smk := siapkan_masukan()
+            kalau (rc_smk == 0) {
+                kalau (sistem::ada_berkas("sementara/br_gabung.vu") != 0) {
+                    isi_gk := berkas::baca("sementara/br_gabung.vu")
+                    hs = kripto::sha256(isi_gk)
+                } kalau tidak {
+                    isi_sk := berkas::baca("sumber/utama.vu")
+                    hs = kripto::sha256(isi_sk)
+                }
+            } kalau tidak {
+                isi_sk2 := berkas::baca("sumber/utama.vu")
+                hs = kripto::sha256(isi_sk2)
+            }
+            hapus_berkas_temp()
+        }
+        gabung := hm + ":" + hs
+        mroot := kripto::sha256(gabung)
+        qk := teks::dari_byte(34)
+        nlk := teks::dari_byte(10)
+        isi_kunci := "#berries.kunci v2" + nlk + "sha256_manifest " + qk + hm + qk + nlk + "sha256_sumber " + qk + hs + qk + nlk + "merkle_root " + qk + mroot + qk + nlk
+        berkas::tulis("berries.kunci", isi_kunci)
+        arus::baris(wp("✿") + " terkunci " + ws("berries.kunci") + " " + wd("(v2 Merkle)"))
+        arus::baris("  " + wd("root:") + " " + wp(mroot))
+        balik 0
+    }
+
+    kalau (cmd == "bangun") {
+        opt_b := sistem::arg_ambil(2)
+        kalau (opt_b == "--vdk") {
+            nm_v := sistem::arg_ambil(3)
+            balik jalankan_vdk("--bangun", nm_v)
+        }
+        balik jalankan_bangun()
+    }
+
+    kalau (cmd == "vdk") {
+        opt_v := sistem::arg_ambil(2)
+        arg_v := sistem::arg_ambil(3)
+        balik jalankan_vdk(opt_v, arg_v)
+    }
+
+    kalau (cmd == "jalan") {
+        bsj := teks::dari_byte(92)
+        qj := teks::dari_byte(34)
+        sqj := teks::dari_byte(39)
+        cmd_cek_j := "sh -c " + sqj + "if [ ! -f hasil/app ]; then exit 0; fi; nf=$(find sumber blueprint cetak_biru -type f " + bsj + "( -name " + qj + "*.vu" + qj + " -o -name " + qj + "*.b" + qj + " " + bsj + ") -newer hasil/app 2>/dev/null | head -n 1); if [ -n " + qj + "$nf" + qj + " ]; then exit 0; fi; exit 1" + sqj
+        perlu_bangun := sistem::jalankan(cmd_cek_j)
+        kalau (perlu_bangun == 0) {
+            rc_b := jalankan_bangun()
+            kalau (rc_b != 0) {
+                balik 1
+            }
+        }
+        rc_j := sistem::jalankan("./hasil/app")
+        balik rc_j
+    }
+
+    kalau (cmd == "bersih") {
+        sistem::jalankan("rm -rf hasil sementara")
+        arus::baris(wp("✿") + " bersih: " + ws("hasil/") + " dan " + ws("sementara/") + " dihapus")
+        balik 0
+    }
+
+    kalau (cmd == "daftar") {
+        kalau (sistem::ada_berkas("berries.vue") == 0) {
+            arus::baris(wm("✗") + " eror: berries.vue belum ditemukan.")
+            balik 2
+        }
+        isi_m := berkas::baca("berries.vue")
+        arus::baris(wp("✿") + " manifest berries.vue")
+        arus::baris(isi_m)
+        kalau (sistem::ada_berkas("berries.kunci") != 0) {
+            arus::baris("  " + wd("kunci:") + " " + wp("ada"))
+        } kalau tidak {
+            arus::baris("  " + wd("kunci:") + " belum dikunci")
+        }
+        balik 0
+    }
+
+    kalau (cmd == "periksa-kunci") {
+        kalau (sistem::ada_berkas("berries.vue") == 0) {
+            arus::baris(wm("✗") + " eror: berries.vue belum ditemukan.")
+            balik 2
+        }
+        kalau (sistem::ada_berkas("berries.kunci") == 0) {
+            arus::baris(wm("✗") + " eror: berries.kunci belum ditemukan.")
+            balik 2
+        }
+        isi_m := berkas::baca("berries.vue")
+        hm := kripto::sha256(isi_m)
+        hs := "kosong"
+        kalau (sistem::ada_berkas("sumber/utama.vu") != 0) {
+            rc_smp := siapkan_masukan()
+            kalau (rc_smp == 0) {
+                kalau (sistem::ada_berkas("sementara/br_gabung.vu") != 0) {
+                    isi_gp := berkas::baca("sementara/br_gabung.vu")
+                    hs = kripto::sha256(isi_gp)
+                } kalau tidak {
+                    isi_sp := berkas::baca("sumber/utama.vu")
+                    hs = kripto::sha256(isi_sp)
+                }
+            } kalau tidak {
+                isi_sp2 := berkas::baca("sumber/utama.vu")
+                hs = kripto::sha256(isi_sp2)
+            }
+            hapus_berkas_temp()
+        }
+        gabung := hm + ":" + hs
+        mroot := kripto::sha256(gabung)
+        isi_k := berkas::baca("berries.kunci")
+        qp := teks::dari_byte(34)
+        nlp := teks::dari_byte(10)
+        diharap_v2 := "#berries.kunci v2" + nlp + "sha256_manifest " + qp + hm + qp + nlp + "sha256_sumber " + qp + hs + qp + nlp + "merkle_root " + qp + mroot + qp + nlp
+        diharap_v1 := "#berries.kunci v1" + nlp + "sha256_manifest " + qp + hm + qp + nlp
+        kalau (isi_k == diharap_v2) {
+            arus::baris(wp("✿") + " integritas cocok " + wd("(v2 Merkle)"))
+            arus::baris("  " + wd("root:") + " " + mroot)
+            balik 0
+        }
+        kalau (isi_k == diharap_v1) {
+            arus::baris(wp("✿") + " integritas cocok " + wd("(v1 legacy — jalankan br kunci untuk upgrade v2)"))
+            arus::baris("  " + wd("sha256:") + " " + hm)
+            balik 0
+        }
+        arus::baris(wm("✗") + " eror: berries.kunci tidak cocok dengan file proyek saat ini")
+        balik 1
+    }
+
+    arus::baris(wm("✗") + " eror: perintah belum dikenal: " + cmd)
+    arus::baris("  " + wp("saran:") + " cek daftar lewat " + ws("br bantuan"))
+    balik 2
+}
